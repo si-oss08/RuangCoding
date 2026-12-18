@@ -6,20 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('grades', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('exam_attempt_id')->unique()->constrained('exam_attempts')->cascadeOnDelete();
+            $table->unsignedTinyInteger('fungsi');
+            $table->unsignedTinyInteger('kode');
+            $table->unsignedTinyInteger('uiux');
+            $table->unsignedTinyInteger('kreatif');
+            $table->decimal('total', 5, 2);
+            $table->text('dosen_note')->nullable(); // PRIVAT dosen
+            $table->text('student_comment')->nullable();
+            $table->foreignId('graded_by')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('grades');
