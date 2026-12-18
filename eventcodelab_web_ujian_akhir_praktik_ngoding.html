@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVENT CODE LAB // Web Ujian Akhir Praktik Ngoding</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Anton (Condensed Display), Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (xlsx) untuk Export Excel (.xlsx) rapi per kelas -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Anton', 'Impact', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        kraft: '#C4A57B',
+                        kraftdark: '#A68459',
+                        paper: '#F7F5F0',
+                        ink: '#141210',
+                        volt: '#DDF216',
+                    },
+                    boxShadow: {
+                        hard: '4px 4px 0px #141210',
+                        'hard-sm': '2px 2px 0px #141210',
+                        'hard-lg': '6px 6px 0px #141210',
+                        'hard-volt': '4px 4px 0px #DDF216',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-kraft text-ink font-sans antialiased selection:bg-volt selection:text-ink min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert()/confirm()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Floating Neo-Brutalist Navigation Header -->
+    <header class="sticky top-0 z-40 pt-4 pb-2 px-4 sm:px-6 lg:px-8 bg-kraft/90 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-paper border-2 border-ink shadow-hard px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <a href="#" onclick="handleBrandClick(event)" class="flex items-center gap-1.5 font-display text-xl sm:text-2xl tracking-wide uppercase text-ink leading-none">
+                    <span>EVENT</span>
+                    <span class="bg-volt border border-ink px-1.5 py-0.5 text-ink">CODE</span>
+                    <span>LAB</span>
+                </a>
+
+                <div id="header-auth-controls" class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+                    <!-- Rendered dynamically by syncAuthStateUI() -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Context Strip (Visible only after login) -->
+    <div id="user-context-strip" class="hidden px-4 sm:px-6 lg:px-8 pt-2">
+        <div class="max-w-7xl mx-auto bg-ink text-paper border-2 border-ink px-4 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5">
+                <span id="role-badge" class="px-2 py-0.5 font-mono text-[11px] font-bold uppercase bg-volt text-ink border border-ink">MAHASISWA</span>
+                <span id="role-desc" class="text-stone-300">Sesi aktif.</span>
+            </div>
+            <div class="font-mono text-[11px] text-stone-400 flex flex-wrap items-center gap-3">
+                <span>ID: <strong id="logged-user-id-label" class="text-volt">-</strong></span>
+                <span class="hidden sm:inline text-stone-600">|</span>
+                <span class="flex items-center gap-1.5 text-stone-200">
+                    <span class="w-2 h-2 rounded-full bg-volt"></span>
+                    <span id="live-clock-label">00:00:00</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         PUBLIC LANDING PAGE (BEFORE LOGIN)
+         Strictly NO Daftar Nilai / Leaderboard and NO Dosen/Admin quick login
+    ====================================================================== -->
+    <div id="public-landing-view" class="flex-1 w-full">
+
+        <!-- SECTION 1: HERO EDITORIAL -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-5 space-y-5">
+                    <span class="inline-block font-mono text-[11px] font-bold uppercase px-2.5 py-1 bg-ink text-volt border-2 border-ink">
+                        PRAKTIKUM // UJIAN AKHIR
+                    </span>
+                    <h1 class="font-display text-6xl sm:text-7xl lg:text-[78px] text-ink uppercase leading-[0.94] tracking-tight">
+                        UJIAN<br>
+                        AKHIR<br>
+                        PRAKTIK<br>
+                        NGODING.
+                    </h1>
+                    <p class="text-sm sm:text-base text-ink/85 leading-relaxed max-w-md font-medium">
+                        Portal resmi ujian praktik pemrograman per kelas. Masuk menggunakan NPM, kerjakan dalam batas waktu serentak, hosting hasilmu, dan kumpulkan tautan sebelum timer habis.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="openAuthModal('login')" class="px-5 py-2.5 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none text-xs sm:text-sm font-bold transition-all">
+                            Masuk ke Portal
+                        </button>
+                        <button onclick="openAuthModal('register')" class="px-5 py-2.5 bg-paper hover:bg-stone-100 text-ink border-2 border-ink shadow-hard-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none text-xs sm:text-sm font-bold transition-all">
+                            Daftar Mahasiswa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tilted Paper Index Cards -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                    <div class="sm:col-span-7 bg-paper border-2 border-ink shadow-hard-lg p-6 sm:p-8 sm:-rotate-1 transition-transform hover:rotate-0">
+                        <span class="font-mono text-xs text-ink/70 block mb-3">01 / Daftar Kelas</span>
+                        <h2 class="font-display text-4xl sm:text-5xl text-ink uppercase leading-[0.98] mb-4">
+                            SATU NPM. SATU AKUN RESMI.
+                        </h2>
+                        <p class="text-xs sm:text-sm text-ink/80 leading-relaxed">
+                            Daftar satu kali menggunakan nama lengkap, NPM, password, dan <strong>Kode Kelas</strong> yang dibagikan dosen.
+                        </p>
+                    </div>
+
+                    <div class="sm:col-span-5 space-y-5">
+                        <div class="bg-volt border-2 border-ink shadow-hard p-5 sm:rotate-1 transition-transform hover:rotate-0">
+                            <span class="font-mono text-[11px] text-ink/80 block mb-1.5">02 / Timer Server</span>
+                            <h3 class="font-display text-2xl sm:text-3xl text-ink uppercase leading-none mb-2">
+                                SERENTAK PER KELAS.
+                            </h3>
+                            <p class="text-xs text-ink/85">
+                                Waktu tetap berjalan meski halaman di-refresh atau laptop mati. Batas terlambat 10 menit sejak ujian dibuka.
+                            </p>
+                        </div>
+
+                        <div class="bg-paper border-2 border-ink shadow-hard p-5 sm:-rotate-1 transition-transform hover:rotate-0">
+                            <span class="font-mono text-[11px] text-ink/70 block mb-1.5">03 / Penilaian Rubrik</span>
+                            <h3 class="font-display text-2xl sm:text-3xl text-ink uppercase leading-none mb-2">
+                                4 ASPEK. TANPA PRESENTASI.
+                            </h3>
+                            <p class="text-xs text-ink/80">
+                                Dinilai langsung dari hasil hosting, repository, dan ZIP kode (opsional) setelah ujian selesai.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: RUBRIK PENILAIAN 4 ASPEK (#A68459 BAND) -->
+        <section id="public-rubric-section" class="bg-kraftdark border-y-2 border-ink py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b-2 border-ink/40">
+                    <div>
+                        <span class="font-mono text-xs font-bold uppercase text-ink/80 block mb-1">// RUBRIK_RESMI_UJIAN</span>
+                        <h2 class="font-display text-4xl sm:text-5xl text-ink uppercase leading-[0.95]">
+                            EMPAT ASPEK<br>PENILAIAN.
+                        </h2>
+                    </div>
+                    <p class="text-sm text-ink/90 font-medium max-w-md">
+                        Tidak ada sesi presentasi. Setiap aspek dinilai pada skala <strong>0–100</strong> lalu dikalikan bobot resmi berikut.
+                    </p>
+                </div>
+
+                <div class="divide-y-2 divide-ink/35">
+                    <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                        <div class="md:col-span-4 flex items-center gap-3">
+                            <span class="font-mono text-sm font-extrabold bg-volt border-2 border-ink px-2.5 py-1 text-ink">45%</span>
+                            <h3 class="font-display text-2xl sm:text-3xl text-ink uppercase">FUNGSIONALITAS</h3>
+                        </div>
+                        <div class="md:col-span-8 text-sm text-ink/90 font-medium">
+                            Seluruh fitur berjalan sesuai soal yang diberikan dosen dan bebas dari error.
+                        </div>
+                    </div>
+                    <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                        <div class="md:col-span-4 flex items-center gap-3">
+                            <span class="font-mono text-sm font-extrabold bg-paper border-2 border-ink px-2.5 py-1 text-ink">20%</span>
+                            <h3 class="font-display text-2xl sm:text-3xl text-ink uppercase">KUALITAS KODE</h3>
+                        </div>
+                        <div class="md:col-span-8 text-sm text-ink/90 font-medium">
+                            Kerapian, keterbacaan, penamaan variabel, dan struktur folder/kode yang baik.
+                        </div>
+                    </div>
+                    <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                        <div class="md:col-span-4 flex items-center gap-3">
+                            <span class="font-mono text-sm font-extrabold bg-paper border-2 border-ink px-2.5 py-1 text-ink">20%</span>
+                            <h3 class="font-display text-2xl sm:text-3xl text-ink uppercase">UI/UX &amp; RESPONSIF</h3>
+                        </div>
+                        <div class="md:col-span-8 text-sm text-ink/90 font-medium">
+                            Tampilan nyaman, kontras jelas, dan mudah digunakan baik di layar HP maupun laptop.
+                        </div>
+                    </div>
+                    <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                        <div class="md:col-span-4 flex items-center gap-3">
+                            <span class="font-mono text-sm font-extrabold bg-paper border-2 border-ink px-2.5 py-1 text-ink">15%</span>
+                            <h3 class="font-display text-2xl sm:text-3xl text-ink uppercase">KREATIVITAS</h3>
+                        </div>
+                        <div class="md:col-span-8 text-sm text-ink/90 font-medium">
+                            Keunikan ide, sentuhan visual, dan fitur tambahan yang relevan dengan soal.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: ALUR UJIAN 3 LANGKAH & ATURAN UJIAN -->
+        <section id="public-flow-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div class="lg:col-span-4 space-y-3">
+                    <h2 class="font-display text-4xl sm:text-5xl text-ink uppercase leading-[0.95]">
+                        MASUK.<br>
+                        NGODING.<br>
+                        KUMPULKAN.
+                    </h2>
+                    <p class="text-sm text-ink/80 leading-relaxed">
+                        Pastikan kamu sudah menerima Kode Kelas dari dosen sebelum mendaftar akun mahasiswa.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-4 divide-y-2 divide-ink/30 border-y-2 border-ink/30">
+                    <div class="py-4 flex items-start gap-4">
+                        <span class="font-display text-3xl text-ink leading-none w-6">1</span>
+                        <div>
+                            <h3 class="font-bold text-sm sm:text-base text-ink">Daftar &amp; Login NPM</h3>
+                            <p class="text-xs text-ink/80 mt-0.5">Daftar sekali pakai Kode Kelas, lalu login menggunakan NPM dan password.</p>
+                        </div>
+                    </div>
+                    <div class="py-4 flex items-start gap-4">
+                        <span class="font-display text-3xl text-ink leading-none w-6">2</span>
+                        <div>
+                            <h3 class="font-bold text-sm sm:text-base text-ink">Masukkan Kode Ujian</h3>
+                            <p class="text-xs text-ink/80 mt-0.5">Ketik kode yang ditampilkan dosen di proyektor untuk mulai &amp; mencatat kehadiran.</p>
+                        </div>
+                    </div>
+                    <div class="py-4 flex items-start gap-4">
+                        <span class="font-display text-3xl text-ink leading-none w-6">3</span>
+                        <div>
+                            <h3 class="font-bold text-sm sm:text-base text-ink">Hosting &amp; Kirim Link</h3>
+                            <p class="text-xs text-ink/80 mt-0.5">Deploy ke Vercel/Netlify/GitHub Pages, kirim link &amp; ZIP opsional sebelum waktu habis.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="public-rules-section" class="lg:col-span-4 bg-paper border-2 border-ink shadow-hard-lg p-6 sm:rotate-1">
+                    <div class="flex items-center justify-between border-b-2 border-ink pb-2.5 mb-4">
+                        <h3 class="font-display text-2xl text-ink uppercase tracking-wide">ATURAN UJIAN</h3>
+                        <span class="font-mono text-xs font-bold bg-volt border border-ink px-2 py-0.5">WAJIB</span>
+                    </div>
+                    <ul class="space-y-3 text-xs text-ink/85">
+                        <li class="flex items-start gap-2">
+                            <span class="font-mono font-bold text-ink">01.</span>
+                            <span><strong>Batas Terlambat 10 Menit:</strong> Mulai lewat 10 menit sejak ujian dibuka otomatis ditandai <em>Terlambat</em> dan mendapat sisa waktu.</span>
+                        </li>
+                        <li class="flex items-start gap-2 pt-2 border-t border-ink/15">
+                            <span class="font-mono font-bold text-ink">02.</span>
+                            <span><strong>Timer Berbasis Server:</strong> Refresh browser atau ganti perangkat tidak akan mengulang waktu ujian.</span>
+                        </li>
+                        <li class="flex items-start gap-2 pt-2 border-t border-ink/15">
+                            <span class="font-mono font-bold text-ink">03.</span>
+                            <span><strong>Upload ZIP Opsional:</strong> Kamu dapat melampirkan file .ZIP kode sebagai bukti kondisi kode saat ujian berlangsung.</span>
+                        </li>
+                        <li class="flex items-start gap-2 pt-2 border-t border-ink/15">
+                            <span class="font-mono font-bold text-ink">04.</span>
+                            <span><strong>Privasi Nilai:</strong> Daftar nilai per kelas hanya dapat dilihat setelah login dan dipublikasikan oleh dosen.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DARK CONTRAST CTA BAND (NO LEADERBOARD, NO QUICK DOSEN LOGIN) -->
+        <section class="bg-ink text-paper border-y-2 border-ink py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <div class="space-y-3 max-w-xl">
+                    <span class="font-mono text-xs uppercase tracking-widest text-volt">// EXAM_PORTAL_READY</span>
+                    <h2 class="font-display text-5xl sm:text-6xl text-paper uppercase leading-[0.94]">
+                        SIAP MULAI UJIAN?
+                    </h2>
+                    <p class="text-sm text-stone-300 leading-relaxed">
+                        Masuk ke ruang kelasmu untuk memasukkan Kode Ujian, memantau sisa waktu, mengumpulkan tautan hosting, dan melihat nilai setelah dipublikasikan.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openAuthModal('login')" class="px-6 py-3 bg-volt hover:bg-lime-300 text-ink font-bold text-sm border-2 border-volt transition-colors">
+                        Masuk Sekarang
+                    </button>
+                    <button onclick="openAuthModal('register')" class="px-6 py-3 bg-transparent hover:bg-stone-800 text-paper font-bold text-sm border-2 border-paper transition-colors">
+                        Daftar Akun Baru
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =====================================================================
+         DOSEN WORKSPACE (AFTER LOGIN AS DOSEN)
+    ====================================================================== -->
+    <main id="dosen-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Dosen Top Class Selector & Exam Control Panel -->
+        <section class="bg-paper border-2 border-ink shadow-hard p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b-2 border-ink">
+                <div>
+                    <span class="inline-block font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-volt border border-ink text-ink mb-2">
+                        // PANEL_KENDALI_DOSEN
+                    </span>
+                    <h1 class="font-display text-3xl sm:text-4xl text-ink uppercase leading-none">
+                        MANAJEMEN KELAS &amp; UJIAN
+                    </h1>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openModal('modal-create-class')" class="px-4 py-2 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Buat Kelas Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Class Switcher Pills -->
+            <div class="pt-4">
+                <span class="block font-mono text-[11px] font-bold uppercase text-ink/70 mb-2">Pilih Kelas Aktif:</span>
+                <div id="dosen-class-pills" class="flex flex-wrap gap-2"></div>
+            </div>
+        </section>
+
+        <!-- Active Class Detail & Exam Control Card -->
+        <section id="dosen-active-class-card" class="grid grid-cols-1 lg:grid-cols-12 gap-6"></section>
+
+        <!-- Dosen Navigation Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-2">
+            <nav class="flex flex-wrap gap-2">
+                <button onclick="switchDosenTab('monitoring')" id="dtab-monitoring" class="dtab-btn py-2 px-4 border-2 border-ink font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i data-lucide="activity" class="w-4 h-4"></i> Pantau, Kehadiran &amp; Nilai
+                </button>
+                <button onclick="switchDosenTab('accounts')" id="dtab-accounts" class="dtab-btn py-2 px-4 border-2 border-ink font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i> Akun Mahasiswa
+                </button>
+            </nav>
+            <div id="dosen-export-area" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- DOSEN TAB 1: MONITORING, ATTENDANCE, EXTRA TIME & GRADING -->
+        <section id="dview-monitoring" class="bg-paper border-2 border-ink shadow-hard overflow-hidden">
+            <div class="p-4 sm:p-5 border-b-2 border-ink flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-2xl uppercase text-ink">PEMANTAUAN &amp; PENILAIAN KELAS</h2>
+                    <p class="text-xs text-ink/75">Verifikasi kehadiran, tambah waktu bila ada kendala, dan nilai kapan saja.</p>
+                </div>
+                <div id="dosen-publish-toggle-wrap"></div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[920px]">
+                    <thead>
+                        <tr class="bg-ink text-paper text-[11px] font-mono uppercase tracking-wider">
+                            <th class="py-3 px-4">Mahasiswa &amp; NPM</th>
+                            <th class="py-3 px-3">Kehadiran</th>
+                            <th class="py-3 px-3">Jam Mulai</th>
+                            <th class="py-3 px-3">Pengumpulan</th>
+                            <th class="py-3 px-3 text-center">Extra Waktu</th>
+                            <th class="py-3 px-3 text-center bg-volt text-ink font-bold">Nilai Akhir</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dosen-monitoring-tbody" class="divide-y-2 divide-ink/20 text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- DOSEN TAB 2: MANAGE STUDENT ACCOUNTS -->
+        <section id="dview-accounts" class="hidden bg-paper border-2 border-ink shadow-hard overflow-hidden">
+            <div class="p-4 sm:p-5 border-b-2 border-ink">
+                <h2 class="font-display text-2xl uppercase text-ink">KELOLA AKUN MAHASISWA</h2>
+                <p class="text-xs text-ink/75">Hapus akun palsu atau reset password mahasiswa yang lupa kredensial.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[640px]">
+                    <thead>
+                        <tr class="bg-ink text-paper text-[11px] font-mono uppercase">
+                            <th class="py-3 px-4">Nama Lengkap</th>
+                            <th class="py-3 px-4">NPM</th>
+                            <th class="py-3 px-4">Status Ujian</th>
+                            <th class="py-3 px-4 text-right">Aksi Akun</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dosen-accounts-tbody" class="divide-y-2 divide-ink/20 text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         MAHASISWA WORKSPACE (AFTER LOGIN AS MAHASISWA)
+    ====================================================================== -->
+    <main id="mahasiswa-workspace" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Mahasiswa Info Header & Tabs -->
+        <section class="bg-paper border-2 border-ink shadow-hard p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span id="mhs-class-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 bg-volt border border-ink text-ink">KELAS -</span>
+                    <span id="mhs-attendance-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 bg-white border border-ink text-ink">BELUM MULAI</span>
+                </div>
+                <h1 id="mhs-welcome-name" class="font-display text-3xl sm:text-4xl text-ink uppercase leading-none">MAHASISWA</h1>
+                <p id="mhs-welcome-npm" class="font-mono text-xs text-ink/75 mt-1">NPM: -</p>
+            </div>
+
+            <nav class="flex flex-wrap gap-2">
+                <button onclick="switchMhsTab('exam')" id="mtab-exam" class="mtab-btn py-2 px-4 border-2 border-ink font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-4 h-4"></i> Ruang Ujian
+                </button>
+                <button onclick="switchMhsTab('grades')" id="mtab-grades" class="mtab-btn py-2 px-4 border-2 border-ink font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i data-lucide="award" class="w-4 h-4"></i> Daftar Nilai Kelas
+                </button>
+            </nav>
+        </section>
+
+        <!-- MAHASISWA TAB 1: EXAM LOBBY OR ACTIVE EXAM WORKSPACE -->
+        <section id="mview-exam" class="space-y-6"></section>
+
+        <!-- MAHASISWA TAB 2: CLASS GRADES (STRICTLY AFTER PUBLICATION & SAME CLASS) -->
+        <section id="mview-grades" class="hidden space-y-6"></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t-2 border-ink/40 mt-auto py-6 bg-kraft">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-ink">
+            <div>
+                <div class="font-display text-lg uppercase tracking-wide">EVENTCODELAB</div>
+                <p class="text-ink/75 text-[11px]">Web Ujian Akhir Praktik Ngoding — Rubrik 45% / 20% / 20% / 15%</p>
+            </div>
+            <div class="font-mono text-[11px] text-ink/80">
+                NILAI = (F×0.45) + (K×0.20) + (U×0.20) + (Cr×0.15)
+            </div>
+            <div class="text-[11px] font-mono text-ink/75">&copy; 2026 EventCodeLab</div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL: LOGIN & REGISTRASI
+         NO public quick-login buttons for Dosen/Admin
+    ====================================================================== -->
+    <div id="modal-auth" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-paper max-w-md w-full border-2 border-ink shadow-hard-lg overflow-hidden my-8">
+            <div class="px-5 py-3.5 bg-ink text-paper border-b-2 border-ink flex items-center justify-between">
+                <div class="flex items-center gap-1.5 font-display text-lg tracking-wide uppercase">
+                    <span>EVENT</span>
+                    <span class="bg-volt text-ink px-1">CODE</span>
+                    <span>LAB</span>
+                </div>
+                <button onclick="closeModal('modal-auth')" class="text-paper hover:bg-volt hover:text-ink p-1 border border-stone-600 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 border-b-2 border-ink bg-kraft/30 text-xs font-mono">
+                <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 font-bold bg-volt text-ink border-r-2 border-ink">
+                    MASUK
+                </button>
+                <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2.5 font-semibold text-ink/70 hover:text-ink">
+                    DAFTAR_MHS
+                </button>
+            </div>
+
+            <!-- LOGIN FORM (Mahasiswa uses NPM; Dosen uses Email) -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">NPM (Mahasiswa) / Email (Dosen) *</label>
+                    <input type="text" id="login-identifier" required placeholder="Contoh: 24105111054 atau dosen@ecl.id" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Password *</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 text-xs font-bold text-ink bg-volt hover:bg-lime-300 border-2 border-ink shadow-hard-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke EventCodeLab
+                </button>
+                <p class="text-[11px] font-mono text-ink/65 text-center pt-1">
+                    Belum punya akun mahasiswa? <button type="button" onclick="switchAuthTab('register')" class="underline font-bold text-ink">Daftar pakai Kode Kelas</button>
+                </p>
+            </form>
+
+            <!-- REGISTER FORM (MAHASISWA ONLY) -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="hidden p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">Nama Lengkap *</label>
+                    <input type="text" id="reg-name" required placeholder="Contoh: Rizky Ramadhan" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">NPM (1 NPM = 1 Akun) *</label>
+                    <input type="text" id="reg-npm" required pattern="[0-9]{6,20}" placeholder="Contoh: 24105111099" class="w-full px-3.5 py-2 text-sm font-mono bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">Kode Kelas (Dari Dosen) *</label>
+                    <input type="text" id="reg-class-code" required placeholder="Contoh: KLS-52A" class="w-full px-3.5 py-2 text-sm font-mono uppercase bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">Password *</label>
+                    <input type="password" id="reg-password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 text-xs font-bold text-ink bg-volt hover:bg-lime-300 border-2 border-ink shadow-hard-sm flex items-center justify-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar &amp; Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: BUAT KELAS BARU (DOSEN)
+    ====================================================================== -->
+    <div id="modal-create-class" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-paper max-w-md w-full border-2 border-ink shadow-hard-lg overflow-hidden">
+            <div class="px-5 py-3.5 bg-volt border-b-2 border-ink flex items-center justify-between">
+                <h3 class="font-display text-xl uppercase text-ink">BUAT KELAS BARU</h3>
+                <button onclick="closeModal('modal-create-class')" class="text-ink hover:bg-ink hover:text-paper p-1 border border-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateClass(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Nama Kelas *</label>
+                    <input type="text" id="new-class-name" required placeholder="Contoh: 5.3 atau TI-A" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Mata Kuliah *</label>
+                    <input type="text" id="new-class-subject" required placeholder="Contoh: Pemrograman Web Lanjut" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none">
+                </div>
+                <p class="text-[11px] font-mono text-ink/70 bg-kraft/25 p-2.5 border border-ink">
+                    Kode Kelas akan dibuat otomatis saat kelas disimpan dan dipakai mahasiswa sekali saat mendaftar.
+                </p>
+                <div class="flex justify-end gap-2 pt-2 border-t-2 border-ink/20">
+                    <button type="button" onclick="closeModal('modal-create-class')" class="px-4 py-2 text-xs font-bold bg-white border-2 border-ink">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold bg-volt border-2 border-ink shadow-hard-sm">Simpan Kelas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: BUKA UJIAN (DOSEN)
+    ====================================================================== -->
+    <div id="modal-open-exam" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-paper max-w-md w-full border-2 border-ink shadow-hard-lg overflow-hidden">
+            <div class="px-5 py-3.5 bg-volt border-b-2 border-ink flex items-center justify-between">
+                <h3 class="font-display text-xl uppercase text-ink">BUKA UJIAN KELAS</h3>
+                <button onclick="closeModal('modal-open-exam')" class="text-ink hover:bg-ink hover:text-paper p-1 border border-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="handleOpenExam(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-mono font-bold uppercase text-ink mb-1.5">Durasi Ujian (Menit) *</label>
+                    <select id="open-exam-duration" class="w-full px-3.5 py-2 text-sm font-mono font-bold bg-white border-2 border-ink text-ink focus:outline-none">
+                        <option value="60">60 Menit</option>
+                        <option value="90" selected>90 Menit</option>
+                        <option value="120">120 Menit</option>
+                        <option value="150">150 Menit</option>
+                    </select>
+                </div>
+                <div class="p-3 bg-kraft/25 border-2 border-ink text-xs space-y-1">
+                    <p><strong>Batas Terlambat:</strong> Tetap <strong>10 menit</strong> setelah ujian dibuka.</p>
+                    <p><strong>Kode Ujian:</strong> Dibuat otomatis khusus untuk kelas dan sesi ini.</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t-2 border-ink/20">
+                    <button type="button" onclick="closeModal('modal-open-exam')" class="px-4 py-2 text-xs font-bold bg-white border-2 border-ink">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-bold bg-volt border-2 border-ink shadow-hard-sm">Buka Ujian Sekarang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: PROJECTOR MODE — KODE UJIAN BESAR (DOSEN)
+    ====================================================================== -->
+    <div id="modal-projector" class="fixed inset-0 z-50 hidden bg-ink text-paper flex flex-col justify-between p-6 sm:p-10">
+        <div class="flex items-center justify-between gap-4 border-b-2 border-stone-700 pb-4">
+            <div class="flex items-center gap-3">
+                <span class="bg-volt text-ink font-display text-xl px-2 py-0.5 uppercase">PROJECTOR MODE</span>
+                <span id="proj-class-name" class="font-display text-2xl sm:text-3xl text-paper uppercase">-</span>
+            </div>
+            <button onclick="closeModal('modal-projector')" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-paper border border-stone-500 text-xs font-mono font-bold flex items-center gap-1.5">
+                <i data-lucide="x" class="w-4 h-4"></i> Tutup Layar
+            </button>
+        </div>
+
+        <div class="text-center my-auto py-8 space-y-6">
+            <p class="font-mono text-sm sm:text-base uppercase tracking-[0.2em] text-stone-400">
+                MASUKKAN KODE UJIAN BERIKUT UNTUK MULAI
+            </p>
+            <div id="proj-exam-code" class="inline-block bg-volt text-ink font-mono font-extrabold text-5xl sm:text-7xl lg:text-8xl tracking-[0.15em] px-8 sm:px-12 py-6 border-4 border-paper shadow-hard-lg">
+                ------
+            </div>
+            <div class="pt-4">
+                <span class="block font-mono text-xs uppercase text-stone-400 mb-1">SISA WAKTU SERENTAK KELAS</span>
+                <div id="proj-countdown" class="font-mono font-extrabold text-4xl sm:text-6xl text-volt">00:00:00</div>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 border-t-2 border-stone-700 pt-5">
+            <button onclick="rotateExamCode()" class="px-5 py-2.5 bg-paper text-ink hover:bg-volt border-2 border-paper text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Ganti Kode Ujian (Bila Bocor)
+            </button>
+            <button onclick="extendClassExam(15)" class="px-5 py-2.5 bg-stone-800 text-volt hover:bg-stone-700 border-2 border-volt text-xs sm:text-sm font-bold">
+                +15 Menit Serentak
+            </button>
+            <button onclick="closeClassExam()" class="px-5 py-2.5 bg-rose-700 text-paper hover:bg-rose-600 border-2 border-rose-400 text-xs sm:text-sm font-bold">
+                Tutup Ujian
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: PENILAIAN DOSEN (4 ASPEK: 45% / 20% / 20% / 15%)
+    ====================================================================== -->
+    <div id="modal-grade" class="fixed inset-0 z-50 hidden bg-ink/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-paper max-w-2xl w-full border-2 border-ink shadow-hard-lg overflow-hidden my-8">
+            <div class="px-5 py-4 bg-ink text-paper border-b-2 border-ink flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 bg-volt text-ink">FORM_PENILAIAN_DOSEN</span>
+                    <h3 id="grade-student-name" class="font-display text-2xl uppercase text-paper mt-1">Nama Mahasiswa</h3>
+                    <p id="grade-student-npm" class="text-xs font-mono text-stone-300">NPM: -</p>
+                </div>
+                <button onclick="closeModal('modal-grade')" class="text-paper hover:bg-volt hover:text-ink p-1.5 border border-stone-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveGrade(event)" class="p-5 space-y-4">
+                <input type="hidden" id="grade-student-id">
+
+                <!-- Quick Links to Submission -->
+                <div id="grade-submission-links" class="p-3 bg-kraft/30 border-2 border-ink text-xs flex flex-wrap items-center gap-2"></div>
+
+                <!-- 4 Criteria (NO PRESENTATION) -->
+                <div class="space-y-2.5">
+                    <div class="p-3 border-2 border-ink bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-xs sm:text-sm text-ink">1. Fungsionalitas</span>
+                            <span class="ml-1.5 text-[11px] font-mono font-bold px-1.5 py-0.5 bg-volt border border-ink">45%</span>
+                            <p class="text-[11px] text-ink/70">Fitur berjalan sesuai soal dan bebas error.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-[11px] text-ink/70">+<strong id="gc-fungsi">0.00</strong></span>
+                            <input type="number" id="g-fungsi" min="0" max="100" step="1" required oninput="updateLiveGrade()" class="w-16 px-2 py-1 text-center font-mono font-bold text-sm bg-paper border-2 border-ink">
+                        </div>
+                    </div>
+
+                    <div class="p-3 border-2 border-ink bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-xs sm:text-sm text-ink">2. Kualitas Kode</span>
+                            <span class="ml-1.5 text-[11px] font-mono font-bold px-1.5 py-0.5 bg-kraft/50 border border-ink">20%</span>
+                            <p class="text-[11px] text-ink/70">Kerapian, keterbacaan, dan struktur kode.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-[11px] text-ink/70">+<strong id="gc-kode">0.00</strong></span>
+                            <input type="number" id="g-kode" min="0" max="100" step="1" required oninput="updateLiveGrade()" class="w-16 px-2 py-1 text-center font-mono font-bold text-sm bg-paper border-2 border-ink">
+                        </div>
+                    </div>
+
+                    <div class="p-3 border-2 border-ink bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-xs sm:text-sm text-ink">3. UI/UX &amp; Responsif</span>
+                            <span class="ml-1.5 text-[11px] font-mono font-bold px-1.5 py-0.5 bg-kraft/50 border border-ink">20%</span>
+                            <p class="text-[11px] text-ink/70">Tampilan nyaman di HP dan laptop.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-[11px] text-ink/70">+<strong id="gc-uiux">0.00</strong></span>
+                            <input type="number" id="g-uiux" min="0" max="100" step="1" required oninput="updateLiveGrade()" class="w-16 px-2 py-1 text-center font-mono font-bold text-sm bg-paper border-2 border-ink">
+                        </div>
+                    </div>
+
+                    <div class="p-3 border-2 border-ink bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-xs sm:text-sm text-ink">4. Kreativitas</span>
+                            <span class="ml-1.5 text-[11px] font-mono font-bold px-1.5 py-0.5 bg-kraft/50 border border-ink">15%</span>
+                            <p class="text-[11px] text-ink/70">Keunikan ide dan fitur tambahan.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-[11px] text-ink/70">+<strong id="gc-kreatif">0.00</strong></span>
+                            <input type="number" id="g-kreatif" min="0" max="100" step="1" required oninput="updateLiveGrade()" class="w-16 px-2 py-1 text-center font-mono font-bold text-sm bg-paper border-2 border-ink">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Separate Private Note vs Student Comment -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold uppercase text-ink mb-1">
+                            Catatan Dosen (Privat)
+                        </label>
+                        <textarea id="g-dosen-note" rows="2" placeholder="Contoh: Soal #4 - CRUD Produk + Filter" class="w-full px-3 py-2 text-xs bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono font-bold uppercase text-ink mb-1">
+                            Komentar untuk Mahasiswa
+                        </label>
+                        <textarea id="g-student-comment" rows="2" placeholder="Masukan yang hanya dilihat mahasiswa ini setelah dipublikasikan..." class="w-full px-3 py-2 text-xs bg-white border-2 border-ink text-ink focus:bg-volt/15 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Total Bar -->
+                <div class="bg-ink text-paper p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-2 border-ink">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase text-stone-400 block">NILAI_AKHIR_OTOMATIS</span>
+                        <div class="flex items-baseline gap-2">
+                            <span id="g-live-total" class="font-mono font-extrabold text-3xl text-volt">0.00</span>
+                            <span class="font-mono text-xs text-stone-400">/ 100.00</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeModal('modal-grade')" class="px-3.5 py-2 text-xs font-bold text-paper bg-stone-800 border border-stone-600">Batal</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-bold text-ink bg-volt hover:bg-lime-300 border-2 border-volt flex items-center gap-1.5">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Nilai
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT APPLICATION ENGINE
+         NOTE FOR PRODUCTION: Replace localStorage read/write calls below with
+         Firebase Firestore / Supabase queries and enforce RBAC + timer checks
+         in Cloud Functions / Row Level Security (RLS).
+    ====================================================================== -->
+    <script>
+        const DB_KEY = 'eventcodelab_ujian_db_v1';
+        const SESSION_KEY = 'eventcodelab_ujian_session_v1';
+        const LATE_THRESHOLD_MS = 10 * 60 * 1000; // 10 menit tetap
+
+        let db = null;
+        let currentUser = null;
+        let activeDosenClassId = null;
+        let currentDosenTab = 'monitoring';
+        let currentMhsTab = 'exam';
+        let globalTimerInterval = null;
+        let lastTimerLockedState = false;
+
+        // Seed realistic demo data (Class 5.1 & 5.2, 1 Dosen, sample students)
+        function createSeedData() {
+            const now = Date.now();
+            return {
+                users: [
+                    {
+                        id: 'dosen-1',
+                        role: 'dosen',
+                        name: 'Dr. Hendra Wijaya, M.Kom',
+                        email: 'dosen@ecl.id',
+                        password: 'dosen123'
+                    },
+                    {
+                        id: 'mhs-1',
+                        role: 'mahasiswa',
+                        name: 'Ahmad Fauzan',
+                        npm: '24105111054',
+                        password: '123456',
+                        classId: 'cls-52'
+                    },
+                    {
+                        id: 'mhs-2',
+                        role: 'mahasiswa',
+                        name: 'Siti Aisyah',
+                        npm: '24105111055',
+                        password: '123456',
+                        classId: 'cls-52'
+                    },
+                    {
+                        id: 'mhs-3',
+                        role: 'mahasiswa',
+                        name: 'Rizky Ramadhan',
+                        npm: '24105111056',
+                        password: '123456',
+                        classId: 'cls-52'
+                    },
+                    {
+                        id: 'mhs-4',
+                        role: 'mahasiswa',
+                        name: 'Nabila Putri',
+                        npm: '24105111011',
+                        password: '123456',
+                        classId: 'cls-51'
+                    }
+                ],
+                classes: [
+                    {
+                        id: 'cls-51',
+                        name: '5.1',
+                        subject: 'Pemrograman Web Lanjut',
+                        classCode: 'KLS-51A',
+                        published: false,
+                        exam: {
+                            status: 'closed', // 'closed' | 'open' | 'ended'
+                            code: '',
+                            durationMin: 90,
+                            openedAt: null
+                        }
+                    },
+                    {
+                        id: 'cls-52',
+                        name: '5.2',
+                        subject: 'Pemrograman Web Lanjut',
+                        classCode: 'KLS-52B',
+                        published: false,
+                        exam: {
+                            status: 'open',
+                            code: 'UAS-52X',
+                            durationMin: 90,
+                            // Dibuka 4 menit lalu agar masih tepat waktu saat dicoba
+                            openedAt: now - (4 * 60 * 1000)
+                        }
+                    }
+                ],
+                // Key: studentId -> { startedAt, attendanceStatus, attendanceVerified, extraMin }
+                attempts: {
+                    'mhs-2': {
+                        startedAt: now - (3 * 60 * 1000),
+                        attendanceStatus: 'Hadir',
+                        attendanceVerified: true,
+                        extraMin: 0
+                    },
+                    'mhs-3': {
+                        startedAt: now - (1 * 60 * 1000),
+                        attendanceStatus: 'Hadir',
+                        attendanceVerified: false,
+                        extraMin: 5
+                    }
+                },
+                // Key: studentId -> { title, liveUrl, repoUrl, zipName, zipSize, submittedAt }
+                submissions: {
+                    'mhs-2': {
+                        title: 'KasirKita — POS UMKM Sederhana',
+                        liveUrl: 'https://kasirkita-demo.vercel.app',
+                        repoUrl: 'https://github.com/sitiaisyah/kasirkita',
+                        zipName: 'kasirkita-source.zip',
+                        zipSize: '428 KB',
+                        submittedAt: new Date(now - 60 * 1000).toISOString()
+                    }
+                },
+                // Key: studentId -> { fungsi, kode, uiux, kreatif, total, dosenNote, studentComment }
+                grades: {
+                    'mhs-2': {
+                        fungsi: 90,
+                        kode: 88,
+                        uiux: 92,
+                        kreatif: 85,
+                        total: Number(((90 * 0.45) + (88 * 0.20) + (92 * 0.20) + (85 * 0.15)).toFixed(2)),
+                        dosenNote: 'Soal #2: Aplikasi kasir + riwayat transaksi.',
+                        studentComment: 'Fitur utama berjalan lancar, tampilan responsif di HP sangat baik.'
+                    }
+                }
+            };
+        }
+
+        function loadDB() {
+            const raw = localStorage.getItem(DB_KEY);
+            if (!raw) {
+                db = createSeedData();
+                saveDB();
+            } else {
+                db = JSON.parse(raw);
+            }
+            const rawSession = localStorage.getItem(SESSION_KEY);
+            if (rawSession) {
+                const sess = JSON.parse(rawSession);
+                currentUser = db.users.find(u => u.id === sess.id) || null;
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        function initApp() {
+            loadDB();
+            if (db.classes.length > 0) activeDosenClassId = db.classes[0].id;
+            syncAuthStateUI();
+            startGlobalTick();
+            lucide.createIcons();
+        }
+
+        // Real-time tick for live clock, projector timer, and student countdown
+        function startGlobalTick() {
+            if (globalTimerInterval) clearInterval(globalTimerInterval);
+            globalTimerInterval = setInterval(() => {
+                const clockEl = document.getElementById('live-clock-label');
+                if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+
+                // Update Projector countdown if open
+                const projModal = document.getElementById('modal-projector');
+                if (projModal && !projModal.classList.contains('hidden')) {
+                    const cls = getActiveDosenClass();
+                    if (cls && cls.exam.status === 'open') {
+                        const rem = getRemainingMs(cls.exam, 0);
+                        document.getElementById('proj-countdown').textContent = formatDuration(rem);
+                    }
+                }
+
+                // Update Mahasiswa active timer
+                if (currentUser && currentUser.role === 'mahasiswa' && currentMhsTab === 'exam') {
+                    const cls = db.classes.find(c => c.id === currentUser.classId);
+                    const attempt = db.attempts[currentUser.id];
+                    if (cls && attempt && cls.exam.status === 'open') {
+                        const rem = getRemainingMs(cls.exam, attempt.extraMin || 0);
+                        const timerEl = document.getElementById('mhs-countdown-display');
+                        if (timerEl) {
+                            timerEl.textContent = formatDuration(rem);
+                            if (rem <= 5 * 60 * 1000 && rem > 0) {
+                                timerEl.classList.add('text-rose-400');
+                                timerEl.classList.remove('text-volt');
+                            } else {
+                                timerEl.classList.add('text-volt');
+                                timerEl.classList.remove('text-rose-400');
+                            }
+                        }
+                        const nowLocked = rem <= 0;
+                        if (nowLocked !== lastTimerLockedState) {
+                            lastTimerLockedState = nowLocked;
+                            renderMahasiswaExamView();
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        function getRemainingMs(exam, extraMin = 0) {
+            if (!exam || exam.status !== 'open' || !exam.openedAt) return 0;
+            const endAt = exam.openedAt + ((Number(exam.durationMin) + Number(extraMin)) * 60 * 1000);
+            return Math.max(0, endAt - Date.now());
+        }
+
+        function formatDuration(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function formatTime(isoOrMs) {
+            if (!isoOrMs) return '-';
+            return new Date(isoOrMs).toLocaleTimeString('id-ID', { hour12: false });
+        }
+
+        function genCode(prefix, len = 4) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return `${prefix}-${out}`;
+        }
+
+        // =====================================================================
+        // AUTH UI & HANDLERS
+        // =====================================================================
+        function syncAuthStateUI() {
+            const headerControls = document.getElementById('header-auth-controls');
+            const contextStrip = document.getElementById('user-context-strip');
+            const publicView = document.getElementById('public-landing-view');
+            const dosenView = document.getElementById('dosen-workspace');
+            const mhsView = document.getElementById('mahasiswa-workspace');
+
+            if (!currentUser) {
+                headerControls.innerHTML = `
+                    <a href="#public-flow-section" class="hidden sm:inline-block text-xs font-semibold text-ink hover:underline px-2">Alur Ujian</a>
+                    <a href="#public-rubric-section" class="hidden sm:inline-block text-xs font-semibold text-ink hover:underline px-2">Rubrik</a>
+                    <a href="#public-rules-section" class="hidden sm:inline-block text-xs font-semibold text-ink hover:underline px-2">Aturan</a>
+                    <button onclick="openAuthModal('register')" class="px-3 py-1.5 text-xs font-bold text-ink hover:bg-kraft/30 border border-ink">Daftar</button>
+                    <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard-sm text-xs font-bold">Masuk</button>
+                `;
+                contextStrip.classList.add('hidden');
+                dosenView.classList.add('hidden');
+                mhsView.classList.add('hidden');
+                publicView.classList.remove('hidden');
+            } else {
+                const isDosen = currentUser.role === 'dosen';
+                headerControls.innerHTML = `
+                    <div class="flex items-center gap-2 bg-white px-2.5 py-1 border-2 border-ink">
+                        <span class="text-xs font-bold text-ink">${escapeHtml(currentUser.name)}</span>
+                        <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 bg-volt border border-ink text-ink">${isDosen ? 'DOSEN' : 'MHS'}</span>
+                    </div>
+                    <button onclick="handleLogout()" class="px-3 py-1.5 bg-ink hover:bg-stone-800 text-paper border-2 border-ink text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5 text-volt"></i> Keluar
+                    </button>
+                `;
+
+                publicView.classList.add('hidden');
+                contextStrip.classList.remove('hidden');
+                document.getElementById('role-badge').textContent = isDosen ? 'DOSEN' : 'MAHASISWA';
+                document.getElementById('role-desc').textContent = isDosen
+                    ? 'Panel kendali kelas, timer serentak, verifikasi kehadiran, dan penilaian.'
+                    : 'Gunakan kode ujian dari dosen untuk mulai dan kumpulkan tautan sebelum waktu habis.';
+                document.getElementById('logged-user-id-label').textContent = isDosen ? currentUser.email : currentUser.npm;
+
+                if (isDosen) {
+                    mhsView.classList.add('hidden');
+                    dosenView.classList.remove('hidden');
+                    renderDosenWorkspace();
+                } else {
+                    dosenView.classList.add('hidden');
+                    mhsView.classList.remove('hidden');
+                    renderMahasiswaWorkspace();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function handleBrandClick(e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAuthModal(tab = 'login') {
+            switchAuthTab(tab);
+            openModal('modal-auth');
+        }
+
+        function switchAuthTab(tab) {
+            const lf = document.getElementById('form-login');
+            const rf = document.getElementById('form-register');
+            const tl = document.getElementById('auth-tab-login');
+            const tr = document.getElementById('auth-tab-register');
+            if (tab === 'login') {
+                lf.classList.remove('hidden');
+                rf.classList.add('hidden');
+                tl.className = 'py-2.5 font-bold bg-volt text-ink border-r-2 border-ink';
+                tr.className = 'py-2.5 font-semibold text-ink/70 hover:text-ink';
+            } else {
+                lf.classList.add('hidden');
+                rf.classList.remove('hidden');
+                tr.className = 'py-2.5 font-bold bg-volt text-ink';
+                tl.className = 'py-2.5 font-semibold text-ink/70 hover:text-ink border-r-2 border-ink';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('login-identifier').value.trim();
+            const passVal = document.getElementById('login-password').value;
+
+            const user = db.users.find(u => {
+                if (u.role === 'dosen') return u.email.toLowerCase() === idVal.toLowerCase() && u.password === passVal;
+                return u.npm === idVal && u.password === passVal;
+            });
+
+            if (!user) {
+                showToast('NPM/Email atau password salah.', 'error');
+                return;
+            }
+            currentUser = user;
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id }));
+            closeModal('modal-auth');
+            document.getElementById('form-login').reset();
+            syncAuthStateUI();
+            showToast(`Selamat datang, ${user.name}.`, 'success');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const npm = document.getElementById('reg-npm').value.trim();
+            const classCode = document.getElementById('reg-class-code').value.trim().toUpperCase();
+            const password = document.getElementById('reg-password').value;
+
+            if (db.users.some(u => u.role === 'mahasiswa' && u.npm === npm)) {
+                showToast('NPM tersebut sudah terdaftar. Satu NPM hanya untuk satu akun.', 'error');
+                return;
+            }
+            const targetClass = db.classes.find(c => c.classCode.toUpperCase() === classCode);
+            if (!targetClass) {
+                showToast('Kode kelas tidak ditemukan. Periksa kembali kode dari dosen.', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'mhs-' + Date.now(),
+                role: 'mahasiswa',
+                name,
+                npm,
+                password,
+                classId: targetClass.id
+            };
+            db.users.push(newUser);
+            saveDB();
+
+            currentUser = newUser;
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ id: newUser.id }));
+            closeModal('modal-auth');
+            document.getElementById('form-register').reset();
+            syncAuthStateUI();
+            showToast(`Pendaftaran berhasil di Kelas ${targetClass.name}.`, 'success');
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem(SESSION_KEY);
+            syncAuthStateUI();
+            showToast('Anda telah keluar dari sesi.', 'info');
+        }
+
+        // =====================================================================
+        // DOSEN WORKSPACE
+        // =====================================================================
+        function getActiveDosenClass() {
+            return db.classes.find(c => c.id === activeDosenClassId) || db.classes[0] || null;
+        }
+
+        function selectDosenClass(classId) {
+            activeDosenClassId = classId;
+            renderDosenWorkspace();
+        }
+
+        function switchDosenTab(tab) {
+            currentDosenTab = tab;
+            ['monitoring', 'accounts'].forEach(t => {
+                const btn = document.getElementById(`dtab-${t}`);
+                const view = document.getElementById(`dview-${t}`);
+                if (t === tab) {
+                    btn.className = 'dtab-btn py-2 px-4 border-2 border-ink bg-volt text-ink shadow-hard-sm font-bold text-xs sm:text-sm flex items-center gap-2';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'dtab-btn py-2 px-4 border-2 border-ink bg-paper text-ink/75 hover:bg-stone-100 font-bold text-xs sm:text-sm flex items-center gap-2';
+                    view.classList.add('hidden');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function renderDosenWorkspace() {
+            const pills = document.getElementById('dosen-class-pills');
+            pills.innerHTML = db.classes.map(c => {
+                const active = c.id === activeDosenClassId;
+                return `
+                    <button onclick="selectDosenClass('${c.id}')" class="px-3.5 py-2 border-2 border-ink text-xs font-bold transition-all flex items-center gap-2 ${active ? 'bg-volt text-ink shadow-hard-sm' : 'bg-white text-ink/80 hover:bg-kraft/20'}">
+                        <span>Kelas ${escapeHtml(c.name)}</span>
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 border border-ink bg-paper">${c.exam.status === 'open' ? 'OPEN' : c.exam.status.toUpperCase()}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const cls = getActiveDosenClass();
+            const card = document.getElementById('dosen-active-class-card');
+            if (!cls) {
+                card.innerHTML = `<div class="col-span-full bg-paper border-2 border-dashed border-ink p-8 text-center text-sm font-bold">Belum ada kelas. Klik "Buat Kelas Baru".</div>`;
+                return;
+            }
+
+            const students = db.users.filter(u => u.role === 'mahasiswa' && u.classId === cls.id);
+            const startedCount = students.filter(s => !!db.attempts[s.id]).length;
+            const submittedCount = students.filter(s => !!db.submissions[s.id]).length;
+            const gradedCount = students.filter(s => !!db.grades[s.id]).length;
+            const isOpen = cls.exam.status === 'open';
+
+            card.innerHTML = `
+                <div class="lg:col-span-7 bg-paper border-2 border-ink shadow-hard p-5 space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <span class="font-mono text-[11px] font-bold uppercase text-ink/70">${escapeHtml(cls.subject)}</span>
+                            <h2 class="font-display text-3xl text-ink uppercase leading-none mt-1">KELAS ${escapeHtml(cls.name)}</h2>
+                        </div>
+                        <div class="bg-volt border-2 border-ink px-3 py-1.5 flex items-center gap-2">
+                            <div>
+                                <span class="block font-mono text-[9px] uppercase text-ink/70">KODE KELAS</span>
+                                <span class="font-mono font-extrabold text-sm text-ink">${escapeHtml(cls.classCode)}</span>
+                            </div>
+                            <button onclick="copyText('${escapeHtml(cls.classCode)}')" title="Salin Kode Kelas" class="p-1 bg-white border border-ink hover:bg-ink hover:text-volt">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="bg-white border-2 border-ink p-2.5">
+                            <span class="block font-mono text-[10px] text-ink/60 uppercase">Terdaftar</span>
+                            <span class="font-display text-2xl text-ink">${students.length}</span>
+                        </div>
+                        <div class="bg-white border-2 border-ink p-2.5">
+                            <span class="block font-mono text-[10px] text-ink/60 uppercase">Sudah Mulai</span>
+                            <span class="font-display text-2xl text-ink">${startedCount}</span>
+                        </div>
+                        <div class="bg-white border-2 border-ink p-2.5">
+                            <span class="block font-mono text-[10px] text-ink/60 uppercase">Mengumpulkan</span>
+                            <span class="font-display text-2xl text-ink">${submittedCount}</span>
+                        </div>
+                        <div class="bg-white border-2 border-ink p-2.5">
+                            <span class="block font-mono text-[10px] text-ink/60 uppercase">Sudah Dinilai</span>
+                            <span class="font-display text-2xl text-ink">${gradedCount}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-ink text-paper border-2 border-ink shadow-hard p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[11px] uppercase text-volt">// STATUS_UJIAN</span>
+                            <span class="font-mono text-[11px] font-bold px-2 py-0.5 ${isOpen ? 'bg-volt text-ink' : 'bg-stone-700 text-paper'} uppercase">${cls.exam.status}</span>
+                        </div>
+                        ${isOpen ? `
+                            <div class="mt-3">
+                                <span class="text-[11px] font-mono text-stone-400 block">KODE UJIAN AKTIF (${cls.exam.durationMin} mnt)</span>
+                                <div class="font-mono font-extrabold text-3xl text-volt tracking-widest mt-0.5">${escapeHtml(cls.exam.code)}</div>
+                            </div>
+                        ` : `
+                            <p class="text-xs text-stone-300 mt-3 leading-relaxed">
+                                Ujian untuk Kelas ${escapeHtml(cls.name)} belum dibuka atau sudah berakhir. Klik <strong>Buka Ujian</strong> untuk membuat kode ujian otomatis.
+                            </p>
+                        `}
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        ${isOpen ? `
+                            <button onclick="openProjectorMode()" class="flex-1 py-2 px-3 bg-volt hover:bg-lime-300 text-ink border-2 border-volt text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i data-lucide="monitor" class="w-4 h-4"></i> Mode Proyektor
+                            </button>
+                            <button onclick="closeClassExam()" class="py-2 px-3 bg-rose-700 hover:bg-rose-600 text-paper border-2 border-rose-400 text-xs font-bold">
+                                Tutup
+                            </button>
+                        ` : `
+                            <button onclick="openModal('modal-open-exam')" class="w-full py-2.5 px-4 bg-volt hover:bg-lime-300 text-ink border-2 border-volt text-xs font-bold flex items-center justify-center gap-1.5">
+                                <i data-lucide="play" class="w-4 h-4"></i> Buka Ujian Kelas ${escapeHtml(cls.name)}
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+
+            // Publish Toggle & Export Area
+            document.getElementById('dosen-publish-toggle-wrap').innerHTML = `
+                <button onclick="togglePublishClass('${cls.id}')" class="px-4 py-2 border-2 border-ink shadow-hard-sm text-xs font-bold flex items-center gap-2 ${cls.published ? 'bg-volt text-ink' : 'bg-white text-ink hover:bg-volt/40'}">
+                    <i data-lucide="${cls.published ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>
+                    ${cls.published ? 'Nilai Dipublikasikan (Klik Tarik)' : 'Publikasikan Nilai Kelas'}
+                </button>
+            `;
+            document.getElementById('dosen-export-area').innerHTML = `
+                <button onclick="exportClassToExcel('${cls.id}')" class="px-3.5 py-2 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard-sm text-xs font-mono font-bold flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel (.xlsx)
+                </button>
+            `;
+
+            renderDosenMonitoringTable(cls, students);
+            renderDosenAccountsTable(cls, students);
+            switchDosenTab(currentDosenTab);
+            lucide.createIcons();
+        }
+
+        function renderDosenMonitoringTable(cls, students) {
+            const tbody = document.getElementById('dosen-monitoring-tbody');
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center font-mono text-xs text-ink/60">Belum ada mahasiswa mendaftar di kelas ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => {
+                const att = db.attempts[s.id];
+                const sub = db.submissions[s.id];
+                const grade = db.grades[s.id];
+                const currentAttStatus = att ? att.attendanceStatus : 'Tidak Hadir';
+                const extraMin = att ? (att.extraMin || 0) : 0;
+
+                const subBadge = sub
+                    ? `<span class="inline-block px-2 py-0.5 font-mono text-[10px] font-bold bg-volt border border-ink text-ink">SUDAH</span>
+                       <span class="block font-mono text-[10px] text-ink/70 mt-0.5">${formatTime(sub.submittedAt)}</span>
+                       ${sub.zipName ? `<span class="block font-mono text-[9px] text-ink/60">ZIP: ${escapeHtml(sub.zipName)}</span>` : ''}`
+                    : `<span class="inline-block px-2 py-0.5 font-mono text-[10px] font-bold bg-rose-100 border border-rose-700 text-rose-800">BELUM</span>`;
+
+                return `
+                    <tr class="hover:bg-kraft/15">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-ink">${escapeHtml(s.name)}</div>
+                            <div class="font-mono text-[11px] text-ink/70">${escapeHtml(s.npm)}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <select onchange="updateAttendance('${s.id}', this.value)" class="text-[11px] font-mono font-bold border-2 border-ink bg-white px-2 py-1 text-ink">
+                                <option value="Hadir" ${currentAttStatus === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                                <option value="Terlambat" ${currentAttStatus === 'Terlambat' ? 'selected' : ''}>Terlambat</option>
+                                <option value="Tidak Hadir" ${currentAttStatus === 'Tidak Hadir' ? 'selected' : ''}>Tidak Hadir</option>
+                                <option value="Izin/Sakit" ${currentAttStatus === 'Izin/Sakit' ? 'selected' : ''}>Izin/Sakit</option>
+                            </select>
+                            <button onclick="toggleVerifyAttendance('${s.id}')" class="block mt-1 font-mono text-[10px] font-bold ${att?.attendanceVerified ? 'text-ink bg-volt px-1.5 border border-ink' : 'text-ink/60 underline'}">
+                                ${att?.attendanceVerified ? '✓ Terverifikasi' : 'Verifikasi'}
+                            </button>
+                        </td>
+                        <td class="py-3 px-3 font-mono text-xs text-ink">${att?.startedAt ? formatTime(att.startedAt) : '-'}</td>
+                        <td class="py-3 px-3">${subBadge}</td>
+                        <td class="py-3 px-3 text-center">
+                            <div class="font-mono text-[11px] font-bold mb-1">+${extraMin} mnt</div>
+                            <div class="inline-flex gap-1">
+                                <button onclick="addExtraTime('${s.id}', 5)" class="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white border border-ink hover:bg-volt">+5</button>
+                                <button onclick="addExtraTime('${s.id}', 10)" class="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white border border-ink hover:bg-volt">+10</button>
+                                <button onclick="addExtraTime('${s.id}', 15)" class="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white border border-ink hover:bg-volt">+15</button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-center bg-volt/30 border-x border-ink/20 font-mono font-extrabold text-sm text-ink">
+                            ${grade ? grade.total.toFixed(2) : '-'}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="openGradeModal('${s.id}')" class="px-3 py-1.5 ${grade ? 'bg-white hover:bg-volt' : 'bg-volt hover:bg-lime-300'} text-ink border-2 border-ink shadow-hard-sm text-xs font-bold">
+                                ${grade ? 'Edit Nilai' : 'Nilai'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDosenAccountsTable(cls, students) {
+            const tbody = document.getElementById('dosen-accounts-tbody');
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center font-mono text-xs text-ink/60">Belum ada akun mahasiswa.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = students.map(s => {
+                const att = db.attempts[s.id];
+                return `
+                    <tr class="hover:bg-kraft/15">
+                        <td class="py-3 px-4 font-bold text-ink">${escapeHtml(s.name)}</td>
+                        <td class="py-3 px-4 font-mono text-xs">${escapeHtml(s.npm)}</td>
+                        <td class="py-3 px-4 font-mono text-xs">${att ? att.attendanceStatus : 'Belum Mulai'}</td>
+                        <td class="py-3 px-4 text-right space-x-2">
+                            <button onclick="resetStudentPassword('${s.id}')" class="px-2.5 py-1 bg-white hover:bg-volt border-2 border-ink text-xs font-mono font-bold">Reset Password</button>
+                            <button onclick="deleteStudentAccount('${s.id}')" class="px-2.5 py-1 bg-ink hover:bg-rose-700 text-paper border-2 border-ink text-xs font-mono font-bold">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleCreateClass(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-class-name').value.trim();
+            const subject = document.getElementById('new-class-subject').value.trim();
+            const newCls = {
+                id: 'cls-' + Date.now(),
+                name,
+                subject,
+                classCode: genCode('KLS', 3),
+                published: false,
+                exam: { status: 'closed', code: '', durationMin: 90, openedAt: null }
+            };
+            db.classes.push(newCls);
+            activeDosenClassId = newCls.id;
+            saveDB();
+            closeModal('modal-create-class');
+            e.target.reset();
+            renderDosenWorkspace();
+            showToast(`Kelas ${name} dibuat dengan kode ${newCls.classCode}.`, 'success');
+        }
+
+        function handleOpenExam(e) {
+            e.preventDefault();
+            const cls = getActiveDosenClass();
+            if (!cls) return;
+            cls.exam.status = 'open';
+            cls.exam.durationMin = Number(document.getElementById('open-exam-duration').value);
+            cls.exam.openedAt = Date.now();
+            cls.exam.code = genCode('UAS', 4);
+            saveDB();
+            closeModal('modal-open-exam');
+            renderDosenWorkspace();
+            openProjectorMode();
+            showToast(`Ujian Kelas ${cls.name} dibuka. Kode: ${cls.exam.code}`, 'success');
+        }
+
+        function openProjectorMode() {
+            const cls = getActiveDosenClass();
+            if (!cls || cls.exam.status !== 'open') return;
+            document.getElementById('proj-class-name').textContent = `KELAS ${cls.name}`;
+            document.getElementById('proj-exam-code').textContent = cls.exam.code;
+            document.getElementById('proj-countdown').textContent = formatDuration(getRemainingMs(cls.exam, 0));
+            openModal('modal-projector');
+        }
+
+        function rotateExamCode() {
+            const cls = getActiveDosenClass();
+            if (!cls || cls.exam.status !== 'open') return;
+            cls.exam.code = genCode('UAS', 4);
+            saveDB();
+            document.getElementById('proj-exam-code').textContent = cls.exam.code;
+            renderDosenWorkspace();
+            showToast(`Kode ujian diganti menjadi ${cls.exam.code}.`, 'info');
+        }
+
+        function extendClassExam(addMin) {
+            const cls = getActiveDosenClass();
+            if (!cls || cls.exam.status !== 'open') return;
+            cls.exam.durationMin += addMin;
+            saveDB();
+            renderDosenWorkspace();
+            showToast(`Durasi ujian Kelas ${cls.name} ditambah +${addMin} menit.`, 'success');
+        }
+
+        function closeClassExam() {
+            const cls = getActiveDosenClass();
+            if (!cls) return;
+            cls.exam.status = 'ended';
+            saveDB();
+            closeModal('modal-projector');
+            renderDosenWorkspace();
+            showToast(`Ujian Kelas ${cls.name} telah ditutup.`, 'info');
+        }
+
+        function updateAttendance(studentId, status) {
+            if (!db.attempts[studentId]) {
+                db.attempts[studentId] = { startedAt: null, attendanceStatus: status, attendanceVerified: true, extraMin: 0 };
+            } else {
+                db.attempts[studentId].attendanceStatus = status;
+                db.attempts[studentId].attendanceVerified = true;
+            }
+            saveDB();
+            renderDosenWorkspace();
+            showToast(`Status kehadiran diperbarui ke "${status}".`, 'success');
+        }
+
+        function toggleVerifyAttendance(studentId) {
+            if (!db.attempts[studentId]) {
+                db.attempts[studentId] = { startedAt: null, attendanceStatus: 'Hadir', attendanceVerified: true, extraMin: 0 };
+            } else {
+                db.attempts[studentId].attendanceVerified = !db.attempts[studentId].attendanceVerified;
+            }
+            saveDB();
+            renderDosenWorkspace();
+        }
+
+        function addExtraTime(studentId, minutes) {
+            if (!db.attempts[studentId]) {
+                db.attempts[studentId] = { startedAt: null, attendanceStatus: 'Tidak Hadir', attendanceVerified: false, extraMin: 0 };
+            }
+            db.attempts[studentId].extraMin = (db.attempts[studentId].extraMin || 0) + minutes;
+            saveDB();
+            renderDosenWorkspace();
+            showToast(`Extra waktu +${minutes} menit ditambahkan.`, 'success');
+        }
+
+        function resetStudentPassword(studentId) {
+            const s = db.users.find(u => u.id === studentId);
+            if (!s) return;
+            s.password = '123456';
+            saveDB();
+            showToast(`Password ${s.name} direset ke: 123456`, 'success');
+        }
+
+        function deleteStudentAccount(studentId) {
+            const s = db.users.find(u => u.id === studentId);
+            if (!s) return;
+            db.users = db.users.filter(u => u.id !== studentId);
+            delete db.attempts[studentId];
+            delete db.submissions[studentId];
+            delete db.grades[studentId];
+            saveDB();
+            renderDosenWorkspace();
+            showToast(`Akun ${s.name} telah dihapus.`, 'info');
+        }
+
+        function togglePublishClass(classId) {
+            const cls = db.classes.find(c => c.id === classId);
+            if (!cls) return;
+            cls.published = !cls.published;
+            saveDB();
+            renderDosenWorkspace();
+            showToast(cls.published ? `Nilai Kelas ${cls.name} telah dipublikasikan!` : `Publikasi nilai Kelas ${cls.name} ditarik kembali.`, 'success');
+        }
+
+        // GRADING MODAL (45% / 20% / 20% / 15%)
+        function openGradeModal(studentId) {
+            const s = db.users.find(u => u.id === studentId);
+            if (!s) return;
+            const sub = db.submissions[studentId];
+            const grade = db.grades[studentId];
+
+            document.getElementById('grade-student-id').value = s.id;
+            document.getElementById('grade-student-name').textContent = s.name;
+            document.getElementById('grade-student-npm').textContent = `NPM: ${s.npm}`;
+
+            const linksDiv = document.getElementById('grade-submission-links');
+            if (sub) {
+                linksDiv.innerHTML = `
+                    <span class="font-mono font-bold text-ink">KIRIMAN: ${escapeHtml(sub.title)}</span>
+                    <a href="${escapeHtml(sub.liveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-volt border border-ink font-mono font-bold text-ink">Live Web</a>
+                    <a href="${escapeHtml(sub.repoUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-white border border-ink font-mono font-bold text-ink">Repository</a>
+                    ${sub.zipName ? `<span class="px-2 py-1 bg-ink text-volt font-mono text-[10px]">ZIP: ${escapeHtml(sub.zipName)} (${escapeHtml(sub.zipSize)})</span>` : ''}
+                `;
+            } else {
+                linksDiv.innerHTML = `<span class="font-mono font-bold text-rose-800">Mahasiswa ini belum mengumpulkan tautan karya.</span>`;
+            }
+
+            document.getElementById('g-fungsi').value = grade ? grade.fungsi : '';
+            document.getElementById('g-kode').value = grade ? grade.kode : '';
+            document.getElementById('g-uiux').value = grade ? grade.uiux : '';
+            document.getElementById('g-kreatif').value = grade ? grade.kreatif : '';
+            document.getElementById('g-dosen-note').value = grade ? (grade.dosenNote || '') : '';
+            document.getElementById('g-student-comment').value = grade ? (grade.studentComment || '') : '';
+
+            updateLiveGrade();
+            openModal('modal-grade');
+        }
+
+        function updateLiveGrade() {
+            const clamp = v => Math.min(100, Math.max(0, Number(v) || 0));
+            const f = clamp(document.getElementById('g-fungsi').value);
+            const k = clamp(document.getElementById('g-kode').value);
+            const u = clamp(document.getElementById('g-uiux').value);
+            const c = clamp(document.getElementById('g-kreatif').value);
+
+            const cf = f * 0.45, ck = k * 0.20, cu = u * 0.20, cc = c * 0.15;
+            const total = cf + ck + cu + cc;
+
+            document.getElementById('gc-fungsi').textContent = cf.toFixed(2);
+            document.getElementById('gc-kode').textContent = ck.toFixed(2);
+            document.getElementById('gc-uiux').textContent = cu.toFixed(2);
+            document.getElementById('gc-kreatif').textContent = cc.toFixed(2);
+            document.getElementById('g-live-total').textContent = total.toFixed(2);
+            return { fungsi: f, kode: k, uiux: u, kreatif: c, total: Number(total.toFixed(2)) };
+        }
+
+        function handleSaveGrade(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('grade-student-id').value;
+            const calc = updateLiveGrade();
+            db.grades[studentId] = {
+                ...calc,
+                dosenNote: document.getElementById('g-dosen-note').value.trim(),
+                studentComment: document.getElementById('g-student-comment').value.trim()
+            };
+            saveDB();
+            closeModal('modal-grade');
+            renderDosenWorkspace();
+            showToast(`Nilai akhir (${calc.total.toFixed(2)}) berhasil disimpan.`, 'success');
+        }
+
+        // =====================================================================
+        // EXCEL EXPORT (.XLSX) PER KELAS — 2 SHEETS, CLEAN COLUMN WIDTHS
+        // =====================================================================
+        function exportClassToExcel(classId) {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap, coba sesaat lagi.', 'error');
+                return;
+            }
+            const cls = db.classes.find(c => c.id === classId);
+            if (!cls) return;
+            const students = db.users.filter(u => u.role === 'mahasiswa' && u.classId === cls.id);
+
+            const ws1Rows = [
+                [`REKAP NILAI & KEHADIRAN UJIAN — KELAS ${cls.name} (${cls.subject})`],
+                [`Kode Kelas: ${cls.classCode} | Dicetak: ${new Date().toLocaleDateString('id-ID')}`],
+                [],
+                ['No', 'Nama Mahasiswa', 'NPM', 'Status Kehadiran', 'Jam Mulai', 'Status Pengumpulan', 'Jam Kirim', 'Nilai Akhir', 'Link Hosting', 'Link Repository', 'File ZIP']
+            ];
+
+            students.forEach((s, i) => {
+                const att = db.attempts[s.id];
+                const sub = db.submissions[s.id];
+                const gr = db.grades[s.id];
+                ws1Rows.push([
+                    i + 1,
+                    s.name,
+                    s.npm,
+                    att ? att.attendanceStatus : 'Tidak Hadir',
+                    att?.startedAt ? formatTime(att.startedAt) : '-',
+                    sub ? 'Sudah' : 'Belum',
+                    sub ? formatTime(sub.submittedAt) : '-',
+                    gr ? gr.total : 'Belum Dinilai',
+                    sub ? sub.liveUrl : '-',
+                    sub ? sub.repoUrl : '-',
+                    sub?.zipName || '-'
+                ]);
+            });
+
+            const ws2Rows = [
+                [`RINCIAN PENILAIAN 4 ASPEK — KELAS ${cls.name}`],
+                ['Bobot: Fungsionalitas 45% | Kualitas Kode 20% | UI/UX & Responsif 20% | Kreativitas 15%'],
+                [],
+                ['No', 'Nama Mahasiswa', 'NPM', 'Fungsionalitas (45%)', 'Kualitas Kode (20%)', 'UI/UX (20%)', 'Kreativitas (15%)', 'Nilai Akhir', 'Catatan Dosen (Privat)', 'Komentar untuk Mahasiswa']
+            ];
+
+            students.forEach((s, i) => {
+                const gr = db.grades[s.id];
+                ws2Rows.push([
+                    i + 1,
+                    s.name,
+                    s.npm,
+                    gr ? gr.fungsi : '-',
+                    gr ? gr.kode : '-',
+                    gr ? gr.uiux : '-',
+                    gr ? gr.kreatif : '-',
+                    gr ? gr.total : '-',
+                    gr?.dosenNote || '-',
+                    gr?.studentComment || '-'
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws1 = XLSX.utils.aoa_to_sheet(ws1Rows);
+            ws1['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }
+            ];
+            ws1['!cols'] = [
+                { wch: 5 }, { wch: 24 }, { wch: 16 }, { wch: 16 }, { wch: 12 },
+                { wch: 19 }, { wch: 12 }, { wch: 13 }, { wch: 32 }, { wch: 32 }, { wch: 22 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws1, 'Rekap Nilai & Kehadiran');
+
+            const ws2 = XLSX.utils.aoa_to_sheet(ws2Rows);
+            ws2['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } }
+            ];
+            ws2['!cols'] = [
+                { wch: 5 }, { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 19 },
+                { wch: 13 }, { wch: 17 }, { wch: 13 }, { wch: 32 }, { wch: 36 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws2, 'Rincian Penilaian');
+
+            XLSX.writeFile(wb, `Nilai-Ujian-Kelas-${cls.name.replace(/\s+/g, '-')}.xlsx`);
+            showToast(`Excel Kelas ${cls.name} berhasil diunduh.`, 'success');
+        }
+
+        // =====================================================================
+        // MAHASISWA WORKSPACE
+        // =====================================================================
+        function switchMhsTab(tab) {
+            currentMhsTab = tab;
+            ['exam', 'grades'].forEach(t => {
+                const btn = document.getElementById(`mtab-${t}`);
+                const view = document.getElementById(`mview-${t}`);
+                if (t === tab) {
+                    btn.className = 'mtab-btn py-2 px-4 border-2 border-ink bg-volt text-ink shadow-hard-sm font-bold text-xs sm:text-sm flex items-center gap-2';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'mtab-btn py-2 px-4 border-2 border-ink bg-paper text-ink/75 hover:bg-stone-100 font-bold text-xs sm:text-sm flex items-center gap-2';
+                    view.classList.add('hidden');
+                }
+            });
+            if (tab === 'exam') renderMahasiswaExamView();
+            if (tab === 'grades') renderMahasiswaGradesView();
+            lucide.createIcons();
+        }
+
+        function renderMahasiswaWorkspace() {
+            const cls = db.classes.find(c => c.id === currentUser.classId);
+            const att = db.attempts[currentUser.id];
+            document.getElementById('mhs-class-badge').textContent = cls ? `KELAS ${cls.name}` : 'KELAS -';
+            document.getElementById('mhs-attendance-badge').textContent = att ? `STATUS: ${att.attendanceStatus.toUpperCase()}` : 'BELUM MULAI';
+            document.getElementById('mhs-welcome-name').textContent = currentUser.name;
+            document.getElementById('mhs-welcome-npm').textContent = `NPM: ${currentUser.npm} • ${cls ? cls.subject : ''}`;
+            switchMhsTab(currentMhsTab);
+        }
+
+        function renderMahasiswaExamView() {
+            const container = document.getElementById('mview-exam');
+            const cls = db.classes.find(c => c.id === currentUser.classId);
+            const att = db.attempts[currentUser.id];
+            const sub = db.submissions[currentUser.id];
+
+            if (!cls) {
+                container.innerHTML = `<div class="bg-paper border-2 border-ink p-8 text-center font-bold">Kelas tidak ditemukan. Hubungi dosen.</div>`;
+                return;
+            }
+
+            // LOBBY: Not started yet
+            if (!att || !att.startedAt) {
+                container.innerHTML = `
+                    <div class="bg-paper border-2 border-ink shadow-hard-lg p-6 sm:p-8 max-w-xl mx-auto text-center space-y-5">
+                        <span class="inline-block font-mono text-[11px] font-bold uppercase px-2.5 py-1 bg-volt border-2 border-ink text-ink">
+                            LOBI UJIAN // KELAS ${escapeHtml(cls.name)}
+                        </span>
+                        <h2 class="font-display text-4xl text-ink uppercase leading-none">
+                            ${cls.exam.status === 'open' ? 'MASUKKAN KODE UJIAN' : 'MENUNGGU DOSEN MEMBUKA UJIAN'}
+                        </h2>
+                        <p class="text-xs sm:text-sm text-ink/80">
+                            ${cls.exam.status === 'open'
+                                ? 'Masukkan kode ujian yang ditampilkan di proyektor untuk mulai mengerjakan dan mencatat kehadiranmu secara otomatis.'
+                                : 'Saat ini ujian belum dibuka atau telah ditutup. Silakan tunggu arahan dosen di kelas.'}
+                        </p>
+                        ${cls.exam.status === 'open' ? `
+                            <form onsubmit="handleStartExam(event)" class="space-y-4 pt-2">
+                                <input type="text" id="mhs-exam-code-input" required placeholder="CONTOH: UAS-52X" class="w-full px-4 py-3 text-center font-mono font-extrabold text-xl uppercase tracking-widest bg-white border-2 border-ink text-ink focus:bg-volt/20 focus:outline-none">
+                                <button type="submit" class="w-full py-3 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard font-bold text-sm flex items-center justify-center gap-2">
+                                    <i data-lucide="play" class="w-4 h-4"></i> Mulai Ujian Sekarang
+                                </button>
+                            </form>
+                        ` : ''}
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // ACTIVE EXAM WORKSPACE
+            const remMs = getRemainingMs(cls.exam, att.extraMin || 0);
+            const isLocked = cls.exam.status !== 'open' || remMs <= 0;
+            lastTimerLockedState = isLocked;
+            const isLate = att.attendanceStatus === 'Terlambat';
+
+            container.innerHTML = `
+                <!-- Synchronized Timer Banner -->
+                <div class="bg-ink text-paper border-2 border-ink shadow-hard p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="font-mono text-[10px] font-bold px-2 py-0.5 ${isLate ? 'bg-amber-400 text-ink' : 'bg-volt text-ink'} uppercase">
+                                ${isLate ? 'TERLAMBAT (>10 MNT)' : 'HADIR TEPAT WAKTU'}
+                            </span>
+                            <span class="font-mono text-[10px] text-stone-400">MULAI: ${formatTime(att.startedAt)}</span>
+                            ${att.extraMin > 0 ? `<span class="font-mono text-[10px] font-bold text-volt">+${att.extraMin} MNT EXTRA</span>` : ''}
+                        </div>
+                        <p class="text-xs text-stone-300">Waktu dihitung serentak dari server dan tetap berjalan jika halaman di-refresh.</p>
+                    </div>
+                    <div class="text-left sm:text-right shrink-0">
+                        <span class="block font-mono text-[10px] uppercase text-stone-400">${isLocked ? 'WAKTU HABIS / TERKUNCI' : 'SISA WAKTU'}</span>
+                        <div id="mhs-countdown-display" class="font-mono font-extrabold text-4xl ${isLocked ? 'text-rose-400' : 'text-volt'}">${formatDuration(remMs)}</div>
+                    </div>
+                </div>
+
+                <!-- Proof Banner if submitted -->
+                ${sub ? `
+                    <div class="bg-volt border-2 border-ink shadow-hard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 font-mono text-xs sm:text-sm font-extrabold text-ink">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <span>BERHASIL TERKIRIM</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-ink">Jam kirim terakhir: ${formatTime(sub.submittedAt)}</span>
+                    </div>
+                ` : ''}
+
+                <!-- Submission Form -->
+                <div class="bg-paper border-2 border-ink shadow-hard p-5 sm:p-6">
+                    <h2 class="font-display text-2xl sm:text-3xl text-ink uppercase mb-1">FORM PENGUMPULAN HASIL</h2>
+                    <p class="text-xs text-ink/75 mb-5">
+                        ${isLocked ? 'Waktu telah habis. Pengumpulan sudah terkunci.' : 'Kamu dapat memperbarui tautan selama sisa waktu masih ada.'}
+                    </p>
+
+                    <form onsubmit="handleStudentSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">Judul Web *</label>
+                            <input type="text" id="sub-title" required ${isLocked ? 'disabled' : ''} value="${sub ? escapeHtml(sub.title) : ''}" placeholder="Contoh: SiPerpus — Manajemen Buku Digital" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink text-ink disabled:bg-stone-200 focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">Link Web Hosting *</label>
+                                <input type="url" id="sub-live-url" required ${isLocked ? 'disabled' : ''} value="${sub ? escapeHtml(sub.liveUrl) : ''}" placeholder="https://namaproyek.vercel.app" class="w-full px-3.5 py-2 text-xs font-mono bg-white border-2 border-ink text-ink disabled:bg-stone-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">Link Repository *</label>
+                                <input type="url" id="sub-repo-url" required ${isLocked ? 'disabled' : ''} value="${sub ? escapeHtml(sub.repoUrl) : ''}" placeholder="https://github.com/username/repo" class="w-full px-3.5 py-2 text-xs font-mono bg-white border-2 border-ink text-ink disabled:bg-stone-200 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono font-bold uppercase text-ink mb-1">File ZIP Kode (Opsional — Bukti Kondisi Kode)</label>
+                            <input type="file" id="sub-zip-file" accept=".zip" ${isLocked ? 'disabled' : ''} class="w-full px-3 py-2 text-xs font-mono bg-white border-2 border-ink text-ink disabled:bg-stone-200">
+                            ${sub?.zipName ? `<p class="text-[11px] font-mono text-ink/75 mt-1">ZIP tersimpan: <strong>${escapeHtml(sub.zipName)}</strong> (${escapeHtml(sub.zipSize)})</p>` : ''}
+                        </div>
+
+                        ${!isLocked ? `
+                            <div class="pt-2">
+                                <button type="submit" class="px-6 py-2.5 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard-sm font-bold text-xs sm:text-sm flex items-center gap-2">
+                                    <i data-lucide="send" class="w-4 h-4"></i> ${sub ? 'Perbarui Pengumpulan' : 'Kumpulkan Sekarang'}
+                                </button>
+                            </div>
+                        ` : ''}
+                    </form>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function handleStartExam(e) {
+            e.preventDefault();
+            const cls = db.classes.find(c => c.id === currentUser.classId);
+            const entered = document.getElementById('mhs-exam-code-input').value.trim().toUpperCase();
+
+            if (!cls || cls.exam.status !== 'open') {
+                showToast('Ujian belum dibuka untuk kelas Anda.', 'error');
+                return;
+            }
+            if (entered !== cls.exam.code.toUpperCase()) {
+                showToast('Kode ujian salah! Periksa kembali kode di proyektor.', 'error');
+                return;
+            }
+
+            const now = Date.now();
+            const isLate = (now - cls.exam.openedAt) > LATE_THRESHOLD_MS;
+            db.attempts[currentUser.id] = {
+                startedAt: now,
+                attendanceStatus: isLate ? 'Terlambat' : 'Hadir',
+                attendanceVerified: false,
+                extraMin: 0
+            };
+            saveDB();
+            renderMahasiswaWorkspace();
+            showToast(isLate ? 'Ujian dimulai (ditandai Terlambat >10 menit).' : 'Ujian dimulai! Kehadiran tercatat Hadir.', 'success');
+        }
+
+        function handleStudentSubmit(e) {
+            e.preventDefault();
+            const cls = db.classes.find(c => c.id === currentUser.classId);
+            const att = db.attempts[currentUser.id];
+            if (!cls || !att || getRemainingMs(cls.exam, att.extraMin || 0) <= 0) {
+                showToast('Waktu ujian sudah habis. Pengumpulan terkunci.', 'error');
+                renderMahasiswaExamView();
+                return;
+            }
+
+            const existing = db.submissions[currentUser.id] || {};
+            const zipInput = document.getElementById('sub-zip-file');
+            let zipName = existing.zipName || '';
+            let zipSize = existing.zipSize || '';
+            if (zipInput.files && zipInput.files[0]) {
+                zipName = zipInput.files[0].name;
+                zipSize = `${Math.max(1, Math.round(zipInput.files[0].size / 1024))} KB`;
+            }
+
+            db.submissions[currentUser.id] = {
+                title: document.getElementById('sub-title').value.trim(),
+                liveUrl: document.getElementById('sub-live-url').value.trim(),
+                repoUrl: document.getElementById('sub-repo-url').value.trim(),
+                zipName,
+                zipSize,
+                submittedAt: new Date().toISOString()
+            };
+            saveDB();
+            renderMahasiswaExamView();
+            showToast('Karya berhasil terkirim!', 'success');
+        }
+
+        function renderMahasiswaGradesView() {
+            const container = document.getElementById('mview-grades');
+            const cls = db.classes.find(c => c.id === currentUser.classId);
+            if (!cls || !cls.published) {
+                container.innerHTML = `
+                    <div class="bg-paper border-2 border-ink shadow-hard p-10 text-center space-y-2">
+                        <i data-lucide="lock" class="w-8 h-8 mx-auto text-ink"></i>
+                        <h2 class="font-display text-2xl uppercase text-ink">Nilai belum dipublikasikan oleh dosen.</h2>
+                        <p class="text-xs text-ink/75">Nilai pribadi dan daftar nilai Kelas ${cls ? escapeHtml(cls.name) : ''} akan tampil setelah dosen menekan tombol Publikasikan.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const myGrade = db.grades[currentUser.id];
+            const classmates = db.users
+                .filter(u => u.role === 'mahasiswa' && u.classId === cls.id)
+                .sort((a, b) => (db.grades[b.id]?.total || -1) - (db.grades[a.id]?.total || -1));
+
+            container.innerHTML = `
+                <!-- Personal Score Card -->
+                <div class="bg-paper border-2 border-ink shadow-hard p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-ink pb-3">
+                        <div>
+                            <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 bg-volt border border-ink">NILAI PRIBADI ANDA</span>
+                            <h2 class="font-display text-3xl uppercase text-ink mt-1">${escapeHtml(currentUser.name)}</h2>
+                        </div>
+                        <div class="bg-ink text-volt font-mono font-extrabold text-3xl px-4 py-2 border-2 border-ink">
+                            ${myGrade ? myGrade.total.toFixed(2) : '--'}
+                        </div>
+                    </div>
+                    ${myGrade ? `
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs text-center">
+                            <div class="bg-white border-2 border-ink p-3"><span class="block text-ink/60 text-[10px]">FUNGSI (45%)</span><strong class="text-lg">${myGrade.fungsi}</strong></div>
+                            <div class="bg-white border-2 border-ink p-3"><span class="block text-ink/60 text-[10px]">KODE (20%)</span><strong class="text-lg">${myGrade.kode}</strong></div>
+                            <div class="bg-white border-2 border-ink p-3"><span class="block text-ink/60 text-[10px]">UI/UX (20%)</span><strong class="text-lg">${myGrade.uiux}</strong></div>
+                            <div class="bg-white border-2 border-ink p-3"><span class="block text-ink/60 text-[10px]">KREATIF (15%)</span><strong class="text-lg">${myGrade.kreatif}</strong></div>
+                        </div>
+                        ${myGrade.studentComment ? `
+                            <div class="p-3.5 bg-volt/40 border-2 border-ink text-xs">
+                                <span class="font-mono font-bold uppercase block mb-1">Komentar Dosen (Hanya Terlihat oleh Anda):</span>
+                                <p>${escapeHtml(myGrade.studentComment)}</p>
+                            </div>
+                        ` : ''}
+                    ` : `<p class="text-xs font-mono text-ink/70">Nilai Anda belum diinput oleh dosen.</p>`}
+                </div>
+
+                <!-- Classmate Score Table (Strictly Same Class: Nama & NPM) -->
+                <div class="bg-paper border-2 border-ink shadow-hard overflow-hidden">
+                    <div class="p-4 border-b-2 border-ink bg-volt">
+                        <h3 class="font-display text-2xl uppercase text-ink">DAFTAR NILAI KELAS ${escapeHtml(cls.name)}</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-ink text-paper text-[11px] font-mono uppercase">
+                                    <th class="py-3 px-4 w-14">No</th>
+                                    <th class="py-3 px-4">Nama</th>
+                                    <th class="py-3 px-4">NPM</th>
+                                    <th class="py-3 px-4 text-right">Nilai Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-2 divide-ink/20 text-sm">
+                                ${classmates.map((c, idx) => {
+                                    const g = db.grades[c.id];
+                                    const isMe = c.id === currentUser.id;
+                                    return `
+                                        <tr class="${isMe ? 'bg-volt/35 font-bold' : ''}">
+                                            <td class="py-3 px-4 font-mono text-xs">${idx + 1}</td>
+                                            <td class="py-3 px-4">${escapeHtml(c.name)} ${isMe ? '<span class="ml-1 font-mono text-[10px] px-1 bg-ink text-volt">ANDA</span>' : ''}</td>
+                                            <td class="py-3 px-4 font-mono text-xs">${escapeHtml(c.npm)}</td>
+                                            <td class="py-3 px-4 text-right font-mono font-extrabold">${g ? g.total.toFixed(2) : '-'}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // UTILITIES
+        // =====================================================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+        function copyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(`Kode "${text}" disalin.`, 'success');
+        }
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-volt text-ink border-ink',
+                error: 'bg-ink text-volt border-volt',
+                info: 'bg-paper text-ink border-ink'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 border-2 shadow-hard text-xs font-mono font-bold transition-all duration-200 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
