@@ -7,7 +7,7 @@
     <title>@yield('title', 'RUANG NGODING')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-kraft text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-volt selection:text-ink">
+<body class="bg-kraft text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-volt selection:text-ink" x-data="{ confirmLogout: false }">
     <header class="sticky top-0 z-40 pt-4 pb-2 px-4 sm:px-6 lg:px-8 bg-kraft/90 backdrop-blur-sm">
         <div class="max-w-7xl mx-auto">
             <div class="bg-paper border-2 border-ink shadow-hard px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -21,8 +21,8 @@
                             <span class="text-xs font-bold text-ink">{{ auth()->user()->name }}</span>
                             <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 bg-volt border border-ink text-ink">{{ auth()->user()->isDosen() ? 'DOSEN' : 'MHS' }}</span>
                         </div>
-                        <form method="POST" action="{{ route('logout') }}">@csrf
-                            <button class="px-3 py-1.5 bg-ink hover:bg-stone-800 text-paper border-2 border-ink text-xs font-bold">Keluar</button>
+                        <form x-ref="logoutForm" method="POST" action="{{ route('logout') }}" @submit.prevent="confirmLogout = true">@csrf
+                            <button type="submit" class="px-3 py-1.5 bg-ink hover:bg-stone-800 text-paper border-2 border-ink text-xs font-bold">Keluar</button>
                         </form>
                     @else
                         <a href="{{ route('login') }}" class="px-3.5 py-1.5 bg-volt hover:bg-lime-300 text-ink border-2 border-ink shadow-hard-sm text-xs font-bold">Masuk</a>
@@ -33,10 +33,16 @@
     </header>
 
     @if (session('status'))
-        <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-3" x-data="{ show: true }" x-show="show">
+        <div
+            class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-3"
+            x-data="{ show: true }"
+            x-show="show"
+            x-transition.duration.300ms
+            x-init="setTimeout(() => show = false, 3000)"
+        >
             <div class="bg-volt border-2 border-ink shadow-hard-sm px-4 py-2.5 text-xs font-mono font-bold flex justify-between items-center gap-3">
                 <span>{{ session('status') }}</span>
-                <button @click="show = false" class="font-bold">✕</button>
+                <button @click="show = false" class="font-bold" aria-label="Tutup notifikasi">✕</button>
             </div>
         </div>
     @endif
@@ -56,5 +62,30 @@
             <div class="text-[11px] font-mono text-ink/75">&copy; {{ date('Y') }} RUANG NGODING</div>
         </div>
     </footer>
+
+    {{-- Konfirmasi keluar akun (di luar header agar tidak terpengaruh backdrop-blur) --}}
+    <div
+        x-show="confirmLogout"
+        x-transition.opacity.duration.200ms
+        style="display: none"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logout-confirm-title"
+        @keydown.escape.window="confirmLogout = false"
+    >
+        <div class="absolute inset-0 bg-ink" style="opacity: .6" @click="confirmLogout = false"></div>
+        <div class="relative w-full max-w-sm bg-paper border-2 border-ink shadow-hard-lg">
+            <div class="px-4 py-3 bg-ink text-paper border-b-2 border-ink font-display uppercase tracking-wide">Konfirmasi</div>
+            <div class="p-4 space-y-3">
+                <p id="logout-confirm-title" class="text-sm font-bold">Keluar dari akun ini?</p>
+                <p class="text-xs text-ink">Anda harus masuk kembali untuk melanjutkan.</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" @click="confirmLogout = false" class="px-3 py-1.5 bg-white text-ink border-2 border-ink text-xs font-bold">Batal</button>
+                    <button type="button" @click="$refs.logoutForm.submit()" class="px-3 py-1.5 bg-ink text-paper border-2 border-ink text-xs font-bold">Ya, keluar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
