@@ -5,9 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'RUANG NGODING')</title>
+
+    <link rel="icon" href="/favicon/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/favicon/site.webmanifest">
+    <meta name="theme-color" content="#141210">
+
+    {{-- Splash hanya tampil sekali per sesi peramban. --}}
+    <script>
+        try {
+            if (sessionStorage.getItem('ruangngoding:splash-seen') === '1') {
+                document.documentElement.classList.add('splash-seen');
+            }
+        } catch (error) {
+            // Storage bisa diblokir; splash tetap ditampilkan.
+        }
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-kraft text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-volt selection:text-ink" x-data="{ confirmLogout: false }">
+    @include('partials.splash')
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-volt focus:text-ink focus:px-3 focus:py-2 focus:border-2 focus:border-ink focus:font-bold focus:text-xs">Lewati ke konten utama</a>
     <header class="sticky top-0 z-40 pt-4 pb-2 px-4 sm:px-6 lg:px-8 bg-kraft/90 backdrop-blur-sm">
         <div class="max-w-7xl mx-auto">

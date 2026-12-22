@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Splash — RUANG NGODING</title>
+<style>
+  /* ====== Pengaturan utama ====== */
+  :root{
+    --bg:#141210;      /* ink: warna latar panel gelap RUANG NGODING */
+    --kraft:#C4A57B;
+    --paper:#F7F5F0;
+    --volt:#DDF216;
+    --s:1;             /* kecepatan: 1 = 2 detik, 0.75 = 1,5 detik (diatur otomatis dari DURATION di script) */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#C4A57B;color:#141210;font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+  /* ====== Splash ====== */
+  #splash{
+    position:fixed;inset:0;z-index:9999;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 45%, rgba(221,242,22,.08), transparent 55%), var(--bg);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    transition:opacity .3s ease, visibility .3s;
+  }
+  #splash.done{opacity:0;visibility:hidden}
+  #splash svg{
+    width:min(78vmin,720px);height:auto;aspect-ratio:1;overflow:visible;
+    animation:fadein calc(var(--s)*.15s) ease-out both;
+  }
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+
+  /* Garis jaring digambar */
+  .draw{stroke-dasharray:1;stroke-dashoffset:0;fill:none;stroke-linecap:round}
+  .spoke{animation:draw calc(var(--s)*.45s) cubic-bezier(.2,.7,.2,1) calc(var(--s)*var(--i)*.02s) both}
+  .ring {animation:draw calc(var(--s)*.5s)  cubic-bezier(.2,.7,.2,1) calc(var(--s)*(.12s + var(--k)*.09s + var(--i)*.012s)) both}
+  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+  /* Titik simpul menyala */
+  .node{transform-box:fill-box;transform-origin:center;animation:pop calc(var(--s)*.3s) cubic-bezier(.3,1.6,.5,1) calc(var(--s)*var(--d)) both}
+  @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* Tanda seru */
+  .bang{transform-box:fill-box;transform-origin:center;
+    animation:bangin calc(var(--s)*.45s) cubic-bezier(.3,1.5,.5,1) calc(var(--s)*.15s) both,
+              beat    calc(var(--s)*.45s) ease-in-out calc(var(--s)*.65s) 2}
+  @keyframes bangin{from{transform:scale(.35);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .halo{animation:halo calc(var(--s)*.45s) ease-in-out calc(var(--s)*.65s) 2, haloin calc(var(--s)*.5s) ease-out calc(var(--s)*.15s) both;transform-box:fill-box;transform-origin:center}
+  @keyframes halo{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes haloin{from{opacity:0}to{opacity:.55}}
+
+  /* Serpihan dari bagian jaring yang rusak */
+  .shard{transform-box:fill-box;transform-origin:center;
+    animation:shard calc(var(--s)*.9s) cubic-bezier(.2,.8,.3,1) calc(var(--s)*var(--d)) both}
+  @keyframes shard{
+    0%  {transform:translate(var(--tx),var(--ty)) scale(.2);opacity:0}
+    35% {transform:translate(0,0) scale(1);opacity:1}
+    100%{transform:translate(var(--ox),var(--oy)) rotate(var(--r)) scale(.9);opacity:.8}
+  }
+
+  /* Hormati preferensi "kurangi gerakan": tampil statis sebentar lalu hilang */
+  @media (prefers-reduced-motion: reduce){
+    #splash svg,.spoke,.ring,.node,.bang,.halo,.shard{animation:none!important}
+  }
+
+  /* ====== Halaman contoh di belakang splash (hapus saja) ====== */
+  main{max-width:640px;margin:0 auto;padding:20vh 24px}
+  main h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:2.25rem;line-height:1;margin:0 0 .75rem}
+  main p{margin:0;max-width:46ch;color:rgba(20,18,16,.78)}
+</style>
+</head>
+<body>
+
+<main>
+  <h1>Ruang Ngoding</h1>
+  <p>Ini isi website kamu. Splash di atas menutupi halaman selama 2 detik lalu memudar.</p>
+</main>
+
+<div id="splash" role="img" aria-label="Memuat RUANG NGODING">
+  <svg id="art" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+</div>
+
+<script>
+(() => {
+  /* ====== Pengaturan ====== */
+  const DURATION = 2000;           // milidetik: 2000 = 2 detik, 1500 = 1,5 detik
+  const FADE = 300;                // lama memudar di akhir (ms)
+
+  const splash = document.getElementById('splash');
+  const svg = document.getElementById('art');
+  document.documentElement.style.setProperty('--s', DURATION / 2000);
+
+  /* Angka acak yang konsisten (supaya tampilan selalu sama) */
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  const C = 512, SPOKES = 12;
+  const pt = (a, r) => [C + Math.cos(a) * r, C + Math.sin(a) * r];
+  const f = n => n.toFixed(1);
+  const deg = d => d * Math.PI / 180;
+  const angles = Array.from({length: SPOKES}, (_, i) => -Math.PI / 2 + i * 2 * Math.PI / SPOKES);
+  const rings = [105, 165, 235, 315, 385, 440];
+
+  /* Dua area jaring yang "rusak": kanan-atas dan kiri-bawah */
+  const damaged = [deg(-42), deg(138)];
+  const inDamage = (a, span = 28) => damaged.some(c => {
+    let d = Math.abs(((a - c) * 180 / Math.PI + 540) % 360 - 180);
+    return d < span;
+  });
+
+  let defs = `
+    <defs>
+      <linearGradient id="web" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#DDF216"/><stop offset="1" stop-color="#C4A57B"/>
+      </linearGradient>
+      <linearGradient id="bang" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F7F5F0"/><stop offset="1" stop-color="#DDF216"/>
+      </linearGradient>
+      <radialGradient id="halo">
+        <stop offset="0" stop-color="#DDF216" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#DDF216" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="7" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>`;
+
+  /* Garis jari-jari */
+  let spokes = '';
+  angles.forEach((a, i) => {
+    let R = 440 + (rnd() - .5) * 20;
+    if (inDamage(a, 30) && rnd() > .45) R *= .62;           // sebagian patah
+    const [x1, y1] = pt(a, 70), [x2, y2] = pt(a, R);
+    spokes += `<path class="draw spoke" pathLength="1" style="--i:${i}" d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}"/>`;
+  });
+
+  /* Lingkaran jaring (melengkung ke dalam) + titik simpul */
+  let ringsSvg = '', nodes = '';
+  rings.forEach((r, k) => {
+    for (let i = 0; i < SPOKES; i++) {
+      const a1 = angles[i], a2 = a1 + 2 * Math.PI / SPOKES, am = (a1 + a2) / 2;
+      if (k >= 2 && inDamage(am) && rnd() > .35) continue;   // segmen hilang di area rusak
+      const [x1, y1] = pt(a1, r), [x2, y2] = pt(a2, r), [cx, cy] = pt(am, r * .88);
+      ringsSvg += `<path class="draw ring" pathLength="1" style="--k:${k};--i:${i}" d="M${f(x1)} ${f(y1)}Q${f(cx)} ${f(cy)} ${f(x2)} ${f(y2)}"/>`;
+    }
+    angles.forEach((a, i) => {
+      if (inDamage(a, 24) && k >= 2) return;
+      const show = (k === 5 && i % 2 === 0) || (k === 4 && i % 3 === 1) || (k === 2 && i % 4 === 0) || (k === 3 && rnd() > .8);
+      if (!show) return;
+      const [x, y] = pt(a, r);
+      const big = k >= 4;
+      nodes += `<circle class="node" style="--d:${(.55 + k * .05 + rnd() * .2).toFixed(2)}s" cx="${f(x)}" cy="${f(y)}" r="${big ? 11 : 8}" fill="#DDF216"/>`;
+    });
+  });
+
+  /* Serpihan dari area rusak (danger + warning dari palet) */
+  let shards = '';
+  damaged.forEach(c => {
+    for (let n = 0; n < 40; n++) {
+      const a = c + (rnd() - .5) * deg(64);
+      const r = 190 + Math.pow(rnd(), .8) * 250;
+      const [x, y] = pt(a, r);
+      const size = 7 + rnd() * 15;
+      const col = ['#BE123C', '#E11D48', '#FBBF24', '#A68459'][Math.floor(rnd() * 4)];
+      const tx = -Math.cos(a) * 70, ty = -Math.sin(a) * 70;
+      const ox = Math.cos(a) * (10 + rnd() * 26), oy = Math.sin(a) * (10 + rnd() * 26);
+      const sliver = rnd() > .82;
+      const w = sliver ? size * 1.8 : size, h = sliver ? size * .35 : size * (.7 + rnd() * .5);
+      shards += `<rect class="shard" style="--d:${(.7 + rnd() * .3).toFixed(2)}s;--tx:${f(tx)}px;--ty:${f(ty)}px;--ox:${f(ox)}px;--oy:${f(oy)}px;--r:${f((rnd() - .5) * 80)}deg"
+        x="${f(x - w / 2)}" y="${f(y - h / 2)}" width="${f(w)}" height="${f(h)}" fill="${col}" ${sliver ? `transform="rotate(${f(rnd() * 180)} ${f(x)} ${f(y)})"` : ''}/>`;
+    }
+  });
+
+  /* Tanda seru */
+  const bang = `
+    <circle class="halo" cx="512" cy="512" r="190" fill="url(#halo)"/>
+    <g class="bang" filter="url(#glow)">
+      <path d="M476 402Q476 368 512 368Q548 368 548 402L535 558Q533 584 512 584Q491 584 489 558Z" fill="url(#bang)"/>
+      <circle cx="512" cy="629" r="31" fill="url(#bang)"/>
+    </g>`;
+
+  svg.innerHTML = defs +
+    `<g stroke="url(#web)" stroke-width="7" filter="url(#glow)">${spokes}${ringsSvg}</g>` +
+    `<g filter="url(#glow)">${nodes}</g>` + shards + bang;
+
+  /* ====== Selesai: pudar lalu lepas dari halaman ====== */
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const total = reduce ? 700 : DURATION;
+  let finished = false;
+  const finish = () => {
+    if (finished) return; finished = true;
+    splash.classList.add('done');
+    setTimeout(() => {
+      splash.remove();
+      window.dispatchEvent(new Event('splash:done'));   // pakai ini kalau perlu memulai sesuatu setelah splash
+    }, FADE);
+  };
+  setTimeout(finish, total - FADE);
+  splash.addEventListener('click', finish);               // ketuk untuk melewati
+})();
+</script>
+</body>
+</html>
