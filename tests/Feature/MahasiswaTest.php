@@ -9,14 +9,17 @@ use App\Models\Kelas;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MahasiswaTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function setupExam(string $status = 'open', ?\Illuminate\Support\Carbon $endsAt = null): array
+    private function setupExam(string $status = 'open', ?Carbon $endsAt = null): array
     {
         $dosen = User::create(['name' => 'Dosen', 'email' => 'dosen@test.id', 'password' => Hash::make('password123')]);
         $dosen->forceFill(['role' => 'dosen'])->save();
@@ -28,6 +31,7 @@ class MahasiswaTest extends TestCase
             'status' => $status, 'opened_at' => now()->subMinutes(5),
             'ends_at' => $endsAt ?? now()->addMinutes(85),
         ]);
+
         return [$dosen, $kelas, $mhs, $sesi];
     }
 
@@ -39,6 +43,14 @@ class MahasiswaTest extends TestCase
         $attempt = $sesi->attempts()->where('user_id', $mhs->id)->firstOrFail();
         $this->assertNotNull($attempt->started_at);
         $this->assertSame('hadir', $attempt->attendance_status);
+    }
+
+    public function test_kode_ujian_salah_ditolak(): void
+    {
+        [, , $mhs, $sesi] = $this->setupExam();
+        $this->actingAs($mhs)->post(route('mahasiswa.ujian.start', $sesi), ['exam_code' => 'UAS-SALAH'])
+            ->assertStatus(422);
+        $this->assertSame(0, $sesi->attempts()->count());
     }
 
     public function test_tidak_bisa_mulai_setelah_waktu_habis(): void
@@ -126,5 +138,69 @@ class MahasiswaTest extends TestCase
         [, , $mhs, $sesi] = $this->setupExam();
         $this->actingAs($mhs)->getJson(route('mahasiswa.ujian.status', $sesi))
             ->assertOk()->assertJson(['status' => 'open', 'started' => false]);
+    }
+
+    public function test_pengumpulan_berhasil_dan_zip_disimpan_privat_dengan_nama_acak(): void
+    {
+        Storage::fake('local');
+        [, , $mhs, $sesi] = $this->setupExam();
+        $attempt = ExamAttempt::create([
+            'exam_session_id' => $sesi->id, 'user_id' => $mhs->id,
+            'started_at' => now(), 'attendance_status' => 'hadir',
+        ]);
+        $zip = UploadedFile::fake()->create('karya-saya.zip', 128, 'application/zip');
+
+        $this->actingAs($mhs)->post(route('mahasiswa.pengumpulan.store', $attempt), [
+            'title' => 'Biodata Interaktif',
+            'live_url' => 'https://biodata.vercel.app',
+            'repo_url' => 'https://github.com/mhs/biodata',
+            'zip_file' => $zip,
+        ])->assertRedirect();
+
+        $submission = $attempt->fresh()->submission;
+        $this->assertNotNull($submission);
+        $this->assertSame('Biodata Interaktif', $submission->title);
+        $this->assertSame('karya-saya.zip', $submission->zip_original_name);
+        $this->assertStringStartsWith('submissions/zip/', $submission->zip_path);
+        $this->assertStringNotContainsString('karya-saya', $submission->zip_path);
+        Storage::disk('local')->assertExists($submission->zip_path);
+    }
+
+    public function test_zip_lebih_dari_sepuluh_mb_ditolak(): void
+    {
+        Storage::fake('local');
+        [, , $mhs, $sesi] = $this->setupExam();
+        $attempt = ExamAttempt::create([
+            'exam_session_id' => $sesi->id, 'user_id' => $mhs->id,
+            'started_at' => now(), 'attendance_status' => 'hadir',
+        ]);
+        $zip = UploadedFile::fake()->create('besar.zip', 10241, 'application/zip');
+
+        $this->actingAs($mhs)->post(route('mahasiswa.pengumpulan.store', $attempt), [
+            'title' => 'Karya', 'live_url' => 'https://biodata.vercel.app',
+            'repo_url' => 'https://github.com/mhs/biodata', 'zip_file' => $zip,
+        ])->assertSessionHasErrors('zip_file');
+
+        $this->assertSame(0, Submission::count());
+    }
+
+    public function test_zip_bukan_archive_dan_url_tidak_aman_ditolak(): void
+    {
+        Storage::fake('local');
+        [, , $mhs, $sesi] = $this->setupExam();
+        $attempt = ExamAttempt::create([
+            'exam_session_id' => $sesi->id, 'user_id' => $mhs->id,
+            'started_at' => now(), 'attendance_status' => 'hadir',
+        ]);
+        $file = UploadedFile::fake()->create('virus.php', 10, 'application/x-php');
+
+        $this->actingAs($mhs)->post(route('mahasiswa.pengumpulan.store', $attempt), [
+            'title' => 'Karya',
+            'live_url' => 'javascript:alert(1)',
+            'repo_url' => 'https://github.com/mhs/karya',
+            'zip_file' => $file,
+        ])->assertSessionHasErrors(['live_url', 'zip_file']);
+
+        $this->assertSame(0, Submission::count());
     }
 }

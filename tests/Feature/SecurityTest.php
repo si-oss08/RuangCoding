@@ -19,6 +19,7 @@ class SecurityTest extends TestCase
             'name' => ucfirst($role), 'password' => Hash::make('password123'),
         ], $attrs));
         $u->forceFill(['role' => $role])->save();
+
         return $u->fresh();
     }
 
@@ -86,5 +87,32 @@ class SecurityTest extends TestCase
         $this->get('/')->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_password_sementara_dapat_diganti_dengan_password_saat_ini_yang_benar(): void
+    {
+        $dosen = $this->user('dosen', ['email' => 'd@test.id']);
+        $kelas = Kelas::create(['dosen_id' => $dosen->id, 'name' => 'A', 'subject' => 'Web', 'class_code' => 'KLSAAAAAA']);
+        $mhs = $this->user('mahasiswa', ['npm' => '24105111099', 'kelas_id' => $kelas->id]);
+        $this->actingAs($dosen)->post(route('dosen.akun.reset', $mhs), ['npm' => $mhs->npm])->assertRedirect();
+        $fresh = $mhs->fresh();
+        $temporary = 'sementara123';
+        $fresh->update(['password' => Hash::make($temporary), 'must_change_password' => true]);
+
+        $this->actingAs($fresh)->post(route('password.change.store'), [
+            'current_password' => 'password123',
+            'password' => 'passwordbaru123',
+            'password_confirmation' => 'passwordbaru123',
+        ])->assertSessionHasErrors('current_password');
+
+        $this->actingAs($fresh)->post(route('password.change.store'), [
+            'current_password' => $temporary,
+            'password' => 'passwordbaru123',
+            'password_confirmation' => 'passwordbaru123',
+        ])->assertRedirect(route('dashboard'));
+
+        $fresh->refresh();
+        $this->assertFalse($fresh->must_change_password);
+        $this->assertTrue(Hash::check('passwordbaru123', $fresh->password));
     }
 }

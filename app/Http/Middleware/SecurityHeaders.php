@@ -17,7 +17,8 @@ class SecurityHeaders
 
         if (app()->environment('local')) {
             foreach ([5173, 5174, 5175] as $port) {
-                foreach (['localhost', '127.0.0.1', '[::1]'] as $host) {
+                // Hanya host Vite yang valid sebagai sumber CSP; literal IPv6 ditolak browser.
+                foreach (['localhost', '127.0.0.1'] as $host) {
                     $devHttp[] = "http://{$host}:{$port}";
                     $devWs[] = "ws://{$host}:{$port}";
                 }

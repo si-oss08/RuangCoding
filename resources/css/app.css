@@ -25,6 +25,15 @@
     --color-ink: #141210;
     --color-volt: #DDF216;
 
+    /* Alias semantik untuk warna yang sudah dipakai di komponen. */
+    --color-success: #DDF216;
+    --color-warning: #FBBF24;
+    --color-danger: #BE123C;
+    --color-danger-hover: #E11D48;
+    --color-surface: #F7F5F0;
+    --color-surface-muted: #F5F5F4;
+    --color-line: #141210;
+
     --shadow-hard: 4px 4px 0px #141210;
     --shadow-hard-sm: 2px 2px 0px #141210;
     --shadow-hard-lg: 6px 6px 0px #141210;
@@ -34,5 +43,12 @@
 html { scroll-behavior: smooth; }
 body { background: var(--color-kraft); color: var(--color-ink); }
 ::selection { background: var(--color-volt); color: var(--color-ink); }
+
+/* Fokus keyboard selalu terlihat di atas permukaan kraft, paper, maupun ink. */
+:where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-ink) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-volt);
+}
 
 [x-cloak] { display: none !important; }

@@ -18,12 +18,37 @@ class DosenTest extends TestCase
     {
         $u = User::create(['name' => 'Dosen', 'email' => $email, 'password' => Hash::make('password123')]);
         $u->forceFill(['role' => 'dosen'])->save();
+
         return $u;
     }
 
     private function kelas(User $dosen): Kelas
     {
         return Kelas::create(['dosen_id' => $dosen->id, 'name' => '5.2', 'subject' => 'Web', 'class_code' => 'KLS'.random_int(1000, 9999)]);
+    }
+
+    public function test_dashboard_dosen_hanya_menampilkan_kelas_miliknya(): void
+    {
+        $dosen = $this->dosen('pemilik@test.id');
+        $other = $this->dosen('lain@test.id');
+        $milikSendiri = Kelas::create([
+            'dosen_id' => $dosen->id, 'name' => 'Kelas Saya', 'subject' => 'Web', 'class_code' => 'KLSSAYA1',
+        ]);
+        $milikLain = Kelas::create([
+            'dosen_id' => $other->id, 'name' => 'Kelas Lain', 'subject' => 'Web', 'class_code' => 'KLSTIDAK',
+        ]);
+
+        $this->actingAs($dosen)->get(route('dosen.dashboard'))
+            ->assertOk()
+            ->assertSee('Kelas Saya')
+            ->assertSee($milikSendiri->class_code)
+            ->assertDontSee('Kelas Lain')
+            ->assertDontSee($milikLain->class_code);
+
+        $this->actingAs($other)->get(route('dosen.dashboard'))
+            ->assertOk()
+            ->assertSee('Kelas Lain')
+            ->assertDontSee('Kelas Saya');
     }
 
     public function test_dosen_buat_kelas_dan_kode_otomatis(): void

@@ -38,6 +38,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/password/ganti', [PasswordChangeController::class, 'show'])->name('password.change');
     Route::post('/password/ganti', [PasswordChangeController::class, 'store'])->name('password.change.store');
+
+    // Unduhan ZIP privat: pemilik atau dosen pengampu (diatur SubmissionPolicy).
+    Route::get('/mahasiswa/zip/{submission}', [PengumpulanController::class, 'downloadZip'])->name('mahasiswa.zip.download');
 });
 
 // ---------- DOSEN ----------
@@ -81,6 +84,5 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::post('/ujian/{session}/start', [UjianController::class, 'start'])->name('ujian.start');
     Route::get('/ujian/{session}/status', [UjianController::class, 'status'])->name('ujian.status');
     Route::post('/pengumpulan/{attempt}', [PengumpulanController::class, 'store'])->name('pengumpulan.store');
-    Route::get('/zip/{submission}', [PengumpulanController::class, 'downloadZip'])->name('zip.download');
     Route::get('/nilai', [MhsNilai::class, 'index'])->name('nilai.index');
 });

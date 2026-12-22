@@ -8,6 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-kraft text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-volt selection:text-ink" x-data="{ confirmLogout: false }">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-volt focus:text-ink focus:px-3 focus:py-2 focus:border-2 focus:border-ink focus:font-bold focus:text-xs">Lewati ke konten utama</a>
     <header class="sticky top-0 z-40 pt-4 pb-2 px-4 sm:px-6 lg:px-8 bg-kraft/90 backdrop-blur-sm">
         <div class="max-w-7xl mx-auto">
             <div class="bg-paper border-2 border-ink shadow-hard px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -47,7 +48,7 @@
         </div>
     @endif
 
-    <main class="flex-1 w-full">
+    <main id="konten" class="flex-1 w-full">
         {{ $slot ?? '' }}
         @yield('content')
     </main>
