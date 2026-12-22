@@ -4,6 +4,19 @@ Portal ujian akhir praktik pemrograman berbasis web per kelas. Dosen membuka ses
 
 Aplikasi ini adalah pengembangan dari source code Laravel yang sudah ada; dokumentasi tahap 01–07 disusun berdasarkan audit dan verifikasi aplikasi yang berjalan.
 
+**URL web:** <https://ruang-coding.infinityfreeapp.com/>
+
+## Tim Pengembang
+
+Proyek ini disusun oleh kelompok **ErrorWeb**:
+
+| Anggota | NPM | GitHub |
+| --- | --- | --- |
+| Ozra Ferdian | `24105111054` | [si-oss08/RuangCoding](https://github.com/si-oss08/RuangCoding) |
+| Muhammed Ferdy | `24105111058` | [ferdimuhammed777-ux/RuangCoding](https://github.com/ferdimuhammed777-ux/RuangCoding) |
+
+Repositori kanonik proyek: `https://github.com/si-oss08/RuangCoding.git`.
+
 ## Fitur Utama
 
 - **Publik:** beranda informasi ujian, login, dan registrasi mahasiswa memakai Kode Kelas.
@@ -135,7 +148,7 @@ Laporan lengkap (66 test, matriks 32 F / 10 NF / 15 BR, 40 skenario black-box, 1
 
 ## Deployment
 
-**Status: Belum dideploy.** Aplikasi terverifikasi di lingkungan lokal `http://ruangcoding.test`; belum ada URL publik. Panduan lengkap, checklist hosting, dan verifikasi pasca-deploy ada di [`docs/06_Aplikasi_Final/README.md`](docs/06_Aplikasi_Final/README.md). Target yang disarankan adalah Laravel Cloud; alternatif shared hosting (mis. InfinityFree) dijelaskan ringkas di bawah.
+**Status: Dideploy di InfinityFree.** URL web: <https://ruang-coding.infinityfreeapp.com/>. Aplikasi tetap dapat dijalankan dan diverifikasi di lingkungan lokal `http://ruangcoding.test`. Panduan lengkap, checklist hosting, dan verifikasi pasca-deploy ada di [`docs/06_Aplikasi_Final/README.md`](docs/06_Aplikasi_Final/README.md).
 
 ### Ringkasan Shared Hosting (InfinityFree)
 
@@ -172,7 +185,8 @@ Jadwalkan backup database (dump harian) dan folder `storage/app/submissions/zip`
 | [`docs/03_Desain_UI_UX/Screenshot/`](docs/03_Desain_UI_UX/Screenshot/) | 23 screenshot asli aplikasi (desktop dan mobile) |
 | [`docs/04_Pengembangan_Aplikasi/README.md`](docs/04_Pengembangan_Aplikasi/README.md) | Ringkasan implementasi, modul, halaman, aturan bisnis, screenshot, batasan |
 | [`docs/05_Pengujian_Sistem/laporan-pengujian.md`](docs/05_Pengujian_Sistem/laporan-pengujian.md) | Hasil 66 test, matriks kebutuhan, black-box, UAT, cacat, lampiran |
-| [`docs/06_Aplikasi_Final/README.md`](docs/06_Aplikasi_Final/README.md) | Status **Belum dideploy**, verifikasi lokal, checklist hosting, panduan deployment |
-| [`docs/07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`](docs/07_Laporan_Akhir/panduan-penggunaan-aplikasi.md) | Panduan pengguna per peran, status, glossary, troubleshooting, lampiran |
+| [`docs/06_Aplikasi_Final/README.md`](docs/06_Aplikasi_Final/README.md) | Status **Dideploy di InfinityFree** (`https://ruang-coding.infinityfreeapp.com/`), verifikasi lokal, checklist hosting, panduan deployment |
+| [`docs/panduan-penggunaan-web.md`](docs/panduan-penggunaan-web.md) | Panduan singkat menggunakan web publik `https://ruang-coding.infinityfreeapp.com/` |
+| [`docs/07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`](docs/07_Laporan_Akhir/panduan-penggunaan-aplikasi.md) | Panduan pengguna lengkap per peran, status, glossary, troubleshooting, lampiran |
 
 > Source code aplikasi berada di repositori ini (`app/`, `routes/`, `resources/`, `database/`, `tests/`), tidak diduplikasi ke folder `docs/`.

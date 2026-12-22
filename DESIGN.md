@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `resources/css/app.css`, `resources/views/layouts/app.blade.php`, `docs/02_Rancangan_Sistem/rancangan-sistem.md` bagian 6 |
 
 ## Arah Desain

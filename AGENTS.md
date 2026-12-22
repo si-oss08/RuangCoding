@@ -50,7 +50,8 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 
 ### Identitas
 - **RUANG NGODING** adalah portal ujian akhir praktik pemrograman per kelas (Laravel 13, PHP 8.3+, Blade + Tailwind CSS 4 + Vite 8 + Alpine.js).
-- URL lokal: `http://ruangcoding.test` (`APP_URL` di `.env` dan `.env.example`). Status deployment: **Belum dideploy**; jangan mengarang URL publik.
+- Disusun oleh kelompok **ErrorWeb**: Ozra Ferdian (`24105111054`, [GitHub](https://github.com/si-oss08/RuangCoding)) dan Muhammed Ferdy (`24105111058`, [GitHub](https://github.com/ferdimuhammed777-ux/RuangCoding)). Repositori kanonik: `https://github.com/si-oss08/RuangCoding.git`.
+- URL lokal: `http://ruangcoding.test` (`APP_URL` di `.env` dan `.env.example`). URL web: `https://ruang-coding.infinityfreeapp.com/` (deploy di InfinityFree).
 - Zona waktu `Asia/Jakarta`, locale `id`, fallback locale `en`, faker `id_ID`. UI dan dokumen memakai Bahasa Indonesia.
 - Tema desain **Kraft Editorial** didokumentasikan di `DESIGN.md`; token ada di `resources/css/app.css` (`kraft`, `kraftdark`, `paper`, `ink`, `volt`, font Anton/Plus Jakarta Sans/JetBrains Mono lokal, hard shadow). Jangan mengganti palet atau menambah dependency tanpa persetujuan user.
 
@@ -88,6 +89,6 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Desain: `DESIGN.md`, `docs/03_Desain_UI_UX/README.md`, wireframe 17 SVG di `docs/03_Desain_UI_UX/Wireframe/`, 23 screenshot asli di `docs/03_Desain_UI_UX/Screenshot/`
 - Implementasi: `docs/04_Pengembangan_Aplikasi/README.md`
 - Pengujian: `docs/05_Pengujian_Sistem/laporan-pengujian.md`
-- Aplikasi final/deployment: `docs/06_Aplikasi_Final/README.md` (status `Belum dideploy`)
+- Aplikasi final/deployment: `docs/06_Aplikasi_Final/README.md` (status `Dideploy di InfinityFree`, URL `https://ruang-coding.infinityfreeapp.com/`)
 - Panduan pengguna: `docs/07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`
 - Instalasi & ringkasan: `README.md`

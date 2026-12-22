@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal pengujian | 22 Desember 2026 |
 | Status | `Selesai` |
-| Penyusun | Tim QA / Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/rancangan-sistem.md`, `docs/04_Pengembangan_Aplikasi/README.md`, `tests/` |
 
 ## 1. Ringkasan Eksekutif
@@ -53,6 +55,7 @@ Seluruh 32 kebutuhan fungsional (F-01–F-32), 10 kebutuhan non-fungsional (NF-0
 | Tanggal | 22 Desember 2026 |
 | Branch / commit | `master` / `15eee23` (perubahan tahap 01–07 belum di-commit) |
 | URL lokal | `http://ruangcoding.test` |
+| URL web | <https://ruang-coding.infinityfreeapp.com/> |
 
 ## 4. Data Uji
 
@@ -237,7 +240,7 @@ Catatan: F-01, F-09, F-15, F-17, F-19, F-25, F-27, F-28, dan F-31 juga diverifik
 | 9 | Login gagal tidak membocorkan akun terdaftar | Pesan umum "Kredensial tidak valid." untuk identifier tidak dikenal maupun password salah; screenshot `04-login-gagal.png` | Lulus |
 | 10 | Upload file berbahaya ditolak | `MahasiswaTest::test_zip_bukan_archive_dan_url_tidak_aman_ditolak`, `test_zip_lebih_dari_sepuluh_mb_ditolak` | Lulus |
 | 11 | Eskalasi peran tidak mungkin dari registrasi/profil | `AuthTest` (role diabaikan); tidak ada form/route ubah peran | Lulus |
-| 12 | `APP_DEBUG=false` di produksi | `.env.example` memakai `APP_DEBUG=false`; panduan deployment tahap 06 menegaskan nilai produksi | Siap (belum dideploy) |
+| 12 | `APP_DEBUG=false` di produksi | `.env.example` memakai `APP_DEBUG=false`; panduan deployment tahap 06 menegaskan nilai produksi | Siap (deploy InfinityFree; smoke test produksi belum dicatat ulang) |
 
 ## 8. Skenario Black-Box
 

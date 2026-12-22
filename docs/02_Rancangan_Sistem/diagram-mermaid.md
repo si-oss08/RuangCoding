@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/rancangan-sistem.md` |
 
 > Seluruh diagram di bawah ini adalah sumber utama dan ditulis dalam blok `mermaid`. Ekspor SVG/PNG ke folder `Diagram/` **belum dilakukan** karena tool `mmdc` tidak terpasang di lingkungan pengembangan; sintaks divalidasi secara manual dan mengikuti fitur Mermaid yang didukung GitHub/Mermaid Live.

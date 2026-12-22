@@ -5,6 +5,9 @@
 | Atribut | Nilai |
 | --- | --- |
 | Proyek | RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Repositori | `https://github.com/si-oss08/RuangCoding.git` |
 | Branch | `master` |
 | Commit dasar | `15eee23` (perubahan tahap 01–07 masih di working tree, belum di-commit sesuai instruksi) |
@@ -184,4 +187,4 @@ Semua berkas berada di [`../03_Desain_UI_UX/Screenshot/`](../03_Desain_UI_UX/Scr
 - ZIP tidak dipindai antivirus dan belum ada object storage; backup disk menjadi tanggung jawab operator.
 - Pengujian dua perangkat fisik/berbeda jaringan belum dilakukan; verifikasi multi-peran dilakukan melalui browser headless dengan konteks terpisah dan feature test HTTP.
 - `public/hot` tidak boleh ikut diunggah ke produksi; `npm run build` wajib dijalankan dan `storage/` harus writable.
-- Aplikasi belum dideploy ke hosting publik; status dan panduan ada di tahap 06.
+- Aplikasi sudah dideploy ke hosting publik InfinityFree di `https://ruang-coding.infinityfreeapp.com/`; detail dan catatan verifikasi produksi ada di tahap 06.

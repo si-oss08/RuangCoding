@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/diagram-mermaid.md`, `DESIGN.md` |
 
 ## 1. Pendahuluan
@@ -24,7 +26,7 @@ Dokumen ini menerjemahkan kebutuhan pada dokumen 01 menjadi rancangan teknis yan
 | Basis data | 7 tabel domain: `users` (diperluas), `kelas`, `exam_sessions`, `exam_attempts`, `submissions`, `grades`, `audit_logs`; ditambah tabel framework Laravel |
 | Antarmuka | 19 halaman/state utama yang responsif; tidak memakai sidebar, navigasi melalui header |
 | Keamanan | Sesi Laravel, middleware peran, Policy kepemilikan, Form Request, CSRF, rate limit, header keamanan, upload privat |
-| Deployment | Lokal via Laravel Herd (`http://ruangcoding.test`) dan panduan shared hosting/Laravel Cloud; status produksi `Belum dideploy` |
+| Deployment | Lokal via Laravel Herd (`http://ruangcoding.test`); web publik di InfinityFree (`https://ruang-coding.infinityfreeapp.com/`) |
 
 Tidak dirancang: API publik terpisah, aplikasi mobile, payment gateway, email transaksional, chat, dan antarmuka admin web.
 
@@ -606,7 +608,7 @@ Risiko dan mitigasi: **IDOR** → Policy + cek kepemilikan pada setiap aksi tuli
 
 ### 8.2 Topologi Produksi
 
-Target yang didokumentasikan: **Laravel Cloud** (disarankan) atau **shared hosting** (panduan InfinityFree di `README.md`). Status saat ini: **Belum dideploy**; tidak ada URL publik yang diklaim. Topologi produksi: web server → `public/` sebagai document root → PHP 8.3+ → MySQL → storage privat; opsi queue/scheduler hanya jika nanti diperlukan (saat ini pengujian tidak memakai job).
+Produksi saat ini dideploy pada **shared hosting InfinityFree** di <https://ruang-coding.infinityfreeapp.com/>. Panduan **Laravel Cloud** dan **shared hosting** tetap tersedia di `README.md` dan tahap 06. Topologi produksi: web server → `public/` sebagai document root → PHP 8.3+ → MySQL → storage privat; opsi queue/scheduler hanya jika nanti diperlukan (saat ini pengujian tidak memakai job).
 
 ### 8.3 Kebutuhan Deployment
 

@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `DESIGN.md`, `docs/03_Desain_UI_UX/Wireframe/index.md`, `docs/03_Desain_UI_UX/Screenshot/` |
 
 ## Ringkasan Arah Desain

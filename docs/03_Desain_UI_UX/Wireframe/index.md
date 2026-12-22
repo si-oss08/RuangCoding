@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `docs/02_Rancangan_Sistem/rancangan-sistem.md` bagian 6.3, `DESIGN.md` |
 
 Wireframe low-fidelity berformat **SVG grayscale** (tanpa warna final) dibuat untuk seluruh halaman/state utama pada inventaris tahap 02. Setiap file memuat judul halaman, peran, rute, viewport, blok konten, tombol utama, dan state penting. Ukuran desktop 1440×900 dan mobile 390×844. File SVG dapat dibuka langsung di browser atau ditampilkan di Markdown:

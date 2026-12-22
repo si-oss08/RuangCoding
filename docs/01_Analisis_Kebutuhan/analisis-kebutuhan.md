@@ -6,7 +6,9 @@
 | Versi dokumen | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `README.md`, `routes/web.php`, `app/`, `database/migrations/`, `prompts/referensi/standar-proyek.md` |
 
 > Dokumen ini disusun berdasarkan audit source code yang sudah ada, bukan dari aplikasi hijau. Cakupan dan istilah mengikuti implementasi nyata di repository. Penyimpangan dari standar dicatat pada bagian 11.

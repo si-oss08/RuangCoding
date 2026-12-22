@@ -7,7 +7,9 @@
 | Versi | `1.0` |
 | Tanggal | 22 Desember 2026 |
 | Status | `Final` |
-| Penyusun | Tim Pengembang RUANG NGODING |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
 | Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/rancangan-sistem.md`, `docs/05_Pengujian_Sistem/laporan-pengujian.md`, `docs/06_Aplikasi_Final/README.md`, `DESIGN.md` |
 
 > Panduan ini ditulis untuk pengguna: pengunjung, mahasiswa, dosen, dan operator teknis. Istilah teknis internal aplikasi sengaja tidak digunakan. Semua nama tombol dan menu mengikuti teks yang tampil di aplikasi.
@@ -62,7 +64,7 @@ Aplikasi memiliki tiga aktor dengan dua peran yang perlu login. **Tidak ada pera
 | Perangkat | Komputer, laptop, tablet, atau ponsel dengan browser modern |
 | Browser yang diuji | Microsoft Edge (Chromium) versi desktop dan mode perangkat mobile |
 | Ukuran layar | Responsif mulai lebar 375 px; tabel lebar dapat digeser ke samping |
-| Jaringan | Koneksi ke alamat aplikasi; untuk lingkungan lokal `http://ruangcoding.test` |
+| Jaringan | Koneksi ke alamat aplikasi; web publik `https://ruang-coding.infinityfreeapp.com/`, lingkungan lokal `http://ruangcoding.test` |
 | Peramban lain | Firefox, Safari, dan browser lama belum diuji pada tahap ini |
 | Aplikasi tambahan | Tidak diperlukan untuk pengguna. Tidak ada aplikasi mobile native. |
 
@@ -72,7 +74,7 @@ Aplikasi memiliki tiga aktor dengan dua peran yang perlu login. **Tidak ada pera
 
 ### 2.1 Membuka Aplikasi
 
-1. Buka alamat aplikasi. Pada lingkungan lokal saat pengembangan, alamatnya adalah **`http://ruangcoding.test`**. Aplikasi publik belum dideploy (lihat `docs/06_Aplikasi_Final/README.md`).
+1. Buka alamat aplikasi. Web publik tersedia di **<https://ruang-coding.infinityfreeapp.com/>**. Pada lingkungan lokal saat pengembangan, alamatnya adalah **`http://ruangcoding.test`** (lihat `docs/06_Aplikasi_Final/README.md`).
 2. Tekan **Enter** atau tunggu halaman terbuka.
 3. Hasil yang terlihat: halaman beranda dengan judul besar **UJIAN AKHIR PRAKTIK NGODING.**, tabel **EMPAT ASPEK PENILAIAN.**, langkah pengerjaan, dan tombol **Masuk ke Portal** serta **Daftar Mahasiswa**. Jika sudah login, tombol berubah menjadi **Buka Dashboard**.
 
@@ -561,7 +563,7 @@ Yang dapat dilakukan pengguna:
 
 ### 10.1 Batasan Saat Ini
 
-- Aplikasi **belum dideploy** ke hosting publik; baru berjalan dan terverifikasi di lingkungan lokal.
+- Aplikasi sudah dideploy di InfinityFree (`https://ruang-coding.infinityfreeapp.com/`), sementara verifikasi lokal tetap dijalankan di `http://ruangcoding.test`; smoke test produksi menyeluruh belum dicatat ulang.
 - Hanya ada dua peran login (Dosen dan Mahasiswa). Tidak ada administrator web, halaman moderasi, kategori, atau laporan terpisah.
 - Tidak ada halaman ubah profil, ganti password mandiri untuk dosen, atau reset password lewat email.
 - Komentar dan nilai hanya dapat diubah melalui halaman dosen; mahasiswa tidak dapat mengajukan banding di aplikasi.

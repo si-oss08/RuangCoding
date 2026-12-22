@@ -1,17 +1,21 @@
 # Tahap 06 — Aplikasi Final dan Deployment — RUANG NGODING
 
-**Status: Belum dideploy**
+**Status: Dideploy di InfinityFree — <https://ruang-coding.infinityfreeapp.com/>**
 
-Aplikasi RUANG NGODING sudah berjalan dan terverifikasi di lingkungan lokal (`http://ruangcoding.test`), tetapi **belum dideploy ke hosting publik**. Dokumen ini mencatat metadata, akun demo, hasil verifikasi lokal, checklist kesiapan hosting, panduan deployment yang sudah disiapkan, dan batasan produksi. Tidak ada URL publik yang diklaim karena deployment belum dilakukan.
+Aplikasi RUANG NGODING telah dideploy ke shared hosting **InfinityFree** pada URL <https://ruang-coding.infinityfreeapp.com/> dan tetap dapat dijalankan serta diverifikasi di lingkungan lokal (`http://ruangcoding.test`). Dokumen ini mencatat metadata, akun demo, hasil verifikasi lokal, checklist hosting, panduan deployment, dan batasan produksi. Catatan: smoke test produksi belum dicatat ulang dari lingkungan pengembangan, sehingga tabel Verifikasi Hosting Produksi di bawah masih berstatus belum diverifikasi.
 
 ## Metadata
 
 | Atribut | Nilai |
 | --- | --- |
 | Nama aplikasi | RUANG NGODING |
-| Status deployment | **Belum dideploy** |
+| Penyusun | Kelompok **ErrorWeb** |
+| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
+| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
+| Status deployment | **Dideploy di InfinityFree** |
 | URL lokal | `http://ruangcoding.test` |
-| URL publik | Belum ada (belum dideploy) |
+| URL web / publik | <https://ruang-coding.infinityfreeapp.com/> |
+| Hosting | InfinityFree (shared hosting) |
 | Repositori | `https://github.com/si-oss08/RuangCoding.git` |
 | Branch | `master` |
 | Commit dasar | `15eee23` (perubahan tahap 01–07 belum di-commit) |
@@ -59,18 +63,18 @@ Verifikasi berikut benar-benar dijalankan pada aplikasi lokal tanggal 22 Desembe
 
 ## Verifikasi Hosting Produksi
 
-Belum ada hosting yang dapat diperiksa. Seluruh baris di bawah berstatus **Belum diverifikasi** sampai deployment dilakukan.
+Hosting produksi berada di InfinityFree dengan URL <https://ruang-coding.infinityfreeapp.com/>. Seluruh baris di bawah berstatus **Belum diverifikasi ulang** karena smoke test produksi belum dicatat ulang dari lingkungan pengembangan.
 
 | Pemeriksaan Produksi | Hasil |
 | --- | --- |
-| Beranda di domain publik | Belum diverifikasi (belum dideploy) |
-| Login Dosen | Belum diverifikasi (belum dideploy) |
-| Login Mahasiswa | Belum diverifikasi (belum dideploy) |
-| Alur inti end-to-end | Belum diverifikasi (belum dideploy) |
-| Aset CSS/JS dan font | Belum diverifikasi (belum dideploy) |
-| Database produksi | Belum diverifikasi (belum dideploy) |
-| HTTPS dan cookie aman | Belum diverifikasi (belum dideploy) |
-| Halaman 403/404/500 tanpa pesan debug | Belum diverifikasi (belum dideploy) |
+| Beranda di domain publik | Belum diverifikasi ulang |
+| Login Dosen | Belum diverifikasi ulang |
+| Login Mahasiswa | Belum diverifikasi ulang |
+| Alur inti end-to-end | Belum diverifikasi ulang |
+| Aset CSS/JS dan font | Belum diverifikasi ulang |
+| Database produksi | Belum diverifikasi ulang |
+| HTTPS dan cookie aman | Belum diverifikasi ulang |
+| Halaman 403/404/500 tanpa pesan debug | Belum diverifikasi ulang |
 
 ## Checklist Hosting
 
@@ -115,13 +119,13 @@ Status di bawah menunjukkan kesiapan langkah, bukan status eksekusi di hosting.
 
 ### Setelah Deployment
 
-- Perbarui kolom URL publik dan status deployment di dokumen ini (ganti `Belum dideploy` hanya setelah URL benar-benar dibuka dan diuji).
+- URL publik dan status deployment di dokumen ini sudah diisi: **Dideploy di InfinityFree** (`https://ruang-coding.infinityfreeapp.com/`). Lengkapi tabel Verifikasi Hosting Produksi setelah smoke test produksi dijalankan.
 - Tambahkan catatan verifikasi produksi di `docs/05_Pengujian_Sistem/laporan-pengujian.md` bila diperlukan.
 - Siapkan backup harian database dan `storage/app/submissions/zip` di luar document root.
 
 ## Batasan Produksi
 
-- Aplikasi belum dideploy; tidak ada URL publik, sertifikat TLS, atau data produksi yang dapat diverifikasi saat ini.
+- Aplikasi sudah dideploy di InfinityFree (`https://ruang-coding.infinityfreeapp.com/`); smoke test produksi menyeluruh belum dicatat ulang dari lingkungan pengembangan.
 - Kredensial demo (`dosen12345` / `mahasiswa123`) hanya untuk lokal/pengujian dan harus dihindari di publik.
 - Belum ada reset password mandiri lewat email; reset password mahasiswa dilakukan dosen dan pembuatan akun dosen lewat Artisan.
 - Tidak ada peran administrator web. Pengelolaan akun dosen sepenuhnya lewat CLI.
@@ -140,5 +144,6 @@ Status di bawah menunjukkan kesiapan langkah, bukan status eksekusi di hosting.
 | Pengembangan aplikasi | [`../04_Pengembangan_Aplikasi/README.md`](../04_Pengembangan_Aplikasi/README.md) |
 | Laporan pengujian | [`../05_Pengujian_Sistem/laporan-pengujian.md`](../05_Pengujian_Sistem/laporan-pengujian.md) |
 | Panduan penggunaan | [`../07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`](../07_Laporan_Akhir/panduan-penggunaan-aplikasi.md) |
+| Panduan singkat web publik | [`../panduan-penggunaan-web.md`](../panduan-penggunaan-web.md) |
 | Design system | [`../../DESIGN.md`](../../DESIGN.md) |
 | Indeks dokumentasi | [`../README.md`](../README.md) |
