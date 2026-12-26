@@ -1,172 +1,130 @@
-# Panduan Menggunakan Web — RUANG NGODING
+# Panduan Menggunakan Web — EventRuangCoding
 
 | Atribut | Keterangan |
 | --- | --- |
-| Proyek | RUANG NGODING |
-| Versi dokumen | `1.0` |
-| Tanggal | 22 Desember 2026 |
-| Status | `Final` |
-| Penyusun | Kelompok **ErrorWeb** |
-| Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
-| GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| URL web | <https://ruang-coding.infinityfreeapp.com/> |
+| Proyek | EventRuangCoding |
+| URL lokal | `http://ruangcoding.test` |
+| Panduan lengkap | [`07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`](07_Laporan_Akhir/panduan-penggunaan-aplikasi.md) |
 
-> Panduan singkat ini ditujukan untuk pengguna web RUANG NGODING: pengunjung, mahasiswa, dan dosen. Panduan lengkap per fitur tersedia di [`07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`](07_Laporan_Akhir/panduan-penggunaan-aplikasi.md).
+> Panduan singkat ini ditujukan untuk pengguna EventRuangCoding: pengunjung publik, peserta, dan penyelenggara.
 
-## 1. Membuka Web
+## Peran
 
-1. Buka browser (disarankan Microsoft Edge, Chrome, atau Firefox versi terbaru).
-2. Kunjungi alamat **<https://ruang-coding.infinityfreeapp.com/>**.
-3. Halaman beranda menampilkan judul **UJIAN AKHIR PRAKTIK NGODING.**, informasi rubrik, aturan ujian, serta tombol **Masuk ke Portal** dan **Daftar Mahasiswa**.
-
-![Beranda RUANG NGODING](03_Desain_UI_UX/Screenshot/01-beranda.png)
-
-*Beranda publik RUANG NGODING.*
-
-Aplikasi dapat dibuka di laptop, tablet, atau ponsel. Tabel yang lebar dapat digeser ke samping pada layar kecil.
-
-## 2. Peran dan Akun
-
-| Peran | Login memakai | Yang dapat dilakukan |
+| Peran | Kredensial | Kegunaan utama |
 | --- | --- | --- |
-| Pengunjung Publik | Tidak perlu login | Melihat beranda, membuka halaman login dan pendaftaran mahasiswa |
-| Mahasiswa | NPM dan password | Mendaftar dengan Kode Kelas, mengikuti ujian, mengirim karya, melihat nilai setelah dipublikasikan |
-| Dosen | Email dan password | Mengelola kelas dan sesi ujian, memantau kehadiran, menilai, memublikasikan nilai, mengekspor Excel |
+| Pengunjung Publik | Tanpa login | Melihat beranda, katalog event, detail event, dan papan peringkat yang sudah dipublikasikan |
+| Peserta | NPM atau email + password | Daftar event, membuka tiket digital, check-in, mengirim karya kompetisi, melihat hasil |
+| Penyelenggara | Email + password | Membuat event, membuka check-in, memantau peserta, menilai karya, memublikasikan hasil, ekspor rekap |
 
-Tidak ada peran administrator web. Akun dosen dibuat oleh operator teknis, sedangkan akun mahasiswa dibuat melalui pendaftaran.
+Tidak ada peran administrator web. Akun penyelenggara dibuat oleh operator teknis dengan `php artisan app:make-penyelenggara <email> "<nama>"`; akun peserta dibuat melalui registrasi publik.
 
-## 3. Panduan Singkat Mahasiswa
+Akun demo lokal: penyelenggara `penyelenggara@eventruangcoding.test` / `penyelenggara123`; peserta NPM `24105111001` / `peserta123`.
 
-### 3.1 Mendaftar
+## Untuk Pengunjung Publik
 
-1. Dari beranda, klik **Daftar Mahasiswa**.
-2. Isi **Nama Lengkap**, **NPM**, **Kode Kelas (Dari Dosen)**, **Password**, dan **Ulangi Password**.
-3. Klik **Daftar & Masuk**. Jika berhasil, Anda langsung masuk sebagai mahasiswa.
+1. Buka `http://ruangcoding.test` untuk melihat beranda berisi ringkasan alur event dan event unggulan.
+2. Klik **Katalog Event** atau **Jelajahi Katalog Event** untuk membuka `/events`.
+3. Gunakan kolom **Cari Event / Lokasi** dan pilihan **Kategori** lalu klik **Terapkan Filter** untuk menyaring event.
+4. Klik **Lihat Detail** pada kartu event untuk melihat jadwal, lokasi, mode, kuota, batas pendaftaran, dan batas pengumpulan karya (jika kompetisi).
+5. Jika event kompetisi sudah memublikasikan hasil, papan peringkat tampil di halaman detail tanpa catatan privat juri.
 
-Kode Kelas berformat `KLS-XXXXXX` dan dibagikan oleh dosen. Jika kode salah, muncul pesan **Kode kelas tidak ditemukan.**
+## Untuk Peserta
 
-![Halaman registrasi mahasiswa](03_Desain_UI_UX/Screenshot/03-register.png)
+### 1. Registrasi dan Login
 
-*Formulir pendaftaran mahasiswa memakai Kode Kelas.*
+1. Klik **Daftar Peserta** di beranda atau halaman login.
+2. Isi nama, email, NPM, password minimal 8 karakter, dan konfirmasi password, lalu kirim.
+3. Setelah berhasil, Anda langsung masuk sebagai peserta dan diarahkan ke dashboard `/peserta`.
+4. Untuk masuk kembali, buka **Masuk**, isi **EMAIL / NPM (PESERTA)** dan password, lalu klik **Masuk ke EventRuangCoding**.
 
-### 3.2 Masuk dan Menunggu Sesi
+### 2. Mendaftar Event dan Membuka Tiket
 
-1. Klik **Masuk ke Portal**, isi **NPM (Mahasiswa) / Email (Dosen)** dengan NPM Anda dan **Password**, lalu klik **Masuk ke RUANG NGODING**.
-2. Jika dosen belum membuka sesi, dasbor menampilkan **Belum ada sesi ujian untuk kelasmu.** Klik **Refresh Status** setelah dosen membuka ujian.
-3. Jika sesi sudah terbuka, Anda masuk ke lobi ujian.
+1. Buka katalog atau halaman detail event.
+2. Klik **Daftar Event Ini** / **Daftar Sekarang** (tombol daftar). Pendaftaran mengikuti batas `registration_deadline`, kuota, dan status event.
+3. Buka **Dashboard** untuk melihat kartu **TIKET & EVENT SAYA**. Setiap pendaftaran memiliki kode tiket unik `TIX-XXXXXXXX`.
+4. Klik **Buka Tiket** untuk membuka tiket digital. Anda dapat menyalin kode tiket dengan tombol **Salin Kode**.
+5. Selama event belum dimulai dan belum check-in, pendaftaran dapat dibatalkan melalui tombol **Batalkan Pendaftaran** / **Batalkan**.
 
-### 3.3 Mulai Ujian
+### 3. Check-in Kehadiran
 
-1. Perhatikan **Kode Ujian** berformat `UAS-XXXXXX` yang ditampilkan dosen di layar proyektor.
-2. Di lobi, ketik kode tersebut pada panel **MASUKKAN KODE UJIAN**.
-3. Klik **Mulai Ujian Sekarang**.
-4. Timer **SISA WAKTU** dihitung di server dan tetap berjalan meskipun halaman disegarkan. Jika mulai lebih dari 10 menit setelah sesi dibuka, kehadiran tercatat **TERLAMBAT (>10 MNT)**.
+1. Saat acara berlangsung, penyelenggara membuka check-in dan menampilkan kode `CHK-XXXXXX` di layar proyektor.
+2. Buka halaman tiket digital Anda. Jika check-in dibuka, formulir **Check-in Kehadiran** tampil.
+3. Masukkan kode check-in lalu klik **Check-in Sekarang**.
+4. Status kehadiran ditentukan server: **Hadir** atau **Terlambat** jika melewati ambang terlambat yang ditetapkan penyelenggara. Kode yang salah, kedaluwarsa, atau sudah dirotasi akan ditolak.
+5. Jika check-in belum dibuka, halaman tiket akan memperbarui status otomatis melalui polling 12 detik.
 
-### 3.4 Mengirim Karya
+### 4. Mengirim Karya Kompetisi
 
-1. Pada **FORM PENGUMPULAN HASIL**, isi **Judul Web**, **Link Web Hosting**, dan **Link Repository**.
-2. Tautan wajib diawali `http://` atau `https://`.
-3. Opsional: pilih **File ZIP Kode** berformat `.zip` dengan ukuran maksimal 10 MB.
-4. Klik **Kumpulkan / Perbarui**. Jika berhasil, muncul banner **BERHASIL TERKIRIM**.
-5. Selama waktu masih tersisa, kiriman dapat diperbarui dengan mengubah isian lalu klik **Kumpulkan / Perbarui** lagi. Jika tidak mengunggah ZIP baru, ZIP sebelumnya tetap tersimpan.
+1. Pada event kompetisi, bagian **Pengumpulan Karya** tampil di halaman tiket.
+2. Isi **Judul Karya**, **Deskripsi Singkat** (opsional), **Link Demo** (`http://`/`https://`), dan **Link Repository** (`http://`/`https://`).
+3. Unggah **File ZIP Karya** opsional berformat `.zip` maksimal 10 MB.
+4. Klik **Kirim Karya**. Selama batas waktu belum lewat, tombol **Simpan Perubahan Karya** dapat digunakan untuk memperbarui kiriman tanpa membuat duplikat.
+5. Setelah batas waktu lewat, formulir terkunci.
 
-![Ruang ujian aktif](03_Desain_UI_UX/Screenshot/10-ruang-ujian-aktif.png)
+### 5. Melihat Hasil Kompetisi
 
-*Ruang ujian dengan timer server dan formulir pengumpulan.*
+1. Buka **Hasil Kompetisi** dari dashboard atau tautan di tiket digital.
+2. Sebelum penyelenggara memublikasikan hasil, halaman menampilkan status **HASIL MASIH TERKUNCI**.
+3. Setelah dipublikasikan, Anda melihat skor pribadi (Inovasi 25%, Fungsionalitas 35%, Kualitas Kode 20%, Presentasi 20%), umpan balik juri, serta papan peringkat peserta. Catatan privat juri tidak pernah ditampilkan.
 
-Setelah waktu habis atau dosen menutup ujian, formulir terkunci dan tidak dapat diperbarui.
+## Untuk Penyelenggara
 
-### 3.5 Melihat Nilai
+### 1. Login
 
-1. Klik **Daftar Nilai** dari ruang ujian atau dasbor mahasiswa.
-2. Sebelum dosen memublikasikan nilai, halaman menampilkan **Nilai belum dipublikasikan oleh dosen.**
-3. Setelah dipublikasikan, halaman menampilkan **NILAI PRIBADI ANDA** (Nilai Akhir dan empat komponen) beserta tabel **DAFTAR NILAI KELAS**.
+Buka **Masuk**, isi email penyelenggara dan password, lalu klik **Masuk ke EventRuangCoding**. Anda diarahkan ke `/penyelenggara`.
 
-![Nilai mahasiswa setelah publikasi](03_Desain_UI_UX/Screenshot/19-nilai-mahasiswa.png)
+### 2. Membuat dan Mengelola Event
 
-*Nilai pribadi dan daftar nilai kelas setelah dosen memublikasikan nilai.*
+1. Di dashboard **KELOLA EVENT & PESERTA**, klik **+ Buat Event Baru**.
+2. Isi **Judul Event**, **Kategori** (Seminar/Workshop/Hackathon/Kompetisi/Bootcamp/Meetup), **Mode Pelaksanaan** (Offline/Online/Hybrid), **Lokasi / Platform**, **Deskripsi**, **Waktu Mulai**, **Waktu Selesai**, **Batas Pendaftaran**, dan **Kuota Peserta** (opsional).
+3. Pilih status awal (`draft` atau `published`). Aktifkan **Event kompetisi / hackathon** bila ingin mengaktifkan pengumpulan karya dan penilaian juri, lalu isi **Batas Pengumpulan Karya**.
+4. Simpan. Sistem membuat slug dan kode event acak `EVT-XXXXXX`.
+5. Dari detail event Anda dapat mengubah event (slug dan kode event tidak berubah), menerbitkan/menarik event ke katalog, menghapus event, mengunduh rekap Excel, serta membuka monitoring.
 
-## 4. Panduan Singkat Dosen
+### 3. Membuka Check-in dan Mode Proyektor
 
-### 4.1 Masuk dan Membuat Kelas
+1. Di detail event, panel **CHECK-IN PESERTA** berisi **Durasi (Menit)** dan **Batas Terlambat**.
+2. Klik **Buka Check-in**. Anda diarahkan ke mode proyektor yang menampilkan kode `CHK-XXXXXX` besar dan hitung mundur server.
+3. Gunakan **Rotasi Kode** untuk mengganti kode (kode lama langsung tidak berlaku), **Tambah Waktu** untuk memperpanjang, dan **Tutup Check-in** untuk mengakhiri.
+4. Bagikan tampilan proyektor atau kode check-in kepada peserta.
 
-1. Klik **Masuk ke Portal**, isi email dosen dan password, lalu klik **Masuk ke RUANG NGODING**.
-2. Di halaman **MANAJEMEN KELAS & UJIAN**, klik **+ Buat Kelas Baru**.
-3. Isi **Nama Kelas** dan **Mata Kuliah**, lalu klik **Simpan Kelas**.
-4. Bagikan **Kode Kelas** (`KLS-XXXXXX`) kepada mahasiswa. Kode dapat disalin dengan tombol **Salin**.
+### 4. Memantau Peserta
 
-### 4.2 Membuka Sesi Ujian
+1. Buka **Monitoring** dari detail event.
+2. Halaman **MONITORING_EVENT** menampilkan daftar peserta beserta tiket, status kehadiran, status verifikasi, karya, tautan demo/repository, dan tombol beri/edit skor.
+3. Anda dapat mengubah status kehadiran secara eksplisit (`belum_hadir`, `hadir`, `terlambat`, `tidak_hadir`, `izin`). Tombol **Verifikasi** hanya menandai `attendance_verified_at` dan tidak mengubah status kehadiran.
+4. Tautan **Demo**, **Repo**, dan **ZIP** dapat dibuka/diunduh oleh penyelenggara pemilik event; ZIP disimpan privat dan dilindungi Policy.
+5. Anda dapat mereset password peserta pada event milik Anda (password sementara acak dan wajib diganti), atau membatalkan pendaftaran peserta.
 
-1. Buka kartu kelas yang diinginkan.
-2. Pada panel **BUKA UJIAN BARU**, pilih **Durasi (menit)**: 60, 90, 120, atau 150.
-3. Klik **Buka Ujian Sekarang**. Anda diarahkan ke **Mode Proyektor** dengan **Kode Ujian** (`UAS-XXXXXX`) dan timer serentak kelas.
-4. Tampilkan **Mode Proyektor** di proyektor kelas. Gunakan **Ganti Kode Ujian** untuk merotasi kode (kode lama langsung tidak berlaku), **+15 Menit Serentak** untuk menambah waktu seluruh kelas, dan **Tutup Ujian** untuk mengakhiri sesi.
+### 5. Menilai Karya dan Memublikasikan Hasil
 
-Satu kelas hanya dapat memiliki satu sesi terbuka pada satu waktu.
+1. Pada baris peserta kompetisi, klik **Beri Skor** atau **Edit Skor**.
+2. Isi empat komponen 0–100: **Inovasi (25%)**, **Fungsionalitas (35%)**, **Kualitas Kode (20%)**, dan **Presentasi (20%)**. Total dihitung oleh server.
+3. Isi **Catatan Privat Juri** (tidak pernah tampil ke peserta dan tidak ikut export) dan **Umpan Balik untuk Peserta** bila perlu, lalu simpan.
+4. Di detail event, klik **Publikasikan Hasil Kompetisi** agar peserta dan publik dapat melihat skor serta papan peringkat. Klik **Tarik Publikasi Hasil** untuk menyembunyikannya kembali.
+5. Klik **Unduh Rekap Excel** untuk mengunduh `.xlsx` peserta, kehadiran, karya, skor, dan umpan balik tanpa catatan privat.
 
-![Mode Proyektor](03_Desain_UI_UX/Screenshot/08-mode-proyektor.png)
-
-*Mode Proyektor menampilkan Kode Ujian dan sisa waktu serentak.*
-
-### 4.3 Memantau Kehadiran dan Kiriman
-
-1. Klik **Pantau Ujian** dari detail kelas atau mode proyektor.
-2. Halaman **PEMANTAUAN & PENILAIAN** menampilkan daftar mahasiswa, status kehadiran, jam mulai, status pengumpulan, extra waktu, dan nilai akhir.
-3. Ubah status kehadiran melalui pilihan **Hadir**, **Terlambat**, **Tidak Hadir**, atau **Izin/Sakit**, lalu klik **Simpan**. Klik **Verifikasi** untuk menandai kehadiran sudah diperiksa; verifikasi tidak mengubah status kehadiran.
-4. Tambahkan waktu per mahasiswa dengan tombol **+5**, **+10**, atau **+15**, atau tambahkan untuk seluruh kelas melalui **+ Menit Semua**.
-5. Tautan **Live**, **Repo**, dan **ZIP** pada kolom **Pengumpulan** dapat dibuka atau diunduh oleh dosen kelas.
-
-### 4.4 Menilai Karya
-
-1. Pada baris mahasiswa di halaman pemantauan, klik **Nilai** atau **Edit Nilai**.
-2. Periksa **Live Web** dan **Repository**, lalu isi empat komponen nilai 0–100:
-   - **Fungsionalitas** — 45%
-   - **Kualitas Kode** — 20%
-   - **UI/UX & Responsif** — 20%
-   - **Kreativitas** — 15%
-3. Nilai akhir dihitung otomatis oleh server. Isi **Catatan Dosen (Privat)** bila perlu (tidak pernah tampil ke mahasiswa dan tidak masuk rekap Excel) dan **Komentar untuk Mahasiswa** untuk umpan balik.
-4. Klik **Simpan Nilai**.
-
-![Form penilaian dosen](03_Desain_UI_UX/Screenshot/14-form-penilaian.png)
-
-*Form penilaian dengan empat komponen rubrik dan preview nilai akhir.*
-
-### 4.5 Memublikasikan Nilai dan Ekspor
-
-1. Buka detail kelas, lalu klik **Publikasikan Nilai Kelas**. Mahasiswa dapat melihat nilai setelah publikasi; klik **Tarik Publikasi Nilai** untuk menyembunyikannya kembali.
-2. Klik **Export Excel (.xlsx)** di halaman pemantauan atau **Export Excel** pada riwayat sesi untuk mengunduh rekap nilai.
-
-## 5. Status yang Perlu Diketahui
+## Status Penting
 
 | Status | Arti |
 | --- | --- |
-| **UJIAN OPEN** | Sesi sedang terbuka dan dapat diikuti mahasiswa |
-| **TUTUP** | Sesi sudah ditutup dan tidak dapat dibuka kembali |
-| **HADIR TEPAT WAKTU** | Mahasiswa mulai dalam 10 menit pertama sesi |
-| **TERLAMBAT (>10 MNT)** | Mahasiswa mulai lebih dari 10 menit setelah sesi dibuka |
-| **WAKTU HABIS / TERKUNCI** | Waktu ujian habis atau sesi ditutup |
-| **BERHASIL TERKIRIM** | Karya mahasiswa berhasil disimpan |
-| **Nilai belum dipublikasikan oleh dosen.** | Nilai masih terkunci bagi mahasiswa |
+| **PENDAFTARAN DIBUKA** | Event published/ongoing dan batas pendaftaran belum lewat |
+| **SELESAI** | Event berstatus completed |
+| **TERKONFIRMASI** | Pendaftaran peserta aktif dan memiliki tiket |
+| **BELUM HADIR / HADIR / TERLAMBAT / TIDAK HADIR / IZIN** | Status kehadiran peserta |
+| **TERVERIFIKASI** | Kehadiran sudah dicek petugas |
+| **TERKIRIM** | Karya kompetisi sudah dikirim peserta |
+| **HASIL MASIH TERKUNCI** | Hasil kompetisi belum dipublikasikan |
+| **DIBUKA** | Check-in sedang terbuka dan timer berjalan |
 
-## 6. Kendala Umum
+## Troubleshooting Singkat
 
-| Kendala | Solusi |
+| Masalah | Solusi |
 | --- | --- |
-| **Kredensial tidak valid.** | Periksa NPM/email dan password. Mahasiswa memakai NPM; dosen memakai email. |
-| Login ditolak sementara | Terlalu banyak percobaan gagal. Tunggu sekitar satu menit lalu coba lagi. |
-| **Kode kelas tidak ditemukan.** | Periksa kembali Kode Kelas `KLS-XXXXXX` dari dosen. |
-| **Kode ujian salah.** | Baca ulang Kode Ujian terbaru di Mode Proyektor; kode lama tidak berlaku setelah diganti. |
-| **Belum ada sesi ujian untuk kelasmu.** | Tunggu dosen membuka sesi, lalu klik **Refresh Status**. |
-| ZIP ditolak | Pastikan berkas `.zip` dan ukuran maksimal 10 MB. |
-| Tautan ditolak | Pastikan alamat diawali `http://` atau `https://`. |
-| Lupa password mahasiswa | Minta dosen kelas melakukan **Reset Password**, lalu login dengan password sementara dan ganti melalui **WAJIB GANTI PASSWORD**. |
-| Nilai belum tampil | Tunggu dosen memublikasikan nilai, lalu muat ulang halaman **Daftar Nilai**. |
-
-## 7. Tautan Terkait
-
-| Dokumen | Tautan |
-| --- | --- |
-| Panduan lengkap per fitur | [`07_Laporan_Akhir/panduan-penggunaan-aplikasi.md`](07_Laporan_Akhir/panduan-penggunaan-aplikasi.md) |
-| Status dan deployment | [`06_Aplikasi_Final/README.md`](06_Aplikasi_Final/README.md) |
-| Indeks dokumentasi | [`README.md`](README.md) |
-| README proyek | [`../README.md`](../README.md) |
+| **Kredensial tidak valid.** | Periksa NPM/email dan password. Peserta dapat memakai NPM atau email; penyelenggara memakai email. |
+| **Kode check-in salah atau belum dibuka.** | Ambil kode terbaru dari layar proyektor; kode lama tidak berlaku setelah rotasi. |
+| **Pendaftaran ditolak.** | Periksa batas pendaftaran, kuota, status event, atau apakah Anda sudah terdaftar. |
+| **Formulir karya terkunci.** | Batas pengumpulan sudah lewat, event bukan kompetisi, atau pendaftaran tidak aktif. |
+| **ZIP gagal diunggah.** | Pastikan file `.zip` dan ukurannya maksimal 10 MB. |
+| **Hasil belum tampil.** | Tunggu penyelenggara memublikasikan hasil kompetisi. |
+| Lupa password peserta | Minta penyelenggara event terkait melakukan **Reset Password**, lalu login dengan password sementara dan ganti melalui halaman **Ganti Password**. |

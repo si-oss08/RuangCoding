@@ -1,669 +1,804 @@
-# Panduan Penggunaan Aplikasi — RUANG NGODING
+# Panduan Penggunaan Aplikasi — EventRuangCoding
 
 | Atribut | Keterangan |
 | --- | --- |
-| Judul | Panduan Penggunaan Aplikasi RUANG NGODING |
-| Subjudul | Portal Ujian Akhir Praktik Ngoding per Kelas |
+| Judul | Panduan Penggunaan Aplikasi EventRuangCoding |
+| Subjudul | Platform Event dan Kompetisi Coding |
 | Versi | `1.0` |
-| Tanggal | 22 Desember 2026 |
-| Status | `Final` |
+| Tanggal | 23 Desember 2026 |
+| Status | Panduan pengguna versi EventRuangCoding |
 | Penyusun | Kelompok **ErrorWeb** |
 | Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
 | GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/rancangan-sistem.md`, `docs/05_Pengujian_Sistem/laporan-pengujian.md`, `docs/06_Aplikasi_Final/README.md`, `DESIGN.md` |
+| Referensi | `routes/web.php`, `app/Models/`, `app/Services/`, `app/Http/Controllers/`, `resources/views/`, `docs/05_Pengujian_Sistem/laporan-pengujian.md`, `docs/06_Aplikasi_Final/README.md`, `DESIGN.md` |
 
-> Panduan ini ditulis untuk pengguna: pengunjung, mahasiswa, dosen, dan operator teknis. Istilah teknis internal aplikasi sengaja tidak digunakan. Semua nama tombol dan menu mengikuti teks yang tampil di aplikasi.
+> Panduan ini ditulis untuk tiga aktor aplikasi: **Pengunjung Publik**, **Peserta**, dan **Penyelenggara**, serta operator teknis yang menyiapkan akun penyelenggara. Semua nama tombol, label kolom, dan pesan mengikuti teks yang tampil di aplikasi. Aplikasi berbahasa Indonesia dengan zona waktu `Asia/Jakarta` (WIB).
 
 ## Daftar Isi
 
 1. [Tentang Aplikasi](#1-tentang-aplikasi)
 2. [Memulai](#2-memulai)
 3. [Panduan Pengunjung Publik](#3-panduan-pengunjung-publik)
-4. [Panduan Mahasiswa](#4-panduan-mahasiswa)
-5. [Panduan Dosen](#5-panduan-dosen)
-6. [Pengelolaan Administrator dan Operator Teknis](#6-pengelolaan-administrator-dan-operator-teknis)
-7. [Pengelolaan Profil](#7-pengelolaan-profil)
-8. [Arti Status dan Istilah](#8-arti-status-dan-istilah)
-9. [Penanganan Masalah Umum](#9-penanganan-masalah-umum)
-10. [Batasan dan Rekomendasi](#10-batasan-dan-rekomendasi)
-11. [Lampiran](#11-lampiran)
-
----
+4. [Panduan Peserta](#4-panduan-peserta)
+5. [Panduan Penyelenggara](#5-panduan-penyelenggara)
+6. [Alur Ringkas Event](#6-alur-ringkas-event)
+7. [Penyelesaian Masalah](#7-penyelesaian-masalah)
+8. [Keamanan dan Privasi Data](#8-keamanan-dan-privasi-data)
+9. [Glosarium](#9-glosarium)
+10. [Menjalankan Aplikasi di Lokal](#10-menjalankan-aplikasi-di-lokal)
+11. [Referensi](#11-referensi)
 
 ## 1. Tentang Aplikasi
 
-**RUANG NGODING** adalah portal ujian akhir praktik pemrograman untuk kelas. Aplikasi membantu dosen membuka sesi ujian dengan kode acak, menampilkan kode di proyektor kelas, memantau kehadiran, memberi tambahan waktu, menilai empat aspek, dan memublikasikan nilai. Mahasiswa mendaftar dengan NPM dan Kode Kelas, mulai ujian memakai Kode Ujian, mengirim tautan karya beserta ZIP opsional, lalu melihat nilai setelah dosen memublikasikannya.
+EventRuangCoding mempertemukan peserta dengan seminar, workshop, hackathon, kompetisi, bootcamp, dan meetup coding. Penyelenggara membuat dan menerbitkan event, peserta mendaftar untuk mendapat tiket digital, melakukan check-in saat acara, mengirim karya untuk event kompetisi, dan melihat hasil setelah penyelenggara mempublikasikannya.
 
-### 1.1 Fitur Utama
+### 1.1 Tiga Aktor
 
-- Pendaftaran mahasiswa memakai Nama Lengkap, NPM, Kode Kelas, dan password. Satu NPM hanya untuk satu akun.
-- Login untuk dosen (email) dan mahasiswa (NPM), logout dengan konfirmasi, dan kewajiban ganti password sementara.
-- Pengelolaan kelas oleh dosen: membuat, melihat detail, mengubah nama/mata kuliah, menyalin Kode Kelas, memublikasikan atau menarik publikasi nilai, dan menghapus kelas.
-- Sesi ujian: membuka sesi dengan durasi pilihan, menampilkan Mode Proyektor, mengganti Kode Ujian, menambah 15 menit serentak, dan menutup ujian.
-- Pemantauan ujian: kehadiran, verifikasi kehadiran, tambahan waktu per mahasiswa atau seluruh kelas, tautan karya, ZIP, dan nilai akhir.
-- Penilaian rubrik empat aspek dengan bobot **Fungsionalitas 45%**, **Kualitas Kode 20%**, **UI/UX & Responsif 20%**, dan **Kreativitas 15%**.
-- Pengumpulan karya mahasiswa berupa judul, tautan web, tautan repositori, dan ZIP kode opsional maksimal 10 MB.
-- Daftar nilai mahasiswa: nilai pribadi dan daftar nilai teman sekelas setelah dosen memublikasikan nilai.
-- Ekspor rekap nilai kelas per sesi ke berkas Excel (`.xlsx`).
-- Halaman error 403, 404, dan 500 berbahasa Indonesia.
+| Aktor | Perlu login? | Yang dapat dilakukan |
+| --- | --- | --- |
+| **Pengunjung Publik** | Tidak | Membuka beranda, katalog event, detail event, papan peringkat yang sudah dipublikasikan, halaman masuk, dan pendaftaran peserta |
+| **Peserta** | Ya (email atau NPM) | Mendaftar event, membuka tiket digital, check-in, membatalkan pendaftaran sebelum event dimulai, mengirim karya kompetisi, melihat hasil yang dipublikasikan |
+| **Penyelenggara** | Ya (email) | Membuat/mengubah/menerbitkan/menghapus event miliknya, membuka dan mengelola check-in, memantau peserta, menilai karya, mempublikasikan hasil, mengekspor rekap, mereset password peserta eventnya |
 
-### 1.2 Peran dan Cakupan Akses
+Hanya dua peran yang dapat login: **Penyelenggara** dan **Peserta**. Tidak ada peran administrator web. Akun penyelenggara baru dibuat oleh operator teknis melalui perintah Artisan (lihat bagian 5.15).
 
-Aplikasi memiliki tiga aktor dengan dua peran yang perlu login. **Tidak ada peran administrator web terpisah**; tugas administratif terbagi antara dosen dan operator teknis.
+### 1.2 Kategori dan Mode Event
 
-| Aktor | Perlu login? | Yang dapat dilakukan | Yang tidak dapat dilakukan |
-| --- | --- | --- | --- |
-| Pengunjung Publik | Tidak | Membaca beranda, membuka halaman login dan pendaftaran mahasiswa | Masuk ke area dosen atau mahasiswa |
-| Dosen | Ya, memakai email | Mengelola kelas dan sesi ujian, memantau, menilai, memublikasikan nilai, mengekspor Excel, mengelola akun mahasiswa di kelasnya | Membuka data dosen lain, membuat akun dosen dari aplikasi, atau mengubah nilai mahasiswa kelas lain |
-| Mahasiswa | Ya, memakai NPM | Mendaftar akun, melihat lobby, mulai ujian dengan Kode Ujian, mengirim karya dan ZIP, melihat nilai setelah dipublikasikan | Masuk area dosen, melihat data kelas lain, atau mengubah nilai |
-
-### 1.3 Kebutuhan Perangkat
-
-| Kebutuhan | Keterangan |
+| Kategori | Cocok untuk |
 | --- | --- |
-| Perangkat | Komputer, laptop, tablet, atau ponsel dengan browser modern |
-| Browser yang diuji | Microsoft Edge (Chromium) versi desktop dan mode perangkat mobile |
-| Ukuran layar | Responsif mulai lebar 375 px; tabel lebar dapat digeser ke samping |
-| Jaringan | Koneksi ke alamat aplikasi; web publik `https://ruang-coding.infinityfreeapp.com/`, lingkungan lokal `http://ruangcoding.test` |
-| Peramban lain | Firefox, Safari, dan browser lama belum diuji pada tahap ini |
-| Aplikasi tambahan | Tidak diperlukan untuk pengguna. Tidak ada aplikasi mobile native. |
+| `Seminar` | Berbagi wawasan dan tren teknologi |
+| `Workshop` | Belajar praktik langsung bersama mentor |
+| `Hackathon` | Membangun solusi dalam waktu terbatas |
+| `Kompetisi` | Mengadu karya terbaik di hadapan juri |
+| `Bootcamp` | Pelatihan intensif dengan materi terarah |
+| `Meetup` | Bertemu dan berjejaring dengan komunitas |
 
----
+| Mode pelaksanaan | Label di aplikasi |
+| --- | --- |
+| `offline` | Offline |
+| `online` | Online |
+| `hybrid` | Hybrid |
+
+### 1.3 Status Event
+
+| Nilai status | Label di halaman | Kapan tampil di katalog publik? | Pendaftaran dibuka? |
+| --- | --- | --- | --- |
+| `draft` | Draft | Tidak | Tidak |
+| `published` | Pendaftaran Dibuka | Ya | Ya, selama batas pendaftaran belum lewat |
+| `ongoing` | Sedang Berlangsung | Ya | Tidak (kecuali diubah kembali ke `published` lewat edit) |
+| `completed` | Selesai | Ya | Tidak |
+| `cancelled` | Dibatalkan | Tidak | Tidak |
+
+Catatan status:
+
+- Halaman detail event memakai filter status; event berstatus `draft` dan `cancelled` menghasilkan respons 404 bila dibuka lewat URL langsung.
+- Tombol `Terbitkan ke Katalog` / `Tarik ke Draft` di panel event hanya untuk event berstatus `draft` atau `published`. Event `ongoing`, `completed`, atau `cancelled` menampilkan tombol `Status Terkunci` dan status tidak dapat diubah lewat tombol tersebut.
+- Membuka check-in otomatis mengubah status event menjadi `ongoing`.
+- Status `completed` dan `cancelled` dapat dipilih lewat form Edit Event.
+
+### 1.4 Status Kehadiran
+
+| Nilai | Label | Dipicu oleh |
+| --- | --- | --- |
+| `belum_hadir` | Belum Hadir | Awal pendaftaran |
+| `hadir` | Hadir | Check-in peserta sebelum batas terlambat |
+| `terlambat` | Terlambat | Check-in peserta setelah batas terlambat |
+| `tidak_hadir` | Tidak Hadir | Diubah manual oleh penyelenggara |
+| `izin` | Izin | Diubah manual oleh penyelenggara |
+
+Status kehadiran dan verifikasi adalah dua hal terpisah. Tombol `Verifikasi` / `Terverifikasi` hanya menandai `attendance_verified_at` dan **tidak mengubah** status kehadiran.
+
+### 1.5 Kode dan Format
+
+| Jenis kode | Format | Kapan dibuat | Sifat |
+| --- | --- | --- | --- |
+| Kode event | `EVT-XXXXXX` | Saat event dibuat | Tetap; tidak berubah saat event diubah |
+| Kode tiket | `TIX-XXXXXXXX` | Saat peserta mendaftar event | Unik per event+peserta |
+| Kode check-in | `CHK-XXXXXX` | Saat penyelenggara membuka check-in | Dapat dirotasi; kode lama langsung tidak berlaku |
+| Password sementara | Pola `S9!XXXX#NN` | Saat penyelenggara mereset password peserta | Ditampilkan sekali; wajib diganti saat login |
+
+Semua kode memakai alfabet tanpa karakter ambigu `O`, `I`, `0`, `1` (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`). Slug event dibuat dari judul dan tetap stabil saat event diubah.
+
+### 1.6 Rumus Skor Kompetisi
+
+Skor hanya untuk event kompetisi. Juri mengisi empat komponen bilangan bulat 0–100:
+
+| Komponen | Bobot | Label di form penilaian |
+| --- | ---: | --- |
+| Inovasi | 25% | `Inovasi (25%)` |
+| Fungsionalitas | 35% | `Fungsionalitas (35%)` |
+| Kualitas Kode | 20% | `Kualitas Kode (20%)` |
+| Presentasi | 20% | `Presentasi & Dampak (20%)` |
+
+Total dihitung **di server**:
+
+```text
+Total = (Inovasi × 0.25) + (Fungsionalitas × 0.35) + (Kualitas Kode × 0.20) + (Presentasi × 0.20)
+```
+
+Nilai komponen dibatasi 0–100, total dibulatkan dua desimal. Satu pendaftaran hanya memiliki satu skor; menyimpan ulang akan menimpa skor lama.
 
 ## 2. Memulai
 
-### 2.1 Membuka Aplikasi
+### 2.1 Alamat Aplikasi
 
-1. Buka alamat aplikasi. Web publik tersedia di **<https://ruang-coding.infinityfreeapp.com/>**. Pada lingkungan lokal saat pengembangan, alamatnya adalah **`http://ruangcoding.test`** (lihat `docs/06_Aplikasi_Final/README.md`).
-2. Tekan **Enter** atau tunggu halaman terbuka.
-3. Hasil yang terlihat: halaman beranda dengan judul besar **UJIAN AKHIR PRAKTIK NGODING.**, tabel **EMPAT ASPEK PENILAIAN.**, langkah pengerjaan, dan tombol **Masuk ke Portal** serta **Daftar Mahasiswa**. Jika sudah login, tombol berubah menjadi **Buka Dashboard**.
+| Lingkungan | Alamat |
+| --- | --- |
+| Lokal | `http://ruangcoding.test` (atau `http://127.0.0.1:8000` bila memakai `php artisan serve`) |
+| Hosting sebelumnya | <https://ruang-coding.infinityfreeapp.com/> (versi domain lama; versi event perlu redeploy) |
 
-Jika halaman tampil tanpa warna atau tanpa gaya, muat ulang halaman. Bila masih rusak, hubungi operator teknis.
+Gunakan peramban modern (Chrome, Edge, Firefox, atau Safari terbaru) dengan JavaScript aktif. Saat pertama kali membuka aplikasi dalam satu sesi peramban, layar splash branding tampil singkat lalu masuk ke halaman. Splash hanya tampil sekali per sesi.
 
 ### 2.2 Akun Demo Lokal
 
-Akun berikut hanya untuk lingkungan lokal/pengujian. Jangan menggunakan password demo di lingkungan publik.
+Akun demo hanya tersedia di lingkungan lokal/pengujian melalui `DemoLocalSeeder` (seeder menolak berjalan di `production`).
 
-| Aktor | Kredensial | Nama | Keterangan |
-| --- | --- | --- | --- |
-| Dosen | `dosen@ruangngoding.test` / `dosen12345` | Dr. Hendra Wijaya | Mengakses area pengelolaan kelas |
-| Mahasiswa | NPM `24105111001` / `mahasiswa123` | Mahasiswa Demo | Terdaftar di kelas 5.2 |
+| Aktor | Nama | Kredensial |
+| --- | --- | --- |
+| Penyelenggara | Hendra Wijaya | Email `penyelenggara@eventruangcoding.test` · Password `penyelenggara123` |
+| Peserta | Peserta Demo | NPM `24105111001` atau email `peserta@eventruangcoding.test` · Password `peserta123` |
+| Peserta kedua | Rani Pratama | NPM `24105111002` · Password `peserta123` |
 
-Data demo lokal juga memiliki kelas 5.2 (Pemrograman Web Lanjut) dan kelas 5.3 (RPL II). **Kode Kelas** kelas 5.2 pada data demo tanggal 22 Desember 2026 adalah `KLS-FBMSUZ`; kode dapat berbeda jika data demo dibuat ulang.
+### 2.3 Mendaftar sebagai Peserta
 
-### 2.3 Masuk (Login)
+Akun peserta dapat dibuat sendiri dari halaman publik. Satu akun dapat dipakai untuk banyak event.
 
-1. Dari beranda, klik **Masuk ke Portal** atau tombol **Masuk** di pojok kanan atas.
-2. Hasil yang terlihat: halaman **Masuk — RUANG NGODING** dengan dua kolom.
-3. Isi **NPM (Mahasiswa) / Email (Dosen)**:
-   - Dosen: alamat email, misalnya `dosen@ruangngoding.test`.
-   - Mahasiswa: NPM, misalnya `24105111001`.
-4. Isi **Password**.
-5. Opsional: centang **Ingat saya** agar sesi login diingat browser.
-6. Klik **Masuk ke RUANG NGODING**.
-7. Hasil yang terlihat:
-   - Dosen diarahkan ke halaman **MANAJEMEN KELAS & UJIAN**.
-   - Mahasiswa diarahkan ke halaman mahasiswa, yaitu lobby ujian bila sesi tersedia atau dasbor menunggu bila belum ada sesi.
-   - Jika password atau identitas salah, muncul pesan **Kredensial tidak valid.** tanpa memberi tahu apakah akun terdaftar.
+1. Klik `Masuk` di header atau `Daftar Peserta` di beranda.
+2. Pada halaman `DAFTAR PESERTA`, isi:
+   - `Nama Lengkap *`
+   - `Email *` — harus unik
+   - `NPM / ID Peserta (Opsional)` — 6–20 digit angka, harus unik bila diisi
+   - `Password * (min. 8 karakter)`
+   - `Ulangi Password *`
+3. Klik `Daftar & Masuk`.
+4. Akun langsung masuk sebagai **Peserta** dan diarahkan ke `Dashboard Peserta` dengan pesan `Pendaftaran berhasil. Selamat datang di EventRuangCoding.`
 
-![Gambar 2 — Halaman login](../03_Desain_UI_UX/Screenshot/02-login.png)
+Catatan:
 
-*Gambar 2. Halaman login dengan kolom NPM/Email dan password.*
+- Peran selalu dipaksa menjadi peserta; tidak ada pilihan peran di form.
+- Email atau NPM yang sudah terdaftar akan ditolak dengan pesan validasi.
+- NPM yang bukan 6–20 digit angka akan ditolak.
 
-> Peringatan: setelah beberapa percobaan login gagal berturut-turut, login dibatasi sementara. Tunggu sekitar satu menit sebelum mencoba lagi.
+### 2.4 Masuk
 
-### 2.4 Keluar (Logout)
+1. Klik `Masuk` di header atau buka `/login`.
+2. Isi `Email / NPM (Peserta) *`:
+   - Penyelenggara: gunakan email.
+   - Peserta: gunakan email atau NPM.
+3. Isi `Password *`. Centang `Ingat saya` bila ingin sesi diingat di peramban ini.
+4. Klik `Masuk ke EventRuangCoding`.
+5. Aplikasi mengarahkan ke dashboard sesuai peran:
+   - Penyelenggara → `Dashboard Penyelenggara`
+   - Peserta → `Dashboard Peserta`
 
-1. Klik tombol **Keluar** di pojok kanan atas header.
-2. Hasil yang terlihat: muncul dialog **Keluar dari akun ini?** dengan tombol **Batal** dan **Ya, keluar**.
-3. Klik **Ya, keluar** untuk keluar, atau **Batal** untuk tetap di halaman.
-4. Hasil setelah keluar: halaman login tampil dan area dosen/mahasiswa tidak dapat dibuka lagi tanpa login ulang.
+Aturan keamanan login:
 
-Jika tombol **Keluar** tidak terlihat, pastikan Anda sudah login dan halaman selesai dimuat.
+- Kredensial salah menampilkan `Kredensial tidak valid.`
+- Setelah **5 percobaan gagal** dalam satu menit, percobaan berikutnya dibatasi sementara dan menampilkan pesan tunggu.
+- Peserta yang baru direset penyelenggara akan langsung diarahkan ke halaman `WAJIB GANTI PASSWORD` setelah login.
 
-### 2.5 Registrasi Mahasiswa
+### 2.5 Ganti Password
 
-Mahasiswa mendaftar sendiri menggunakan **Kode Kelas** yang dibagikan dosen. Pendaftaran dosen tidak tersedia di halaman ini.
+Halaman `GANTI PASSWORD` (`WAJIB GANTI PASSWORD`) dipakai bila akun memiliki password sementara.
 
-1. Dari beranda atau halaman login, klik **Daftar Mahasiswa** / **Daftar Akun Baru**.
-2. Hasil yang terlihat: halaman **DAFTAR MAHASISWA** dengan lima kolom.
-3. Isi **Nama Lengkap**.
-4. Isi **NPM** (hanya angka, 6–20 digit, belum pernah terdaftar).
-5. Isi **Kode Kelas (Dari Dosen)**, misalnya `KLS-FBMSUZ`. Kode tidak membedakan huruf besar/kecil.
-6. Isi **Password** minimal 8 karakter, lalu ulangi di **Ulangi Password**.
-7. Klik **Daftar & Masuk**.
-8. Hasil yang terlihat bila berhasil: akun dibuat sebagai mahasiswa dan Anda langsung masuk ke halaman mahasiswa.
-9. Jika gagal, pesan kesalahan tampil di bawah kolom yang bermasalah, misalnya **Kode kelas tidak ditemukan.** atau pesan NPM sudah digunakan. Perbaiki lalu kirim ulang.
+1. Isi `Password Saat Ini *`.
+2. Isi `Password Baru * (min. 8)` dan `Ulangi Password Baru *`.
+3. Klik `Simpan Password Baru`.
+4. Bila berhasil, muncul pesan `Password berhasil diganti.` dan Anda diarahkan ke dashboard.
 
-![Gambar 3 — Halaman registrasi mahasiswa](../03_Desain_UI_UX/Screenshot/03-register.png)
+Selama password sementara belum diganti, semua halaman lain akan mengarahkan kembali ke halaman ganti password.
 
-*Gambar 3. Formulir pendaftaran mahasiswa dengan Kode Kelas.*
+### 2.6 Keluar
 
-Jika sudah punya akun, klik **Sudah punya akun? Masuk** di bawah formulir.
+1. Klik tombol `Keluar` di header.
+2. Pada dialog `Keluar dari akun ini?`, klik `Ya, keluar` (atau `Batal` untuk tetap masuk).
+3. Sesi berakhir dan Anda diarahkan ke halaman login. Halaman terproteksi tidak dapat dibuka kembali tanpa login.
 
-### 2.6 Password Sementara dan Wajib Ganti Password
+### 2.7 Navigasi Utama
 
-Dosen dapat mereset password mahasiswa di kelasnya. Aplikasi membuat password sementara dan meminta mahasiswa menggantinya saat login berikutnya.
+| Kondisi | Elemen header |
+| --- | --- |
+| Belum masuk | Logo `EVENT RUANGCODING`, `Katalog Event`, `Masuk` |
+| Sudah masuk | Logo, `Katalog Event`, `Dashboard`, nama pengguna + badge peran (`PENYELENGGARA`/`PESERTA`), `Keluar` |
 
-1. Login dengan NPM dan password sementara yang diberikan dosen.
-2. Hasil yang terlihat: halaman **WAJIB GANTI PASSWORD** dengan tiga kolom: **Password Saat Ini**, **Password Baru (min. 8)**, dan **Ulangi Password Baru**.
-3. Isi password sementara di **Password Saat Ini**.
-4. Isi password baru minimal 8 karakter di **Password Baru** dan ulangi di **Ulangi Password Baru**.
-5. Klik **Simpan Password Baru**.
-6. Hasil yang terlihat: muncul pesan **Password berhasil diganti.** dan Anda diarahkan ke halaman sesuai peran.
-7. Jika password saat ini salah atau password baru tidak cocok, pesan kesalahan tampil di bawah kolom dan password tidak berubah.
-
----
+Pesan status (flash message) tampil di bawah header dengan latar kuning-volt dan hilang otomatis setelah beberapa detik.
 
 ## 3. Panduan Pengunjung Publik
 
-Pengunjung publik dapat melihat informasi ujian tanpa akun. Tidak ada pencarian, filter, katalog publik, atau halaman detail publik pada aplikasi ini; seluruh data kelas dan nilai bersifat privat.
+Pengunjung publik dapat menjelajah tanpa akun.
 
 ### 3.1 Beranda
 
-1. Buka alamat aplikasi.
-2. Hasil yang terlihat:
-   - Judul besar **UJIAN AKHIR PRAKTIK NGODING.** dan penjelasan singkat ujian.
-   - Tombol **Masuk ke Portal** dan **Daftar Mahasiswa** (atau **Buka Dashboard** bila sudah login).
-   - Bagian **SATU NPM. SATU AKUN RESMI.** yang menjelaskan pendaftaran memakai Kode Kelas.
-   - Bagian **EMPAT ASPEK PENILAIAN.** dengan bobot Fungsionalitas 45%, Kualitas Kode 20%, UI/UX 20%, dan Kreativitas 15%.
-   - Bagian **MASUK. NGODING. KUMPULKAN.** berisi tiga langkah: daftar & login NPM, masukkan Kode Ujian, lalu hosting & kirim link.
-   - Aturan ujian dan tombol ajakan di bagian bawah halaman.
-3. Gulir ke bawah untuk membaca seluruh aturan sebelum memulai.
+Buka `/`. Beranda menampilkan:
 
-![Gambar 1 — Beranda publik](../03_Desain_UI_UX/Screenshot/01-beranda.png)
+- Label `EVENT // CODING COMMUNITY` dan judul `TEMUKAN EVENT CODINGMU.`
+- Tombol `Jelajahi Katalog Event` serta `Daftar Peserta` (atau `Buka Dashboard` bila sudah masuk)
+- Statistik publik: `Event Publik`, `Peserta Aktif`, `Kompetisi`
+- Bagian penjelasan katalog, tiket digital, dan kompetisi karya
+- `EVENT UNGGULAN` berisi maksimal tiga event publik terdekat; klik kartu untuk membuka detail
+- `KATEGORI EVENT` dengan 6 jenis kategori
+- Ajakan `SIAP IKUT EVENT BERIKUTNYA?` dengan tombol `Lihat Katalog Event`
 
-*Gambar 1. Beranda publik RUANG NGODING.*
+Bila belum ada event publik, bagian unggulan menampilkan `Belum ada event yang dipublikasikan.`
 
-### 3.2 Navigasi Pengunjung Publik
+### 3.2 Katalog Event
 
-| Ingin melakukan | Klik | Hasil |
+1. Buka `/events` atau klik `Katalog Event` / `Jelajahi Katalog Event`.
+2. Gunakan form filter:
+   - `Cari Event / Lokasi` — mencari pada judul, lokasi, atau kategori
+   - `Kategori` — pilih `Semua Kategori` atau salah satu dari 6 kategori
+3. Klik `Terapkan Filter`.
+4. Jumlah hasil tampil sebagai `{n} event ditemukan`. Bila filter aktif, klik `Reset` untuk mengembalikan daftar.
+5. Klik `Lihat Detail →` pada kartu event.
+
+Aturan tampilan katalog:
+
+- Hanya event dengan status `published`, `ongoing`, atau `completed` yang tampil.
+- Urutan menampilkan `ongoing` lebih dulu, lalu `published`, lalu `completed`, kemudian berdasarkan waktu mulai.
+- Kartu event menampilkan kategori, status, judul, ringkasan deskripsi, jadwal, lokasi/mode, jumlah peserta terdaftar (dan kuota bila ada), serta nama penyelenggara.
+- Bila tidak ada hasil, tampil `Event tidak ditemukan.` dengan tombol `Lihat Semua Event`.
+
+### 3.3 Detail Event
+
+Halaman detail menampilkan:
+
+- Kategori, status, badge `Event Kompetisi` (bila kompetisi), dan mode (bila bukan offline)
+- Judul, deskripsi, `KODE EVENT`, dan `PENYELENGGARA`
+- `INFORMASI EVENT`: `Mulai`, `Selesai`, `Lokasi`, `Batas Pendaftaran`, `Kuota Peserta`, dan `Batas Pengumpulan Karya` (khusus kompetisi)
+- Kotak `// PENDAFTARAN` — `AMBIL KURSI EVENT INI.` dengan tombol sesuai kondisi:
+  - Pengunjung belum masuk: `Masuk` dan `Daftar Peserta`
+  - Peserta sudah terdaftar aktif: badge `TERDAFTAR`, kode tiket, tombol `Buka Tiket Digital →`
+  - Peserta belum terdaftar dan pendaftaran dibuka: `Daftar Event Sekarang` (atau `Daftar Ulang Sekarang` bila pernah dibatalkan)
+  - Pendaftaran ditutup: teks `Pendaftaran event ini sudah ditutup.`
+  - Penyelenggara yang masuk: teks arahan dan tombol `Buka Dashboard`
+- `// CATATAN_PESERTA` berisi pengingat akun, tiket digital, dan kompetisi
+
+Papan peringkat:
+
+- Bagian `Papan Peringkat` dengan label `HASIL RESMI` hanya tampil pada event kompetisi yang hasilnya sudah dipublikasikan (`is_result_published`).
+- Tabel menampilkan `Rank`, `Peserta`, `Karya`, dan `Skor Akhir`. Bila belum ada skor, tampil `Belum ada karya yang dinilai.`
+- Catatan privat juri tidak pernah tampil di halaman publik.
+
+Event berstatus `draft` atau `cancelled` tidak dapat dibuka publik (404).
+
+### 3.4 Halaman Error
+
+| Kode | Judul | Kapan muncul |
+| ---: | --- | --- |
+| 403 | `AKSES DITOLAK` | Membuka halaman/data milik peran atau pengguna lain |
+| 404 | `TIDAK DITEMUKAN` | URL tidak dikenal atau event tidak publik |
+| 500 | `GANGGUAN SERVER` | Terjadi kesalahan server |
+
+Setiap halaman error menyediakan tombol `Kembali ke Beranda`.
+
+## 4. Panduan Peserta
+
+### 4.1 Dashboard Peserta
+
+Setelah login sebagai peserta, halaman `/peserta` menampilkan:
+
+- Label `// DASHBOARD_PESERTA` dan sapaan `HALO, {Nama}`
+- Tombol `Cari Event Baru` dan `Hasil Kompetisi`
+- Bagian `Tiket & Event Saya`:
+  - Kartu tiap pendaftaran aktif menampilkan kategori, status event, judul, jadwal, lokasi/mode, `Kode Tiket`, badge kehadiran, kode tiket, status karya (untuk kompetisi), tombol `Buka Tiket`, badge `Check-in Dibuka` (bila sesi check-in sedang buka dan Anda belum check-in), dan tombol `Batalkan` (bila masih dapat dibatalkan)
+  - Bila kosong: `Belum ada tiket aktif.` dengan tombol `Lihat Katalog Event`
+- `Riwayat Pembatalan` (bila ada pendaftaran yang dibatalkan) berisi judul event, waktu `Dibatalkan ...`, dan tombol `Daftar Ulang` bila pendaftaran event masih dibuka
+- `Rekomendasi Event` berisi maksimal tiga event `published` yang belum Anda ikuti, dengan tombol `Detail` dan `Daftar`
+
+### 4.2 Mendaftar Event
+
+1. Buka katalog dan pilih satu event, atau klik `Daftar` pada kartu `Rekomendasi Event`.
+2. Di halaman detail event, klik `Daftar Event Sekarang` (atau `Daftar Ulang Sekarang`).
+3. Bila berhasil, Anda diarahkan ke halaman tiket digital dengan pesan `Pendaftaran berhasil. Tiket digitalmu aktif: TIX-XXXXXXXX`.
+
+Syarat dan penolakan pendaftaran:
+
+| Kondisi | Pesan yang muncul |
+| --- | --- |
+| Event belum/tidak berstatus `published` atau batas pendaftaran lewat | `Pendaftaran event sudah ditutup.` |
+| Jumlah pendaftar aktif sudah mencapai kuota | `Kuota peserta event sudah penuh.` |
+| Anda sudah terdaftar aktif di event yang sama | `Kamu sudah terdaftar di event ini.` |
+
+Catatan: satu event hanya memiliki satu pendaftaran per peserta. Bila pendaftaran sebelumnya sudah dibatalkan, mendaftar ulang akan mengaktifkan kembali pendaftaran tersebut dengan kode tiket baru, selama pendaftaran masih dibuka, kuota tersedia, dan belum check-in.
+
+### 4.3 Tiket Digital Peserta
+
+Buka lewat tombol `Buka Tiket` di dashboard atau `Buka Tiket Digital →` di halaman event. Halaman tiket menampilkan:
+
+- Header `TIKET DIGITAL PESERTA` dengan kategori, status event, judul, jadwal WIB, lokasi/mode, penyelenggara, badge status pendaftaran (`Terkonfirmasi`/`Dibatalkan`), badge kehadiran, dan badge `Kompetisi` bila relevan
+- Kotak `Kode Tiket` berisi kode `TIX-XXXXXXXX` dan tombol `Salin Kode`
+- Bagian `Check-in Kehadiran`
+- Bagian `Pengumpulan Karya` (khusus event kompetisi)
+- Aside `Hasil Penilaian Juri` atau `HASIL MASIH TERKUNCI` (khusus event kompetisi)
+- `Informasi Event` berisi deskripsi, `Kode Event`, tombol `Halaman Publik Event`, dan tombol `Batalkan Pendaftaran` bila memenuhi syarat
+
+### 4.4 Check-in Kehadiran
+
+Check-in dilakukan dari halaman tiket saat penyelenggara membuka sesi.
+
+Kondisi halaman:
+
+| Kondisi | Tampilan |
+| --- | --- |
+| Sesi check-in belum dibuka | `Check-in Belum Dibuka` |
+| Sesi dibuka dan Anda belum check-in | Label `DIBUKA · {timer}`, input `Kode Check-in` (placeholder `CHK-XXXXXX`), tombol `Check-in Sekarang` |
+| Sudah check-in | `CHECK-IN BERHASIL` dengan status kehadiran dan waktu check-in |
+
+Langkah check-in:
+
+1. Lihat kode `CHK-XXXXXX` pada layar proyektor penyelenggara.
+2. Buka tiket digital, ketik kode pada kolom `Kode Check-in` (huruf besar/kecil tidak dibedakan).
+3. Klik `Check-in Sekarang`.
+4. Bila berhasil, muncul pesan `Check-in berhasil. Selamat menikmati event!` dan panel berubah menjadi `CHECK-IN BERHASIL`.
+
+Aturan penting:
+
+- Kode hanya berlaku saat sesi check-in terbuka; setelah sesi ditutup atau kode dirotasi, kode lama ditolak.
+- Status `Hadir` atau `Terlambat` ditentukan **server** berdasarkan selisih waktu check-in dengan waktu sesi dibuka dan `Batas Terlambat` yang diatur penyelenggara — bukan waktu mulai event.
+- Bila melewati batas terlambat, status otomatis `Terlambat`.
+- Kode salah menampilkan `Kode check-in salah.`
+- Sesi tutup menampilkan `Check-in belum dibuka atau sudah ditutup.`
+- Percobaan kode dibatasi 5 kali per 60 detik per pengguna/IP; setelah itu muncul pesan tunggu dalam detik.
+- Timer pada halaman diperbarui otomatis dari server setiap 12 detik.
+- Peserta yang belum aktif (pendaftaran dibatalkan) tidak dapat check-in dan diminta mendaftar ulang.
+
+### 4.5 Membatalkan Pendaftaran
+
+Peserta dapat membatalkan dari dashboard (`Batalkan`) atau halaman tiket (`Batalkan Pendaftaran`), lalu konfirmasi dialog `Batalkan pendaftaran event ini?`.
+
+Pembatalan hanya dapat dilakukan bila:
+
+- Pendaftaran masih aktif (`Terkonfirmasi`)
+- Belum check-in
+- Belum melewati waktu mulai event
+- Status event belum `ongoing`, `completed`, atau `cancelled`
+
+Bila berhasil, muncul `Pendaftaran event dibatalkan.`, pendaftaran pindah ke `Riwayat Pembatalan`. Bila tidak memenuhi syarat, muncul pesan penolakan (misalnya `Pendaftaran tidak dapat dibatalkan setelah check-in.` atau `Pembatalan hanya dapat dilakukan sebelum event dimulai.`).
+
+### 4.6 Pengumpulan Karya (Event Kompetisi)
+
+Bagian `Pengumpulan Karya` pada halaman tiket menampilkan batas waktu `Batas: ... WIB`.
+
+#### Mengirim karya pertama kali
+
+1. Pastikan pendaftaran aktif dan waktu masih sebelum `submission_deadline`, serta status event `published` atau `ongoing`.
+2. Pada form `Kirim Karya Baru`, isi:
+   - `Judul Karya *` — maksimal 150 karakter
+   - `Deskripsi Singkat` — opsional, maksimal 1000 karakter
+   - `Link Demo *` — wajib diawali `http://` atau `https://`
+   - `Link Repository *` — wajib diawali `http://` atau `https://`
+   - `File ZIP Karya (Opsional, maks. 10 MB)` — hanya berkas `.zip`
+3. Klik `Kirim Karya`.
+4. Bila berhasil, muncul pesan `Karya berhasil terkirim.` dan kartu karya tampil dengan badge `TERKIRIM`, tautan demo/repo, serta tombol `Unduh ZIP (...)` bila ZIP diunggah.
+
+#### Memperbarui karya
+
+Selama batas waktu belum lewat, form berubah menjadi `Perbarui Karya`. Ubah data yang perlu lalu klik `Simpan Perubahan Karya`. Pengiriman ulang memperbarui karya yang sama (tidak membuat duplikat). Bila mengunggah ZIP baru, ZIP akan diganti; bila tidak mengunggah ZIP, ZIP sebelumnya dipertahankan.
+
+#### Validasi dan penguncian
+
+| Kondisi | Hasil |
+| --- | --- |
+| Setelah batas waktu atau event belum/tidak menerima karya | Kotak `Pengumpulan karya terkunci.`; tidak ada form |
+| Event non-kompetisi | Bagian pengumpulan karya tidak tampil |
+| Tautan bukan `http://`/`https://` | Ditolak: `Link demo harus diawali http:// atau https://.` atau `Link repository harus diawali http:// atau https://.` |
+| Berkas bukan `.zip` | Ditolak: `File harus berformat .zip.` |
+| Berkas lebih dari 10 MB | Ditolak: `Ukuran ZIP maksimal 10 MB.` |
+| Pendaftaran dibatalkan | Karya tidak dapat dikirim |
+
+Penyimpanan ZIP bersifat privat dengan nama acak 40 karakter di disk `local` (`storage/app/submissions/zip`). Unduhan ZIP hanya dapat dilakukan oleh pemilik karya dan penyelenggara event terkait; pengguna lain mendapat 403.
+
+### 4.7 Hasil Penilaian dan Papan Peringkat
+
+#### Di halaman tiket
+
+- Sebelum penyelenggara mempublikasikan hasil, untuk event kompetisi muncul `HASIL MASIH TERKUNCI` dengan keterangan bahwa skor tampil setelah publikasi.
+- Setelah dipublikasikan dan Anda memiliki skor, tampil `Hasil Penilaian Juri`: `Skor Akhir`, empat komponen (`Inovasi (25%)`, `Fungsionalitas (35%)`, `Kualitas Kode (20%)`, `Presentasi (20%)`), `Umpan Balik Juri` (bila ada), dan tombol `Lihat Papan Peringkat →`.
+- Catatan privat juri tidak pernah ditampilkan.
+
+#### Halaman `Hasil Kompetisi`
+
+Buka lewat tombol `Hasil Kompetisi` di dashboard peserta atau tombol `Lihat Papan Peringkat →`.
+
+- Header `// HASIL_KOMPETISI` dan judul `SKOR & PAPAN PERINGKAT`.
+- Bila belum ada hasil yang dipublikasikan: `Belum ada hasil yang dipublikasikan.` dengan tombol `Cari Kompetisi`.
+- Untuk tiap kompetisi yang Anda ikuti dan sudah dipublikasikan:
+  - Kartu `Skor Kamu` berisi total, badge `PERINGKAT #`, empat komponen (`Inovasi`, `Fungsi`, `Kode`, `Presentasi`), dan `Umpan Balik Juri`
+  - Bila karya belum dinilai: `Karya kamu belum dinilai oleh juri untuk kompetisi ini.`
+  - `Papan Peringkat` dengan label `HASIL RESMI`: kolom `Rank`, `Peserta`, `Skor Akhir`; baris Anda ditandai badge `ANDA`
+  - Klik `Halaman Event` untuk membuka halaman publik event
+- Papan peringkat diurutkan menurun berdasarkan skor akhir; bila belum ada skor tampil `Belum ada karya yang dinilai.`
+
+Guru besar skor tidak ditampilkan di halaman peserta. Bila penyelenggara menarik publikasi hasil, halaman kembali terkunci.
+
+## 5. Panduan Penyelenggara
+
+### 5.1 Dashboard Penyelenggara
+
+Setelah login sebagai penyelenggara, halaman `/penyelenggara` menampilkan:
+
+- Label `// PANEL_PENYELENGGARA`, judul `KELOLA EVENT & PESERTA`, dan tombol `+ Buat Event Baru`
+- Kartu statistik: `Total Event`, `Peserta Terdaftar`, `Sudah Check-in`, `Check-in Aktif`
+- Bagian `EVENT SAYA` berisi kartu event milik Anda: kategori, status, judul, jadwal, mode, `Kode Event`, jumlah peserta/check-in/karya, dan badge `CHECK-IN OPEN` bila sesi check-in sedang terbuka
+- Tautan `Lihat katalog publik →` dan `Dashboard` di header
+
+Kartu event hanya menampilkan event milik akun Anda; penyelenggara lain tidak dapat membuka atau mengelola event Anda (403).
+
+### 5.2 Membuat Event Baru
+
+1. Klik `+ Buat Event Baru`.
+2. Pada halaman `BUAT EVENT BARU`, lengkapi:
+   - `Judul Event *` — maksimal 150 karakter
+   - `Kategori *` — Seminar/Workshop/Hackathon/Kompetisi/Bootcamp/Meetup
+   - `Mode Pelaksanaan *` — Offline/Online/Hybrid
+   - `Lokasi / Platform *` — maksimal 200 karakter
+   - `Deskripsi Event *` — maksimal 5000 karakter
+   - `Waktu Mulai *`
+   - `Waktu Selesai *` — harus setelah waktu mulai
+   - `Batas Pendaftaran *` — harus sebelum atau sama dengan waktu mulai
+   - `Kuota Peserta (Opsional)` — 1–100000; kosongkan untuk tanpa batas
+   - `Status Event *` — saat membuat hanya `Draft (belum tampil di katalog)` atau `Published (pendaftaran dibuka)`
+   - Centang `Event kompetisi / hackathon` bila event menerima karya dan penilaian juri; lalu isi `Batas Pengumpulan Karya *` (wajib untuk kompetisi dan tidak boleh sebelum waktu mulai)
+3. Klik `Simpan Event`.
+4. Bila berhasil, muncul pesan `Event dibuat. Kode event: EVT-XXXXXX` dan Anda diarahkan ke panel `Kelola Event`.
+
+Catatan:
+
+- Slug dan kode `EVT-XXXXXX` dibuat otomatis saat disimpan.
+- Batas pengumpulan karya wajib untuk event kompetisi; bila kosong muncul `Batas pengumpulan karya wajib diisi untuk event kompetisi.`
+- Event non-kompetisi tidak menyimpan `submission_deadline` dan publikasi hasil selalu `false`.
+
+### 5.3 Mengubah Event
+
+1. Dari panel `Kelola Event` atau `EVENT SAYA`, klik `Edit Event`.
+2. Pada halaman `EDIT EVENT`, ubah field yang diperlukan. Saat edit, pilihan `Status Event *` mencakup kelima status: `Draft (belum tampil di katalog)`, `Published (pendaftaran dibuka)`, `Ongoing (sedang berlangsung)`, `Completed (selesai)`, `Cancelled (dibatalkan)`.
+3. Klik `Simpan Perubahan`.
+
+Yang **tidak** berubah saat edit:
+
+- Slug event
+- Kode event `EVT-XXXXXX`
+- Riwayat pendaftaran dan tiket peserta
+
+Bila Anda menghapus centang `Event kompetisi / hackathon`, status publikasi hasil otomatis dinonaktifkan dan batas pengumpulan karya dikosongkan.
+
+Pesan berhasil: `Event diperbarui.`
+
+### 5.4 Menerbitkan dan Menarik Event
+
+Dari panel `Kelola Event`:
+
+| Status saat ini | Tombol | Hasil |
 | --- | --- | --- |
-| Masuk ke akun | **Masuk ke Portal** atau **Masuk** | Halaman login |
-| Mendaftar sebagai mahasiswa | **Daftar Mahasiswa** atau **Daftar Akun Baru** | Halaman registrasi mahasiswa |
-| Membaca ulang aturan | Gulir halaman beranda | Bagian aturan dan rubrik |
-| Membuka area terproteksi tanpa login | Buka alamat area dosen/mahasiswa | Diarahkan ke halaman login |
+| `draft` | `Terbitkan ke Katalog` | Status menjadi `published`; pesan `Event diterbitkan dan tampil di katalog publik.` |
+| `published` | `Tarik ke Draft` | Status menjadi `draft`; pesan `Event dikembalikan ke draft.` |
+| `ongoing`/`completed`/`cancelled` | `Status Terkunci` | Tidak dapat diubah lewat tombol; muncul pesan bahwa event yang berlangsung/selesai tidak dapat dikembalikan ke draft |
 
-### 3.3 Alur End-to-End Pengunjung Publik
+Tombol `Lihat Halaman Publik` hanya tampil bila event berstatus publik.
 
-1. Buka beranda dan pastikan informasi rubrik serta aturan terbaca.
-2. Klik **Daftar Mahasiswa** untuk melihat formulir pendaftaran, atau **Masuk ke Portal** bila sudah punya akun.
-3. Jika mendaftar: isi data dengan Kode Kelas dari dosen dan klik **Daftar & Masuk**.
-4. Hasil akhir: Anda masuk sebagai mahasiswa dan siap mengikuti ujian pada bagian 4.
+### 5.5 Panel `Kelola Event`
 
----
+Panel event menampilkan statistik (`Peserta Terkonfirmasi`, `Sudah Check-in`, `Karya Masuk`, `Sudah Dinilai`), panel check-in, `Aksi Cepat`, dan tabel `Peserta Terdaftar (n)`.
 
-## 4. Panduan Mahasiswa
+#### 5.5.1 Membuka Check-in
 
-Bagian ini menjelaskan alur mahasiswa dari login sampai melihat nilai.
+Saat check-in belum terbuka (badge `CLOSED`):
 
-### 4.1 Dasbor Mahasiswa dan Menunggu Sesi
+1. Isi `Durasi (menit)` — minimal 5, maksimal 1440, default 30.
+2. Isi `Batas Terlambat` — minimal 1, maksimal 240 menit, default 15 (atau nilai terakhir event).
+3. Klik `Buka Check-in`.
 
-1. Login memakai NPM dan password.
-2. Jika kelas belum memiliki sesi ujian, hasil yang terlihat adalah kartu identitas dengan badge **MAHASISWA**, NPM, kelas, lalu panel gelap bertuliskan **Belum ada sesi ujian untuk kelasmu.**
-3. Klik **Refresh Status** untuk memuat ulang halaman setelah dosen membuka ujian.
-4. Klik **Lihat Daftar Nilai Kelas →** untuk membuka halaman nilai.
+Aturan:
 
-![Gambar 9 — Lobby ujian](../03_Desain_UI_UX/Screenshot/09-lobby-ujian.png)
+- Check-in hanya dapat dibuka untuk event berstatus `published` atau `ongoing`. Event `draft`/`completed`/`cancelled` ditolak dengan pesan `Check-in hanya dapat dibuka untuk event yang sudah diterbitkan.`
+- Bila sesi masih terbuka, buka ulang ditolak: `Check-in event ini masih terbuka. Tutup terlebih dahulu sebelum membuka ulang.`
+- Membuka check-in membuat kode `CHK-XXXXXX`, mengubah status event menjadi `ongoing`, dan mencatat audit log `checkin.opened`.
+- Pesan berhasil: `Check-in dibuka. Kode: CHK-XXXXXX` dan Anda diarahkan ke `Layar Check-in` (proyektor).
 
-*Gambar 9. Lobby ujian mahasiswa dengan kolom Kode Ujian.*
+Saat check-in terbuka (badge `OPEN`), panel menampilkan:
 
-### 4.2 Lobby Ujian
+- `Kode Check-in` besar dan `Sisa Waktu Check-in` (timer dari server)
+- Keterangan waktu dibuka, ditutup, dan batas terlambat
+- Tombol `Buka Layar Proyektor`, `Monitoring`, `Ganti Kode`, `+15 Menit`, dan `Tutup Check-in Sekarang`
 
-Jika kelas sudah memiliki sesi ujian terbuka, setelah login mahasiswa langsung melihat lobby ujian.
+Fungsi tombol:
 
-1. Perhatikan kode ujian yang ditampilkan dosen di layar proyektor kelas.
-2. Pada panel **MASUKKAN KODE UJIAN**, ketik kode tersebut, misalnya `UAS-7K9MNP`. Kode tidak membedakan huruf besar/kecil.
-3. Klik **Mulai Ujian Sekarang**.
-4. Hasil yang terlihat bila berhasil: halaman berubah menjadi ruang ujian aktif dengan timer server, status kehadiran, dan **FORM PENGUMPULAN HASIL**.
-5. Jika kode salah, muncul pesan **Kode ujian salah.** dan ujian tidak dimulai. Periksa kembali kode di proyektor.
-6. Jika sesi sudah ditutup atau waktu habis, muncul pesan yang sesuai dan Anda tidak dapat memulai ujian.
-7. Jika Anda mulai lebih dari 10 menit setelah sesi dibuka, status kehadiran tercatat **TERLAMBAT (>10 MNT)** dan Anda tetap mendapat sisa waktu yang tersedia.
-
-> Peringatan: jangan membagikan Kode Ujian kepada mahasiswa kelas lain. Kode dapat diganti dosen kapan saja selama ujian berlangsung.
-
-### 4.3 Ruang Ujian dan Timer Server
-
-Setelah ujian dimulai, halaman **Ruang Ujian** menampilkan:
-
-- Badge kelas, status kehadiran (**HADIR TEPAT WAKTU** atau **TERLAMBAT (>10 MNT)**), jam mulai, dan tambahan waktu bila ada (**+N MNT EXTRA**).
-- **SISA WAKTU** dalam format jam:menit:detik. Waktu dihitung oleh server dan tetap berjalan meskipun halaman disegarkan.
-- Tombol **Ruang Ujian** dan **Daftar Nilai** di bagian atas.
-- **FORM PENGUMPULAN HASIL** untuk mengirim karya.
-
-Jika waktu habis atau dosen menutup ujian, timer berubah menjadi **WAKTU HABIS / TERKUNCI**, kolom formulir dinonaktifkan, dan tombol kirim tidak tampil. Halaman akan memuat ulang status saat sesi ditutup.
-
-![Gambar 10 — Ruang ujian aktif](../03_Desain_UI_UX/Screenshot/10-ruang-ujian-aktif.png)
-
-*Gambar 10. Ruang ujian aktif dengan timer server dan formulir pengumpulan.*
-
-### 4.4 Mengirim dan Memperbarui Karya
-
-1. Pada **FORM PENGUMPULAN HASIL**, isi **Judul Web** (wajib).
-2. Isi **Link Web Hosting** dengan alamat lengkap yang diawali `https://` atau `http://`, misalnya `https://proyek-saya.vercel.app`.
-3. Isi **Link Repository** dengan alamat repositori yang diawali `https://` atau `http://`, misalnya `https://github.com/nama/repo`.
-4. Opsional: pada **File ZIP Kode (Opsional — maks. 10 MB)**, pilih berkas berformat `.zip` berukuran maksimal 10 MB.
-5. Klik **Kumpulkan / Perbarui**.
-6. Hasil yang terlihat bila berhasil: banner hijau **BERHASIL TERKIRIM** menampilkan jam kirim terakhir, dan bila ZIP diunggah muncul tautan **ZIP tersimpan: nama-file.zip**.
-7. Selama waktu masih tersisa, Anda dapat mengubah isi formulir dan klik **Kumpulkan / Perbarui** lagi untuk memperbarui kiriman. Jika tidak mengunggah ZIP baru, ZIP sebelumnya tetap tersimpan.
-8. Jika tautan tidak diawali `http://` atau `https://`, berkas bukan ZIP, atau ukuran ZIP melebihi 10 MB, pesan kesalahan tampil dan kiriman tidak disimpan.
-
-![Gambar 11 — Pengumpulan berhasil](../03_Desain_UI_UX/Screenshot/11-pengumpulan-berhasil.png)
-
-*Gambar 11. Banner BERHASIL TERKIRIM setelah karya dan ZIP tersimpan.*
-
-> Peringatan: semua tautan dan ZIP harus dikirim sebelum timer habis. Setelah waktu habis atau sesi ditutup, formulir terkunci dan tidak dapat diperbarui. ZIP disimpan secara privat dan hanya dapat diunduh oleh Anda dan dosen kelas.
-
-### 4.5 Daftar Nilai Mahasiswa
-
-1. Saat berada di Ruang Ujian, klik **Daftar Nilai**. Jika sedang di dasbor menunggu, klik **Lihat Daftar Nilai Kelas →**.
-2. Sebelum dosen memublikasikan nilai, hasil yang terlihat adalah pesan **Nilai belum dipublikasikan oleh dosen.** Beserta penjelasan bahwa nilai akan tampil setelah dipublikasikan.
-3. Setelah dosen menekan **Publikasikan Nilai Kelas**, buka kembali halaman **Daftar Nilai**.
-4. Hasil yang terlihat:
-   - Kartu **NILAI PRIBADI ANDA** berisi nama, NPM, kelas, **Nilai Akhir**, dan rincian empat komponen: Fungsionalitas, Kode, UI/UX, Kreativitas.
-   - Komentar untuk mahasiswa bila dosen mengisinya.
-   - Tabel **DAFTAR NILAI KELAS <nama kelas>** berisi No, Nama, NPM, dan Nilai Akhir teman sekelas.
-5. Catatan dosen yang bersifat privat **tidak pernah ditampilkan** kepada mahasiswa.
-6. Jika Anda belum mengirim karya atau dosen belum mengisi nilai, halaman menampilkan **Nilai Anda belum diinput oleh dosen.** dan tabel kelas tetap mengikuti data yang tersedia.
-
-![Gambar 12 — Nilai terkunci](../03_Desain_UI_UX/Screenshot/12-nilai-terkunci.png)
-
-*Gambar 12. Halaman nilai sebelum dosen memublikasikan nilai.*
-
-![Gambar 19 — Nilai mahasiswa setelah publikasi](../03_Desain_UI_UX/Screenshot/19-nilai-mahasiswa.png)
-
-*Gambar 19. Nilai pribadi dan daftar nilai kelas setelah publikasi.*
-
-### 4.6 Alur End-to-End Mahasiswa
-
-1. Daftar memakai Kode Kelas dari dosen, lalu login dengan NPM.
-2. Tunggu dosen membuka sesi; klik **Refresh Status** di dasbor bila perlu.
-3. Di lobby, ketik Kode Ujian dari proyektor dan klik **Mulai Ujian Sekarang**.
-4. Selesaikan karya, lalu isi **Judul Web**, **Link Web Hosting**, **Link Repository**, dan bila perlu **File ZIP Kode**.
-5. Klik **Kumpulkan / Perbarui** sampai muncul **BERHASIL TERKIRIM**.
-6. Setelah dosen memublikasikan nilai, buka **Daftar Nilai** untuk melihat **NILAI PRIBADI ANDA** dan **DAFTAR NILAI KELAS**.
-
-Pada tampilan ponsel, header, timer, dan formulir tersusun satu kolom dan tetap dapat digunakan.
-
-![Gambar 23 — Tampilan mobile ruang ujian](../03_Desain_UI_UX/Screenshot/23-mobile-ruang-ujian.png)
-
-*Gambar 23. Ruang ujian pada layar ponsel.*
-
----
-
-## 5. Panduan Dosen
-
-Bagian ini menjelaskan pengelolaan kelas, sesi ujian, pemantauan, penilaian, dan nilai.
-
-### 5.1 Dasbor Dosen
-
-1. Login memakai email dan password dosen.
-2. Hasil yang terlihat: halaman **MANAJEMEN KELAS & UJIAN** dengan badge **// PANEL_KENDALI_DOSEN** dan tombol **+ Buat Kelas Baru**.
-3. Kartu setiap kelas menampilkan **KELAS <nama>**, status **UJIAN OPEN** atau **TUTUP**, mata kuliah, **Kode Kelas**, jumlah mahasiswa, dan jumlah sesi.
-4. Klik kartu kelas untuk membuka halaman detail kelas.
-5. Jika belum ada kelas, tampil pesan **Belum ada kelas. Klik “Buat Kelas Baru”**.
-6. Dosen hanya melihat kelas miliknya sendiri. Kelas dosen lain tidak tampil dan tidak dapat dibuka.
-
-![Gambar 5 — Dasbor dosen](../03_Desain_UI_UX/Screenshot/05-dashboard-dosen.png)
-
-*Gambar 5. Dasbor dosen dengan kartu kelas.*
-
-### 5.2 Membuat Kelas Baru
-
-1. Di dasbor, klik **+ Buat Kelas Baru**.
-2. Hasil yang terlihat: halaman **BUAT KELAS BARU** dengan kolom **Nama Kelas** dan **Mata Kuliah**.
-3. Isi **Nama Kelas**, misalnya `5.4`, dan **Mata Kuliah**, misalnya `Pemrograman Web Lanjut`.
-4. Klik **Simpan Kelas**.
-5. Hasil yang terlihat: Anda diarahkan ke halaman detail kelas baru dengan pesan **Kode Kelas** acak berformat `KLS-XXXXXX`; kelas juga tampil di dasbor. Kode ini yang dibagikan kepada mahasiswa untuk mendaftar.
-6. Jika kolom wajib kosong, pesan kesalahan tampil dan kelas tidak dibuat.
-
-![Gambar 6 — Buat kelas baru](../03_Desain_UI_UX/Screenshot/06-buat-kelas.png)
-
-*Gambar 6. Formulir BUAT KELAS BARU.*
-
-### 5.3 Detail Kelas, Ubah Kelas, dan Kode Kelas
-
-1. Dari dasbor, klik kartu kelas.
-2. Hasil yang terlihat: halaman **KELAS <nama>** berisi badge **KODE KELAS** dengan tombol **Salin**, empat kartu statistik (**Terdaftar**, **Sesi Ujian**, **Sesi Open**, **Nilai**), tombol **Ubah Kelas**, **Publikasikan Nilai Kelas** atau **Tarik Publikasi Nilai**, dan **Hapus Kelas**.
-3. Klik **Salin** untuk menyalin Kode Kelas ke clipboard; gunakan untuk dibagikan ke mahasiswa.
-4. Untuk mengubah nama atau mata kuliah, klik **Ubah Kelas**, ubah isian, lalu klik **Simpan**. Hasil: kembali ke detail kelas dengan data baru. Kode Kelas tidak berubah saat kelas diubah.
-5. Untuk membatalkan perubahan, klik **Batal**.
-6. Halaman ini juga memuat panel **BUKA UJIAN BARU**, tabel **RIWAYAT SESI UJIAN**, dan tabel **AKUN MAHASISWA**.
-
-![Gambar 7 — Detail kelas 5.2](../03_Desain_UI_UX/Screenshot/07-detail-kelas-5-2.png)
-
-*Gambar 7. Detail kelas sebelum nilai dipublikasikan.*
-
-> Peringatan: tombol **Hapus Kelas** menghapus kelas beserta seluruh sesi, data ujian, dan nilai di dalamnya. Aplikasi meminta konfirmasi browser terlebih dahulu. Tindakan ini tidak dapat dibatalkan.
-
-### 5.4 Membuka Sesi Ujian
-
-1. Buka detail kelas yang diinginkan.
-2. Pada panel **BUKA UJIAN BARU**, pilih **Durasi (menit)**: 60, 90 (bawaan), 120, atau 150 menit.
-3. Klik **Buka Ujian Sekarang**.
-4. Hasil yang terlihat: Anda diarahkan ke **Mode Proyektor** dengan pesan Kode Ujian acak `UAS-XXXXXX`. Di halaman detail kelas, panel berganti menampilkan **Sesi open:** beserta tombol **Mode Proyektor**, **Pantau Ujian**, dan **Tutup Ujian**; sesi baru juga muncul di **RIWAYAT SESI UJIAN**.
-5. Satu kelas hanya boleh memiliki satu sesi yang terbuka. Jika masih ada sesi open, permintaan membuka sesi baru ditolak dengan pesan kesalahan.
-
-### 5.5 Mode Proyektor
-
-1. Dari panel sesi open di detail kelas, klik **Mode Proyektor**.
-2. Hasil yang terlihat: layar gelap **PROJECTOR MODE**, nama kelas, Kode Ujian besar, **SISA WAKTU SERENTAK KELAS**, dan tombol **Ganti Kode Ujian**, **+15 Menit Serentak**, **Tutup Ujian**, serta **Tutup Layar**.
-3. Tampilkan layar ini di proyektor agar mahasiswa dapat membaca Kode Ujian.
-4. Klik **Ganti Kode Ujian** untuk membuat kode baru dan membatalkan kode lama. Hasil: kode di layar langsung berganti; kode lama tidak dapat dipakai lagi.
-5. Klik **+15 Menit Serentak** untuk menambah 15 menit bagi seluruh peserta sesi. Hasil: durasi dan sisa waktu bertambah.
-6. Klik **Tutup Ujian** untuk mengakhiri sesi. Hasil: sesi berstatus tertutup, Anda kembali ke detail kelas, dan mahasiswa tidak dapat memulai atau memperbarui kiriman.
-7. Klik **Tutup Layar** untuk kembali ke detail kelas.
-
-![Gambar 8 — Mode proyektor](../03_Desain_UI_UX/Screenshot/08-mode-proyektor.png)
-
-*Gambar 8. Mode Proyektor dengan Kode Ujian dan timer serentak.*
-
-### 5.6 Pemantauan Ujian, Kehadiran, dan Tambahan Waktu
-
-1. Dari detail kelas atau mode proyektor, klik **Pantau Ujian** (di riwayat sesi tombolnya **Pantau**).
-2. Hasil yang terlihat: halaman **PEMANTAUAN & PENILAIAN** dengan informasi **Sesi #**, **Kode**, **Status**, tombol **Export Excel (.xlsx)**, dan **+ Menit Semua**.
-3. Tabel berisi kolom **Mahasiswa & NPM**, **Kehadiran**, **Jam Mulai**, **Pengumpulan**, **Extra Waktu**, **Nilai Akhir**, dan **Aksi**.
-4. **Mengubah kehadiran:** pilih status pada daftar **Hadir**, **Terlambat**, **Tidak Hadir**, atau **Izin/Sakit**, lalu klik **Simpan** di baris mahasiswa. Hasil: status tersimpan dan tampil di kolom **Kehadiran**.
-5. **Verifikasi kehadiran:** klik **Verifikasi** di bawah pilihan kehadiran. Hasil: tombol berubah menjadi **✓ Terverifikasi**. Verifikasi tidak mengubah status kehadiran yang dipilih.
-6. **Tambah waktu per mahasiswa:** klik **+5**, **+10**, atau **+15** pada kolom **Extra Waktu**. Hasil: angka **+N mnt** bertambah meskipun mahasiswa belum mulai.
-7. **Tambah waktu seluruh kelas:** isi angka menit pada kolom di samping **+ Menit Semua** (1–240), lalu klik **+ Menit Semua**. Hasil: tambahan waktu diberikan kepada seluruh peserta sesi, termasuk yang belum mulai.
-8. **Melihat kiriman:** bila karya sudah dikumpulkan, kolom **Pengumpulan** menampilkan **SUDAH**, jam kirim, serta tautan **Live**, **Repo**, dan **ZIP** (jika ada). Klik tautan untuk membuka atau mengunduh.
-9. Halaman memperbarui data secara berkala saat ujian berjalan.
-
-![Gambar 13 — Monitoring sebelum penilaian](../03_Desain_UI_UX/Screenshot/13-monitoring.png)
-
-*Gambar 13. Halaman PEMANTAUAN & PENILAIAN sebelum nilai diisi.*
-
-### 5.7 Menilai Karya (Rubrik 45/20/20/15)
-
-1. Pada halaman pemantauan, klik **Nilai** pada baris mahasiswa. Jika sudah ada nilai, tombolnya menjadi **Edit Nilai**.
-2. Hasil yang terlihat: halaman **FORM_PENILAIAN_DOSEN** berisi nama dan NPM mahasiswa, judul kiriman, tautan **Live Web** dan **Repository**, empat komponen nilai, dua kolom catatan, dan panel **NILAI_AKHIR_OTOMATIS**.
-3. Buka **Live Web** dan **Repository** untuk memeriksa karya.
-4. Isi nilai 0–100 untuk setiap komponen:
-   - **Fungsionalitas** — bobot 45%.
-   - **Kualitas Kode** — bobot 20%.
-   - **UI/UX & Responsif** — bobot 20%.
-   - **Kreativitas** — bobot 15%.
-5. Hasil yang terlihat: saat angka diisi, kontribusi tiap komponen dan **NILAI_AKHIR_OTOMATIS** berubah langsung.
-6. Isi **Catatan Dosen (Privat)** bila perlu. Catatan ini hanya untuk dosen dan tidak pernah ditampilkan ke mahasiswa maupun dimasukkan ke rekap Excel.
-7. Isi **Komentar untuk Mahasiswa** bila perlu. Komentar ini tampil di halaman nilai mahasiswa setelah publikasi.
-8. Klik **Simpan Nilai**. Hasil: total dihitung ulang oleh server (bukan hanya tampilan), nilai tersimpan, dan Anda kembali ke halaman pemantauan dengan **Nilai Akhir** terisi.
-9. Untuk membatalkan tanpa menyimpan, klik **Batal**.
-10. Jika ada komponen kosong atau di luar 0–100, pesan kesalahan tampil dan nilai tidak tersimpan.
-
-![Gambar 14 — Form penilaian](../03_Desain_UI_UX/Screenshot/14-form-penilaian.png)
-
-*Gambar 14. Form penilaian dengan preview total 86.75.*
-
-![Gambar 15 — Nilai tersimpan](../03_Desain_UI_UX/Screenshot/15-nilai-tersimpan.png)
-
-*Gambar 15. Form penilaian setelah nilai tersimpan.*
-
-### 5.8 Memublikasikan Nilai dan Export Excel
-
-1. Buka detail kelas.
-2. Klik **Publikasikan Nilai Kelas**. Hasil: tombol berubah menjadi **Tarik Publikasi Nilai** dan mahasiswa kelas dapat melihat nilai pribadi serta daftar nilai kelas.
-3. Untuk menyembunyikan kembali nilai dari mahasiswa, klik **Tarik Publikasi Nilai**. Hasil: tombol kembali menjadi **Publikasikan Nilai Kelas** dan halaman nilai mahasiswa terkunci kembali.
-4. Untuk mengunduh rekap nilai satu sesi, klik **Export Excel (.xlsx)** di halaman pemantauan atau **Export Excel** di tabel **RIWAYAT SESI UJIAN** pada detail kelas.
-5. Hasil: berkas `.xlsx` terunduh ke perangkat. Rekap memuat data kelas dan nilai tanpa catatan privat dosen.
-
-![Gambar 17 — Detail kelas setelah publikasi](../03_Desain_UI_UX/Screenshot/17-detail-kelas-dipublikasikan.png)
-
-*Gambar 17. Detail kelas dengan tombol Tarik Publikasi Nilai.*
-
-### 5.9 Mengelola Akun Mahasiswa di Kelas
-
-1. Di detail kelas, gulir ke tabel **AKUN MAHASISWA** yang memuat **Nama**, **NPM**, dan **Aksi Akun**.
-2. **Reset Password:** klik **Reset Password** pada baris mahasiswa. Hasil: pesan di atas halaman menampilkan password sementara untuk NPM tersebut dan mahasiswa wajib menggantinya saat login. Sampaikan password sementara itu secara langsung kepada mahasiswa yang bersangkutan.
-3. **Hapus Akun:** klik **Hapus** pada baris mahasiswa, lalu setujui konfirmasi browser. Hasil: akun mahasiswa terhapus dari kelas dan tidak dapat login lagi.
-4. Dosen hanya dapat mengelola akun mahasiswa di kelasnya sendiri. Mahasiswa kelas lain atau akun dosen lain akan ditolak.
-
-> Peringatan: menghapus akun mahasiswa juga menghapus riwayat ujian dan nilainya. Pastikan data sudah diekspor sebelum menghapus.
-
-### 5.10 Alur End-to-End Dosen
-
-1. Login, lalu buat kelas dengan **+ Buat Kelas Baru** dan bagikan **Kode Kelas**.
-2. Buka detail kelas, pilih durasi, lalu klik **Buka Ujian Sekarang**.
-3. Buka **Mode Proyektor** dan tampilkan **Kode Ujian** ke mahasiswa. Gunakan **Ganti Kode Ujian** atau **+15 Menit Serentak** bila perlu.
-4. Buka **Pantau Ujian** untuk memantau kehadiran, memberi **+5/+10/+15** atau **+ Menit Semua**, dan memverifikasi kehadiran.
-5. Buka **Nilai** atau **Edit Nilai** pada mahasiswa, isi empat komponen, lalu klik **Simpan Nilai**.
-6. Setelah ujian selesai, klik **Tutup Ujian** di mode proyektor atau detail kelas.
-7. Klik **Publikasikan Nilai Kelas** agar mahasiswa dapat melihat nilai, lalu unduh **Export Excel (.xlsx)** untuk arsip.
-
----
-
-## 6. Pengelolaan Administrator dan Operator Teknis
-
-### 6.1 Tidak Ada Peran Administrator Web
-
-Aplikasi ini **tidak memiliki halaman administrator web** dan tidak memiliki menu moderasi, kategori, atau laporan terpisah. Pembagian tugasnya:
-
-| Kebutuhan pengelolaan | Dilakukan oleh | Cara |
+| Tombol | Efek | Pesan |
 | --- | --- | --- |
-| Membuat, mengubah, menghapus kelas | Dosen pemilik kelas | Menu dosen |
-| Melihat mahasiswa terdaftar, reset password, hapus akun mahasiswa | Dosen pemilik kelas | Detail kelas → **AKUN MAHASISWA** |
-| Membuka/menutup sesi, memantau, menilai, publikasi nilai | Dosen pemilik kelas | Detail kelas dan **Pantau Ujian** |
-| Membuat akun dosen baru | Operator teknis | Perintah di server, bukan menu aplikasi |
-| Backup database dan berkas ZIP | Operator teknis | Pengaturan hosting/server |
-| Melihat catatan audit tindakan penting | Operator teknis | Data audit di server (belum ada halaman web) |
+| `Ganti Kode` | Membuat kode `CHK-XXXXXX` baru; kode lama langsung tidak berlaku | `Kode check-in diganti menjadi CHK-XXXXXX` |
+| `+15 Menit` | Menambah waktu tutup check-in 15 menit | `Waktu check-in ditambah 15 menit.` |
+| `Tutup Check-in Sekarang` | Mengosongkan kode dan menutup sesi | `Check-in ditutup.` |
 
-### 6.2 Membuat Akun Dosen Baru
+Ketiga aksi tercatat di audit log (`checkin.code_rotated`, `checkin.extended`, `checkin.closed`).
 
-Akun dosen tidak dapat dibuat dari halaman publik. Operator teknis menjalankan perintah berikut di server atau komputer yang terhubung ke database aplikasi:
+#### 5.5.2 Tabel Peserta Terdaftar
+
+Tabel menampilkan peserta terkonfirmasi dengan kolom `Peserta`, `Tiket`, `Kehadiran`, `Verifikasi`, `Karya / Skor`, dan `Aksi`:
+
+- `Kehadiran`: pilih status (`Belum Hadir`, `Hadir`, `Terlambat`, `Tidak Hadir`, `Izin`) lalu klik `Simpan`; di bawahnya tampil `Check-in dd/mm HH:ii` atau `Belum check-in`
+- `Verifikasi`: klik `Verifikasi` atau `Terverifikasi` untuk memasang/melepas tanda verifikasi tanpa mengubah status kehadiran
+- `Karya / Skor`: judul karya dan waktu kirim, badge `Skor x`, atau `Belum kirim karya` / `Event non-kompetisi`
+- `Aksi`:
+  - `Beri Skor` / `Edit Skor` (khusus event kompetisi)
+  - `Reset Password`
+  - `Batalkan` (konfirmasi `Batalkan pendaftaran peserta ini?`)
+- Tautan `Buka Monitoring →` menuju halaman monitoring lengkap
+
+### 5.6 Layar Proyektor Check-in
+
+Buka lewat tombol `Buka Layar Proyektor` di panel event. Halaman `Layar Check-in` (label `// LAYAR_CHECK_IN`) menampilkan:
+
+- Judul event, lokasi, dan jadwal
+- Saat sesi terbuka: instruksi `Masukkan kode berikut di halaman tiket digitalmu`, kode `CHK-XXXXXX` berukuran besar, `Sisa waktu` dengan timer, dan informasi batas terlambat
+- Jumlah `Peserta Terdaftar` dan `Sudah Check-in`
+- Tombol `Ganti Kode`, `Tambah 15 Menit`, dan `Tutup Check-in`
+- Saat sesi tertutup: `CHECK-IN DITUTUP` dengan tombol `Buka Panel Check-in`
+- Tautan `← Kembali ke Kelola Event`
+
+Halaman proyektor dan monitoring memperbarui timer/status dari server setiap 12 detik, sehingga perubahan kode atau penutupan terlihat otomatis tanpa memuat ulang manual.
+
+### 5.7 Monitoring Kehadiran dan Karya
+
+Buka lewat `Monitoring Kehadiran & Karya` / `Monitoring` / `Buka Monitoring →`. Halaman `Monitoring` (label `// MONITORING_EVENT`) menampilkan:
+
+- Jumlah peserta terkonfirmasi dan (bila terbuka) jam tutup check-in serta `Sisa {timer}`
+- Tombol `Unduh Excel` dan `Panel Event`
+- Tabel `Daftar Kehadiran & Karya` dengan catatan `Verifikasi hanya menandai, tidak mengubah status kehadiran`
+- Kolom: `Peserta`, `Tiket`, `Kehadiran`, `Check-in`, `Verifikasi`, `Karya`, `Aksi`
+- Pada kolom `Kehadiran`: pilih status lalu klik `Set`
+- Pada kolom `Aksi`: `Beri Skor`/`Edit Skor` (kompetisi), `Unduh ZIP` (bila peserta mengunggah ZIP), dan `Batalkan`
+
+Pesan setelah aksi: `Kehadiran peserta diperbarui.`, `Status verifikasi diperbarui.`, `Pendaftaran peserta dibatalkan.`
+
+### 5.8 Mengubah Kehadiran dan Verifikasi
+
+- **Mengubah status kehadiran:** pilih status lalu klik `Simpan` (panel event) atau `Set` (monitoring). Bila status diubah ke `Hadir` atau `Terlambat`, waktu check-in diisi bila belum ada. Bila diubah ke `Belum Hadir`, `Tidak Hadir`, atau `Izin`, waktu check-in dikosongkan. Status kehadiran tidak otomatis dianggap terverifikasi.
+- **Verifikasi kehadiran:** klik `Verifikasi`; tombol berubah menjadi `Terverifikasi`. Klik ulang untuk mencabut tanda verifikasi. Verifikasi tidak pernah mengubah status kehadiran.
+- Kolom `Check-in` di monitoring menampilkan waktu check-in aktual atau `-`.
+
+### 5.9 Menilai Karya Kompetisi
+
+1. Dari tabel peserta, klik `Beri Skor` (atau `Edit Skor` bila sudah ada skor).
+2. Halaman `Penilaian Karya` (label `// PENILAIAN_JURI`) menampilkan identitas peserta (nama, NPM/email, kode tiket, kehadiran) dan `Karya Peserta`:
+   - `Judul Karya`, `Deskripsi`, `Link Demo`, `Repository`, `Unduh ZIP Karya` (bila ada ZIP beserta nama dan ukuran), dan waktu `Dikirim ...`
+   - Bila peserta belum mengirim karya: `Peserta belum mengirim karya. Penilaian tetap dapat disimpan, tetapi pastikan karya sudah diverifikasi.`
+3. Pada `Form Skor`, isi empat komponen bilangan bulat 0–100:
+   - `Inovasi (25%)`
+   - `Fungsionalitas (35%)`
+   - `Kualitas Kode (20%)`
+   - `Presentasi & Dampak (20%)`
+4. Isi `Umpan Balik untuk Peserta` (opsional, tampil ke peserta setelah hasil dipublikasikan) dan `Catatan Privat Juri (tidak dikirim ke peserta)` (opsional, maksimal 2000 karakter).
+5. Klik `Simpan Skor`.
+
+Hasil:
+
+- Pesan `Skor karya tersimpan: {total}`.
+- Total dihitung server; badge `SKOR SAAT INI: {total}` tampil di form saat membuka ulang.
+- Satu pendaftaran hanya punya satu skor; menyimpan ulang menimpa skor sebelumnya.
+- Kolom `Catatan Privat Juri` tidak pernah dikirim ke halaman peserta maupun rekap Excel.
+- Halaman penilaian hanya dapat dibuka penyelenggara pemilik event dan hanya untuk pendaftaran pada event kompetisi.
+
+### 5.10 Mempublikasikan Hasil Kompetisi
+
+Di `Aksi Cepat` panel event:
+
+1. Klik `Publikasikan Hasil Kompetisi`.
+2. Konfirmasi teks di bawah tombol berubah menjadi `Hasil dan papan peringkat sudah terlihat oleh peserta.` dan pesan `Hasil kompetisi dipublikasikan ke peserta.`
+3. Untuk menarik publikasi, klik `Tarik Publikasi Hasil`; muncul `Publikasi hasil kompetisi ditarik.` dan hasil kembali terkunci.
+
+Aturan:
+
+- Hanya event kompetisi yang dapat dipublikasikan hasilnya; tombol tidak tampil pada event non-kompetisi.
+- Sebelum publikasi, peserta melihat `HASIL MASIH TERKUNCI`, halaman publik tidak menampilkan papan peringkat, dan halaman `Hasil Kompetisi` peserta tidak memuat event tersebut.
+- Setelah publikasi, peserta melihat skor pribadi, umpan balik, peringkat, dan papan peringkat; halaman publik event menampilkan papan peringkat; catatan privat tetap tersembunyi.
+
+### 5.11 Mengekspor Rekap Excel
+
+1. Klik `Unduh Rekap Excel` di panel event atau `Unduh Excel` di monitoring.
+2. Berkas terunduh dengan nama `Rekap-Event-{slug}-{id}.xlsx`.
+3. Berkas berisi pendaftaran berstatus `confirmed`, diurutkan berdasarkan waktu daftar, dengan kolom:
+   - `Nama`, `NPM / ID`, `Email`, `Kode Tiket`, `Status Pendaftaran`, `Kehadiran`, `Waktu Check-in`, `Verifikasi`, `Pengumpulan Karya`, `Judul Karya`, `Link Demo`, `Link Repository`, `Inovasi (25%)`, `Fungsionalitas (35%)`, `Kualitas Kode (20%)`, `Presentasi (20%)`, `Skor Akhir`, `Umpan Balik Peserta`
+4. Kolom catatan privat juri **tidak** ikut diekspor.
+
+### 5.12 Mereset Password Peserta
+
+Dipakai bila peserta lupa password atau akunnya perlu dipulihkan.
+
+1. Buka panel `Kelola Event` (halaman event milik Anda), lalu pada baris peserta di tabel `Peserta Terdaftar` klik `Reset Password`. Tombol ini tersedia di panel event, bukan di halaman monitoring.
+2. Bila berhasil, muncul pesan berisi NPM dan password sementara acak, misalnya `Password sementara {npm}: {password} (wajib diganti saat login).` Pesan ini hanya tampil sekali, jadi catat dan sampaikan ke peserta.
+3. Peserta login memakai password sementara, lalu langsung diarahkan ke halaman `WAJIB GANTI PASSWORD` dan harus membuat password baru sebelum melanjutkan.
+4. Aksi tercatat di audit log (`account.password_reset`).
+
+Batasan:
+
+- Hanya untuk peserta yang terdaftar pada minimal satu event milik penyelenggara yang sedang login.
+- Penyelenggara tidak dapat mereset password pengguna dengan peran penyelenggara atau peserta yang tidak terdaftar di eventnya (403).
+
+### 5.13 Membatalkan Pendaftaran Peserta
+
+Dari tabel peserta (panel event atau monitoring), klik `Batalkan` pada baris peserta lalu konfirmasi `Batalkan pendaftaran peserta ini?`.
+
+- Status pendaftaran menjadi `cancelled` dengan waktu pembatalan tercatat.
+- Peserta tidak lagi muncul di daftar peserta terkonfirmasi.
+- Peserta dapat mendaftar ulang selama pendaftaran event masih dibuka dan kuota tersedia; pendaftaran lama akan diaktifkan kembali dengan kode tiket baru.
+
+### 5.14 Menghapus Event
+
+1. Pada `Aksi Cepat` panel event, klik `Hapus Event`.
+2. Konfirmasi dialog `Hapus event beserta seluruh pendaftaran dan karya?`
+3. Bila berhasil, muncul `Event dihapus.` dan Anda diarahkan ke dashboard penyelenggara.
+
+Tindakan ini menghapus event beserta data terkait dan tidak dapat dibatalkan dari aplikasi.
+
+### 5.15 Membuat Akun Penyelenggara Baru
+
+Akun penyelenggara tidak dapat dibuat dari halaman publik. Operator teknis menjalankan perintah Artisan dari akar proyek:
 
 ```powershell
-php artisan app:make-dosen dosen@domain-anda "Nama Dosen"
+php artisan app:make-penyelenggara penyelenggara@domain-anda "Nama Penyelenggara"
 ```
 
-1. Jalankan perintah di atas.
-2. Saat diminta, ketik password minimal 8 karakter lalu konfirmasi. Hasil: akun dosen aktif dan dapat login di halaman **Masuk — RUANG NGODING**; akun mahasiswa tidak dapat mengubah dirinya menjadi dosen.
-3. Jangan menjalankan data demo pada lingkungan produksi.
+Perintah akan meminta password minimal 8 karakter secara interaktif. Aturan:
 
-### 6.3 Hal yang Tidak Dilakukan Lewat Aplikasi
+- Email yang sudah terdaftar ditolak.
+- Password minimal 8 karakter; bila kurang, perintah gagal.
+- Akun dibuat dengan peran `penyelenggara`.
 
-- Tidak ada form publik untuk membuat akun dosen atau administrator.
-- Tidak ada halaman untuk mengubah peran akun.
-- Tidak ada halaman audit log untuk pengguna.
-- Tidak ada pencatatan otomatis pesan atau notifikasi di luar halaman.
+## 6. Alur Ringkas Event
 
----
+### 6.1 Event Non-Kompetisi (Seminar, Workshop, Meetup, Bootcamp)
 
-## 7. Pengelolaan Profil
+1. **Penyelenggara:** login → `+ Buat Event Baru` → isi data → `Simpan Event` → `Terbitkan ke Katalog`.
+2. **Pengunjung:** membuka katalog dan detail event; klik `Masuk`/`Daftar Peserta` bila belum punya akun.
+3. **Peserta:** klik `Daftar Event Sekarang` → menerima tiket `TIX-XXXXXXXX`.
+4. **Hari acara:** penyelenggara membuka `Buka Check-in` (durasi dan batas terlambat) → kode `CHK-XXXXXX` tampil di layar proyektor.
+5. **Peserta:** membuka `Buka Tiket` → memasukkan kode → status `Hadir`/`Terlambat`.
+6. **Penyelenggara:** memantau kehadiran di `Monitoring Kehadiran & Karya`, memverifikasi bila perlu, lalu `Unduh Rekap Excel`.
+7. Setelah acara, penyelenggara dapat mengubah status event menjadi `Selesai` lewat `Edit Event`.
 
-Aplikasi ini **tidak menyediakan halaman edit profil** (ubah nama, email, atau foto) dan tidak menyediakan reset password mandiri lewat email.
+### 6.2 Event Kompetisi / Hackathon
 
-Yang dapat dilakukan pengguna:
+1. **Penyelenggara:** buat event dengan centang `Event kompetisi / hackathon`, isi `Batas Pengumpulan Karya`, terbitkan ke katalog.
+2. **Peserta:** mendaftar → tiket digital aktif.
+3. **Peserta:** sebelum batas waktu, buka tiket → `Pengumpulan Karya` → isi judul, tautan demo, tautan repository, deskripsi opsional, ZIP opsional → `Kirim Karya`. Dapat diperbarui dengan `Simpan Perubahan Karya`.
+4. **Penyelenggara:** memeriksa karya di panel/monitoring, mengunduh ZIP bila perlu, lalu `Beri Skor` → isi empat komponen 0–100, umpan balik, catatan privat → `Simpan Skor`.
+5. **Penyelenggara:** klik `Publikasikan Hasil Kompetisi` setelah penilaian selesai.
+6. **Peserta:** melihat `Hasil Penilaian Juri` di tiket dan `SKOR & PAPAN PERINGKAT` di `Hasil Kompetisi`.
+7. **Penyelenggara:** `Unduh Rekap Excel` untuk arsip (tanpa catatan privat).
+8. Bila ada koreksi, penyelenggara dapat mengubah skor (selama publikasi masih aktif atau sebelum publikasi) dan menarik publikasi hasil bila diperlukan.
 
-| Kebutuhan | Mahasiswa | Dosen |
+## 7. Penyelesaian Masalah
+
+| Gejala | Penyebab yang mungkin | Solusi |
 | --- | --- | --- |
-| Melihat identitas | Nama, NPM, kelas tampil di dasbor dan ruang ujian | Nama dan badge peran **DOSEN** tampil di header |
-| Mengganti password | Hanya saat menerima password sementara dari dosen, melalui halaman **WAJIB GANTI PASSWORD** dengan tombol **Simpan Password Baru** | Tidak ada halaman ganti password mandiri saat ini; operator perlu mengelola akun di server |
-| Keluar dari perangkat | Klik **Keluar** lalu **Ya, keluar** | Klik **Keluar** lalu **Ya, keluar** |
-| Lupa password | Minta dosen kelas untuk **Reset Password**, lalu login dengan password sementara dan ganti | Hubungi operator teknis |
+| Tombol `Daftar Event Sekarang` tidak muncul | Belum login sebagai peserta, atau pendaftaran sudah ditutup, atau Anda masuk sebagai penyelenggara | Login sebagai peserta; periksa status dan batas pendaftaran event |
+| Muncul `Kamu sudah terdaftar di event ini.` | Sudah ada pendaftaran aktif di event yang sama | Buka tiket digital dari dashboard |
+| Pendaftaran ditolak dengan `Kuota peserta event sudah penuh.` | Jumlah peserta aktif mencapai kuota | Tunggu pembatalan atau pilih event lain |
+| Tombol `Batalkan` tidak tampil / pembatalan ditolak | Event sudah dimulai/berlangsung, sudah check-in, atau status event sudah selesai/dibatalkan | Pembatalan hanya sebelum event dimulai dan sebelum check-in |
+| Form check-in tidak muncul di tiket | Penyelenggara belum membuka sesi check-in | Tunggu info pembukaan; halaman menyegarkan status otomatis setiap 12 detik |
+| `Kode check-in salah.` | Salah ketik atau kode sudah dirotasi | Ambil kode terbaru dari layar proyektor |
+| `Check-in belum dibuka atau sudah ditutup.` | Sesi tutup/kedaluwarsa | Minta penyelenggara membuka/extend sesi |
+| `Terlalu banyak percobaan kode. Tunggu N detik.` | Lebih dari 5 percobaan kode dalam 60 detik | Tunggu sesuai detik yang disebutkan |
+| Status check-in `Terlambat` | Check-in dilakukan setelah `Batas Terlambat` dari waktu sesi dibuka | Status ditetapkan server; hubungi penyelenggara bila perlu koreksi manual |
+| Form pengumpulan karya tidak tampil / `Pengumpulan karya terkunci.` | Event non-kompetisi, batas waktu lewat, status event tidak menerima karya, atau pendaftaran tidak aktif | Pastikan event kompetisi dan kirim sebelum batas waktu |
+| `Link demo/repository harus diawali http:// atau https://.` | Tautan tidak memakai skema http/https | Gunakan tautan lengkap diawali `https://` atau `http://` |
+| `File harus berformat .zip.` atau `Ukuran ZIP maksimal 10 MB.` | Berkas bukan ZIP atau terlalu besar | Kompres ke `.zip` dan pastikan ukuran ≤ 10 MB |
+| `Hasil masih terkunci` / `Belum ada hasil yang dipublikasikan.` | Penyelenggara belum mempublikasikan hasil | Tunggu pengumuman penyelenggara |
+| Lupa password | Tidak ada fitur reset mandiri lewat email | Hubungi penyelenggara event tempat Anda terdaftar untuk `Reset Password`; setelah login, ganti password sementara |
+| Diminta ganti password saat login | Akun memakai password sementara hasil reset penyelenggara | Isi halaman `WAJIB GANTI PASSWORD` dengan password saat ini dan password baru |
+| Login gagal berulang kali lalu muncul pesan tunggu | Terkena batas 5 percobaan per menit | Tunggu satu menit lalu coba lagi dengan kredensial benar |
+| Tidak bisa membuat event / membuka halaman penyelenggara | Masuk sebagai peserta atau akun belum berperan penyelenggara | Login dengan akun penyelenggara; akun penyelenggara dibuat lewat `php artisan app:make-penyelenggara` |
+| Halaman 403 `AKSES DITOLAK` | Membuka data milik pengguna/penyelenggara lain atau area peran lain | Kembali ke dashboard peran Anda; gunakan akun yang berhak |
+| Halaman 404 `TIDAK DITEMUKAN` | Event masih draft/dibatalkan atau URL salah | Periksa tautan atau minta penyelenggara menerbitkan event ke katalog |
+| Halaman 500 `GANGGUAN SERVER` | Gangguan server/konfigurasi | Muat ulang beberapa saat lagi; hubungi operator teknis dan periksa log server |
+| Timer terlihat berhenti sesaat | polling berjalan tiap 12 detik | Tunggu pembaruan berikutnya; muat ulang bila perlu |
 
-> Peringatan: jangan bagikan password atau password sementara kepada orang lain. Setelah selesai memakai perangkat bersama, selalu klik **Keluar**.
+## 8. Keamanan dan Privasi Data
 
----
+Yang perlu diketahui pengguna:
 
-## 8. Arti Status dan Istilah
+- **Peran terkunci:** pendaftaran publik selalu membuat akun peserta. Akun penyelenggara hanya dibuat operator melalui Artisan.
+- **Kepemilikan data:** penyelenggara hanya dapat mengelola event miliknya; peserta hanya dapat membuka tiket, check-in, membatalkan, mengirim karya, dan mengunduh ZIP miliknya sendiri. Akses lain ditolak 403.
+- **Waktu dihitung server:** batas pendaftaran, status check-in, keterlambatan, batas karya, dan sisa waktu ditentukan server. Halaman hanya menampilkan timer dan polling 12 detik.
+- **Kode check-in:** kode lama langsung tidak berlaku setelah `Ganti Kode` atau `Tutup Check-in`. Perlakukan kode sebagai rahasia acara.
+- **Tiket digital:** kode `TIX-XXXXXXXX` digunakan untuk verifikasi kehadiran; jangan bagikan ke orang lain.
+- **Karya dan ZIP:** tautan karya dibuka di tab baru dengan `noopener noreferrer`. ZIP disimpan privat dengan nama acak dan hanya dapat diunduh pemilik atau penyelenggara event terkait.
+- **Catatan privat juri:** hanya terlihat oleh penyelenggara dan tidak pernah tampil ke peserta, halaman publik, maupun rekap Excel.
+- **Hasil terkunci:** skor dan umpan balik peserta tidak ditampilkan sebelum `Publikasi Hasil Kompetisi` diaktifkan.
+- **Password:** tersimpan dalam bentuk hash. Password sementara hasil reset wajib diganti saat login dan ditampilkan sekali.
+- **Sesi:** sesi diregenerasi saat login dan diinvalidasi saat logout. Form dilindungi CSRF.
+- **Privasi browser:** splash screen memakai `sessionStorage` hanya untuk menandai sudah tampil; bila penyimpanan diblokir, splash tetap tampil.
+- **Jangan bagikan** kredensial demo lokal di lingkungan publik. Untuk produksi, gunakan akun penyelenggara dan password yang kuat.
 
-### 8.1 Status Sesi Ujian
-
-| Status yang tampil | Arti | Kapan terjadi |
-| --- | --- | --- |
-| **UJIAN OPEN** / **OPEN** pada sesi | Sesi sedang berlangsung dan menerima peserta | Dosen menekan **Buka Ujian Sekarang** |
-| **TUTUP** / **CLOSED** pada sesi | Sesi sudah berakhir | Dosen menekan **Tutup Ujian**; tidak dapat dibuka kembali |
-| **BELUM MULAI** | Mahasiswa belum memasukkan Kode Ujian | Sebelum klik **Mulai Ujian Sekarang** |
-| **WAKTU HABIS / TERKUNCI** | Sisa waktu nol atau sesi ditutup | Timer berakhir atau dosen menutup sesi |
-
-### 8.2 Status Kehadiran
-
-| Status yang tampil | Arti | Kapan terjadi |
-| --- | --- | --- |
-| **HADIR TEPAT WAKTU** / **Hadir** | Mahasiswa mulai dalam 10 menit pertama sesi | Kode ujian benar dan belum lewat 10 menit |
-| **TERLAMBAT (>10 MNT)** / **Terlambat** | Mahasiswa mulai lebih dari 10 menit setelah sesi dibuka | Kode ujian benar setelah ambang 10 menit; sisa waktu tetap dihitung server |
-| **Tidak Hadir** | Dosen menandai mahasiswa tidak hadir | Dosen mengubah pilihan kehadiran lalu **Simpan** |
-| **Izin/Sakit** | Dosen menandai mahasiswa berhalangan | Dosen mengubah pilihan kehadiran lalu **Simpan** |
-| **✓ Terverifikasi** | Kehadiran sudah diperiksa dosen | Dosen menekan **Verifikasi**; tidak mengubah status kehadiran |
-
-### 8.3 Status Pengumpulan dan Nilai
-
-| Status yang tampil | Arti | Kapan terjadi |
-| --- | --- | --- |
-| **BELUM** | Mahasiswa belum mengirim karya | Belum ada kiriman pada baris pemantauan |
-| **SUDAH** | Karya sudah dikirim | Mahasiswa menekan **Kumpulkan / Perbarui** |
-| **BERHASIL TERKIRIM** | Kiriman tersimpan pada ruang ujian | Setelah pengumpulan berhasil |
-| **Nilai belum dipublikasikan oleh dosen.** | Nilai masih terkunci bagi mahasiswa | Dosen belum menekan **Publikasikan Nilai Kelas** atau sudah menarik publikasi |
-| **NILAI PRIBADI ANDA** | Nilai milik mahasiswa yang sedang login | Nilai sudah dipublikasikan dan dosen sudah mengisi nilai |
-| **Nilai Anda belum diinput oleh dosen.** | Dosen belum mengisi nilai untuk mahasiswa tersebut | Nilai kelas sudah dipublikasikan tetapi nilai pribadi belum ada |
-
-### 8.4 Daftar Istilah
+## 9. Glosarium
 
 | Istilah | Arti |
 | --- | --- |
-| **NPM** | Nomor Pokok Mahasiswa; dipakai sebagai identitas login mahasiswa dan unik untuk satu akun |
-| **Kode Kelas** | Kode acak berformat `KLS-XXXXXX` yang dibuat saat kelas dibuat; dipakai mahasiswa saat mendaftar |
-| **Kode Ujian** | Kode acak berformat `UAS-XXXXXX` yang tampil di **Mode Proyektor**; wajib dimasukkan untuk mulai ujian |
-| **Mode Proyektor** | Tampilan layar gelap berisi Kode Ujian besar, timer serentak, dan tombol kendali sesi |
-| **Extra Waktu** | Tambahan menit untuk mahasiswa tertentu atau seluruh kelas, termasuk sebelum mahasiswa mulai |
-| **Rubrik 45/20/20/15** | Bobot penilaian: Fungsionalitas 45%, Kualitas Kode 20%, UI/UX & Responsif 20%, Kreativitas 15% |
-| **NILAI_AKHIR_OTOMATIS** | Total nilai berbobot yang dihitung sistem dari empat komponen |
-| **Catatan Dosen (Privat)** | Catatan internal dosen; tidak ditampilkan ke mahasiswa dan tidak masuk rekap mahasiswa |
-| **Komentar untuk Mahasiswa** | Umpan balik dosen yang tampil di halaman nilai mahasiswa setelah publikasi |
-| **ZIP privat** | Berkas `.zip` kiriman mahasiswa maksimal 10 MB yang hanya dapat diunduh oleh pemilik dan dosen kelas |
-| **Publikasi Nilai** | Tindakan dosen membuka akses nilai kelas kepada mahasiswa; dapat ditarik kembali |
-| **Export Excel (.xlsx)** | Unduhan rekap nilai kelas untuk satu sesi ujian |
+| **Pengunjung Publik** | Pengguna tanpa akun yang hanya dapat melihat halaman publik |
+| **Peserta** | Pengguna berperan peserta yang dapat mendaftar event, check-in, mengirim karya, dan melihat hasil |
+| **Penyelenggara** | Pengguna berperan penyelenggara yang membuat event dan mengelola peserta, check-in, karya, dan hasil |
+| **Katalog Event** | Daftar event publik di `/events` yang dapat dicari dan difilter |
+| **Kode Event (`EVT-XXXXXX`)** | Identitas event yang dibuat otomatis dan tidak berubah saat event diubah |
+| **Tiket Digital** | Halaman peserta berisi kode tiket `TIX-XXXXXXXX`, status kehadiran, akses check-in, dan pengumpulan karya |
+| **Check-in** | Proses peserta menandai kehadiran dengan memasukkan kode `CHK-XXXXXX` saat sesi dibuka |
+| **Kode Check-in (`CHK-XXXXXX`)** | Kode acak yang ditampilkan penyelenggara di layar proyektor dan dapat dirotasi |
+| **Batas Terlambat** | Jumlah menit setelah sesi check-in dibuka; check-in setelah batas ini berstatus `Terlambat` |
+| **Layar Proyektor** | Halaman layar besar penyelenggara yang menampilkan kode check-in, timer, dan tombol kendali |
+| **Monitoring** | Halaman penyelenggara untuk memantau kehadiran, verifikasi, karya, skor, unduhan ZIP, dan pembatalan |
+| **Karya** | Data kompetisi berisi judul, deskripsi, tautan demo, tautan repository, dan ZIP opsional |
+| **Penilaian Juri** | Pemberian skor empat komponen 0–100 oleh penyelenggara untuk karya peserta kompetisi |
+| **Skor Akhir** | Total berbobot dari empat komponen yang dihitung server |
+| **Catatan Privat Juri** | Catatan internal penyelenggara yang tidak pernah dikirim ke peserta atau ekspor Excel |
+| **Umpan Balik Peserta** | Pesan juri yang tampil ke peserta setelah hasil dipublikasikan |
+| **Publikasi Hasil** | Pengaktifan tampilan skor, umpan balik, dan papan peringkat kepada peserta dan publik |
+| **Papan Peringkat** | Daftar peserta terkonfirmasi yang memiliki skor, diurutkan menurun berdasarkan skor akhir |
+| **ZIP Karya** | Berkas `.zip` opsional maks. 10 MB yang disimpan privat dengan nama acak 40 karakter |
+| **Rekap Excel** | Berkas `.xlsx` berisi data pendaftaran, kehadiran, karya, dan skor event tanpa catatan privat |
+| **Password Sementara** | Password acak hasil reset penyelenggara yang wajib diganti saat login |
 
----
+## 10. Menjalankan Aplikasi di Lokal
 
-## 9. Penanganan Masalah Umum
+Prasyarat: PHP 8.3+, Composer, Node.js/npm, dan MySQL/MariaDB (dapat memakai Laravel Herd).
 
-| No | Gejala | Kemungkinan penyebab | Solusi |
-| ---: | --- | --- | --- |
-| 1 | Muncul **Kredensial tidak valid.** saat login | NPM/email atau password salah; mahasiswa keliru memakai email | Periksa kembali identitas. Mahasiswa memakai NPM, dosen memakai email. Pastikan Caps Lock mati. |
-| 2 | Login ditolak setelah beberapa kali mencoba | Terlalu banyak percobaan login gagal dalam waktu singkat | Tunggu sekitar satu menit, lalu coba lagi dengan kredensial benar. |
-| 3 | Pendaftaran gagal dengan pesan **Kode kelas tidak ditemukan.** | Kode Kelas salah ketik atau belum dibuat dosen | Salin ulang Kode Kelas dari detail kelas dosen; perhatikan format `KLS-XXXXXX`. |
-| 4 | Muncul pesan NPM sudah terdaftar saat mendaftar | NPM pernah dipakai membuat akun | Gunakan NPM lain atau masuk dengan akun yang sudah ada. Hubungi dosen bila NPM salah. |
-| 5 | Mahasiswa melihat **Belum ada sesi ujian untuk kelasmu.** | Dosen belum membuka sesi atau sesi sudah ditutup | Tunggu arahan dosen, lalu klik **Refresh Status** di dasbor. |
-| 6 | Muncul **Kode ujian salah.** saat mulai | Kode yang diketik berbeda dengan kode di proyektor, atau dosen sudah mengganti kode | Baca ulang Kode Ujian terbaru di **Mode Proyektor**; kode lama tidak berlaku setelah diganti. |
-| 7 | Timer berubah menjadi **WAKTU HABIS / TERKUNCI** dan formulir tidak bisa diisi | Waktu ujian habis atau dosen menutup sesi | Pengumpulan tidak dapat dilanjutkan. Hubungi dosen untuk kebijakan lanjutan; dosen dapat memberi tambahan waktu sebelum sesi ditutup. |
-| 8 | Pengumpulan ditolak saat memilih berkas ZIP | Berkas bukan `.zip` atau ukuran lebih dari 10 MB | Kompres ulang karya ke format `.zip` dengan ukuran maksimal 10 MB, lalu klik **Kumpulkan / Perbarui** lagi. |
-| 9 | Muncul pesan kesalahan pada **Link Web Hosting** atau **Link Repository** | Tautan tidak diawali `http://` atau `https://` | Perbaiki tautan agar lengkap, misalnya `https://proyek.vercel.app`, lalu kirim ulang. |
-| 10 | Halaman **Daftar Nilai** hanya menampilkan **Nilai belum dipublikasikan oleh dosen.** | Dosen belum memublikasikan nilai kelas atau sudah menarik publikasi | Tunggu dosen menekan **Publikasikan Nilai Kelas**, lalu muat ulang halaman. |
-| 11 | Muncul halaman **AKSES DITOLAK** (403) | Membuka area atau data milik peran/kelas lain | Kembali ke halaman sesuai peran: dosen ke dasbor dosen, mahasiswa ke ruang ujian/daftar nilai sendiri. |
-| 12 | Muncul halaman **TIDAK DITEMUKAN** (404) | Alamat salah ketik atau data sudah dihapus | Periksa alamat atau kembali ke beranda melalui tombol **Kembali ke Beranda**. |
-| 13 | Muncul **GANGGUAN SERVER** (500) atau halaman tampil tanpa warna | Gangguan sementara atau aset halaman gagal dimuat | Muat ulang halaman. Jika masih terjadi, hubungi operator teknis dan periksa log server. |
-| 14 | Mahasiswa lupa password | Tidak ada reset mandiri lewat email | Minta dosen kelas menekan **Reset Password** di tabel **AKUN MAHASISWA**, lalu login dengan password sementara dan ganti melalui **WAJIB GANTI PASSWORD**. |
-| 15 | Tombol **Simpan Nilai** ditolak | Ada komponen nilai kosong atau di luar 0–100 | Isi semua komponen dengan bilangan bulat 0–100, lalu klik **Simpan Nilai** lagi. |
-| 16 | Mahasiswa tidak dapat mengunduh ZIP mahasiswa lain | ZIP bersifat privat | Hanya pemilik kiriman dan dosen kelas yang dapat mengunduh ZIP. |
+```powershell
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+```
 
----
+Sesuaikan `.env` lokal:
 
-## 10. Batasan dan Rekomendasi
+```env
+APP_NAME="EventRuangCoding"
+APP_ENV=local
+APP_DEBUG=false
+APP_URL=http://ruangcoding.test
+APP_TIMEZONE=Asia/Jakarta
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=id_ID
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ruang_ngoding
+DB_USERNAME=...
+DB_PASSWORD=...
+```
 
-### 10.1 Batasan Saat Ini
+Siapkan basis data, data demo, dan aset:
 
-- Aplikasi sudah dideploy di InfinityFree (`https://ruang-coding.infinityfreeapp.com/`), sementara verifikasi lokal tetap dijalankan di `http://ruangcoding.test`; smoke test produksi menyeluruh belum dicatat ulang.
-- Hanya ada dua peran login (Dosen dan Mahasiswa). Tidak ada administrator web, halaman moderasi, kategori, atau laporan terpisah.
-- Tidak ada halaman ubah profil, ganti password mandiri untuk dosen, atau reset password lewat email.
-- Komentar dan nilai hanya dapat diubah melalui halaman dosen; mahasiswa tidak dapat mengajukan banding di aplikasi.
-- ZIP tidak dipindai antivirus dan disimpan di penyimpanan lokal server, bukan layanan penyimpanan objek.
-- Tabel lebar harus digeser ke samping pada layar kecil.
-- Halaman audit hanya tersedia di data server, belum ada tampilan web.
-- Data dan akun demo hanya untuk lokal/pengujian.
+```powershell
+php artisan migrate --force
+php artisan db:seed --class=DemoLocalSeeder --force
+npm run build
+```
 
-### 10.2 Rekomendasi
+Buka `http://ruangcoding.test` melalui Herd, atau jalankan `php artisan serve` dan buka `http://127.0.0.1:8000` (pastikan `APP_URL` sesuai).
 
-1. Sebelum ujian nyata, lakukan uji coba di dua perangkat berbeda jaringan dan pastikan koneksi kelas stabil.
-2. Ganti password demo dan jangan menjalankan data demo di lingkungan publik.
-3. Siapkan backup database dan folder ZIP secara berkala di sisi operator.
-4. Setelah aplikasi dideploy, lakukan pemeriksaan produksi sesuai checklist di `docs/06_Aplikasi_Final/README.md`.
-5. Pertimbangkan penambahan halaman audit, ubah profil, dan reset password mandiri pada pengembangan berikutnya.
+Peringatan penting:
 
----
+- **Jangan** menjalankan `php artisan migrate:fresh` pada basis data lokal tanpa kesiapan menghapus seluruh data demo. `migrate:fresh` bersifat destruktif.
+- `DemoLocalSeeder` hanya berjalan di lokal/pengujian dan menolak `production`.
+- `DatabaseSeeder` bawaan framework bukan data demo aplikasi.
+- Untuk pengembangan aset gunakan `npm run dev`; jangan mengunggah `public/hot` ke produksi. Bila muncul `Unable to locate file in Vite manifest`, jalankan `npm run build`.
+- Verifikasi otomatis memakai SQLite in-memory:
 
-## 11. Lampiran
+```powershell
+php artisan test --compact
+```
 
-### A. Daftar Screenshot Bernomor
+- Migrasi konversi domain event bersifat destruktif terhadap data domain lama; baca `docs/06_Aplikasi_Final/README.md` sebelum menjalankannya pada basis data lama.
 
-Seluruh screenshot asli diambil dari aplikasi berjalan di `http://ruangcoding.test` pada 22 Desember 2026 dan tersimpan di [`docs/03_Desain_UI_UX/Screenshot/`](../03_Desain_UI_UX/Screenshot/).
+## 11. Referensi
 
-| No | Berkas | Caption |
-| ---: | --- | --- |
-| 1 | [`01-beranda.png`](../03_Desain_UI_UX/Screenshot/01-beranda.png) | Beranda publik RUANG NGODING dengan hero, rubrik, dan tombol masuk/daftar |
-| 2 | [`02-login.png`](../03_Desain_UI_UX/Screenshot/02-login.png) | Halaman login dengan kolom NPM/Email dan password |
-| 3 | [`03-register.png`](../03_Desain_UI_UX/Screenshot/03-register.png) | Formulir pendaftaran mahasiswa dengan Kode Kelas |
-| 4 | [`04-login-gagal.png`](../03_Desain_UI_UX/Screenshot/04-login-gagal.png) | Pesan kesalahan login tanpa membocorkan data akun |
-| 5 | [`05-dashboard-dosen.png`](../03_Desain_UI_UX/Screenshot/05-dashboard-dosen.png) | Dasbor dosen dengan kartu kelas dan Kode Kelas |
-| 6 | [`06-buat-kelas.png`](../03_Desain_UI_UX/Screenshot/06-buat-kelas.png) | Formulir BUAT KELAS BARU |
-| 7 | [`07-detail-kelas-5-2.png`](../03_Desain_UI_UX/Screenshot/07-detail-kelas-5-2.png) | Detail kelas sebelum nilai dipublikasikan |
-| 8 | [`08-mode-proyektor.png`](../03_Desain_UI_UX/Screenshot/08-mode-proyektor.png) | Mode Proyektor dengan Kode Ujian dan timer serentak |
-| 9 | [`09-lobby-ujian.png`](../03_Desain_UI_UX/Screenshot/09-lobby-ujian.png) | Lobby ujian mahasiswa dengan kolom Kode Ujian |
-| 10 | [`10-ruang-ujian-aktif.png`](../03_Desain_UI_UX/Screenshot/10-ruang-ujian-aktif.png) | Ruang ujian aktif dengan timer server dan formulir pengumpulan |
-| 11 | [`11-pengumpulan-berhasil.png`](../03_Desain_UI_UX/Screenshot/11-pengumpulan-berhasil.png) | Banner BERHASIL TERKIRIM setelah karya dan ZIP tersimpan |
-| 12 | [`12-nilai-terkunci.png`](../03_Desain_UI_UX/Screenshot/12-nilai-terkunci.png) | Halaman nilai mahasiswa sebelum publikasi |
-| 13 | [`13-monitoring.png`](../03_Desain_UI_UX/Screenshot/13-monitoring.png) | Halaman PEMANTAUAN & PENILAIAN sebelum penilaian |
-| 14 | [`14-form-penilaian.png`](../03_Desain_UI_UX/Screenshot/14-form-penilaian.png) | Form penilaian dengan preview total 86.75 |
-| 15 | [`15-nilai-tersimpan.png`](../03_Desain_UI_UX/Screenshot/15-nilai-tersimpan.png) | Form penilaian setelah nilai tersimpan |
-| 16 | [`16-monitoring-setelah-nilai.png`](../03_Desain_UI_UX/Screenshot/16-monitoring-setelah-nilai.png) | Pemantauan setelah nilai akhir terisi |
-| 17 | [`17-detail-kelas-dipublikasikan.png`](../03_Desain_UI_UX/Screenshot/17-detail-kelas-dipublikasikan.png) | Detail kelas dengan tombol Tarik Publikasi Nilai |
-| 18 | [`18-detail-kelas-5-3.png`](../03_Desain_UI_UX/Screenshot/18-detail-kelas-5-3.png) | Detail kelas 5.3 dengan riwayat sesi tertutup |
-| 19 | [`19-nilai-mahasiswa.png`](../03_Desain_UI_UX/Screenshot/19-nilai-mahasiswa.png) | Nilai pribadi dan daftar nilai kelas setelah publikasi |
-| 20 | [`20-error-403.png`](../03_Desain_UI_UX/Screenshot/20-error-403.png) | Halaman AKSES DITOLAK (403) |
-| 21 | [`21-error-404.png`](../03_Desain_UI_UX/Screenshot/21-error-404.png) | Halaman TIDAK DITEMUKAN (404) |
-| 22 | [`22-mobile-beranda.png`](../03_Desain_UI_UX/Screenshot/22-mobile-beranda.png) | Beranda pada tampilan ponsel |
-| 23 | [`23-mobile-ruang-ujian.png`](../03_Desain_UI_UX/Screenshot/23-mobile-ruang-ujian.png) | Ruang ujian pada tampilan ponsel |
-
-### B. Daftar Wireframe
-
-Wireframe low-fidelity berformat SVG tersedia di [`docs/03_Desain_UI_UX/Wireframe/`](../03_Desain_UI_UX/Wireframe/index.md):
-
-| No | Berkas | Halaman |
-| ---: | --- | --- |
-| 1 | `01-beranda.svg` | Beranda publik |
-| 2 | `02-login.svg` | Login |
-| 3 | `03-register.svg` | Registrasi mahasiswa |
-| 4 | `04-ganti-password.svg` | Ganti password wajib |
-| 5 | `05-dashboard-dosen.svg` | Dasbor dosen |
-| 6 | `06-buat-kelas.svg` | Buat kelas |
-| 7 | `07-edit-kelas.svg` | Edit kelas |
-| 8 | `08-detail-kelas.svg` | Detail kelas |
-| 9 | `09-mode-proyektor.svg` | Mode proyektor |
-| 10 | `10-monitoring.svg` | Pemantauan & penilaian |
-| 11 | `11-form-nilai.svg` | Form penilaian |
-| 12 | `12-dashboard-mahasiswa.svg` | Dasbor mahasiswa menunggu |
-| 13 | `13-lobby-ujian.svg` | Lobby ujian |
-| 14 | `14-ruang-ujian.svg` | Ruang ujian |
-| 15 | `15-daftar-nilai.svg` | Daftar nilai (terkunci/terbuka) |
-| 16 | `16-error-403-404.svg` | Error 403/404/500 |
-| 17 | `17-tampilan-mobile.svg` | Tampilan mobile |
-
-### C. Peta Menu per Peran
-
-| Peran | Menu / tombol utama | Halaman tujuan |
-| --- | --- | --- |
-| Pengunjung Publik | **Masuk ke Portal**, **Daftar Mahasiswa** | Login, registrasi |
-| Mahasiswa | **Ruang Ujian**, **Daftar Nilai**, **Refresh Status**, **Lihat Daftar Nilai Kelas →** | Lobby/ruang ujian, daftar nilai, dasbor menunggu |
-| Dosen | **+ Buat Kelas Baru**, kartu kelas, **Ubah Kelas**, **Mode Proyektor**, **Pantau Ujian**, **Tutup Ujian**, **Export Excel (.xlsx)**, **Nilai**/**Edit Nilai** | Dasbor, detail kelas, proyektor, pemantauan, form nilai |
-| Semua pengguna login | **Keluar** (konfirmasi **Ya, keluar** / **Batal**) | Halaman login |
-
-### D. Tautan Dokumen Terkait
-
-| Dokumen | Tautan |
+| Dokumen | Isi |
 | --- | --- |
-| README root (instalasi & ringkasan) | [`../../README.md`](../../README.md) |
-| Analisis kebutuhan | [`../01_Analisis_Kebutuhan/analisis-kebutuhan.md`](../01_Analisis_Kebutuhan/analisis-kebutuhan.md) |
-| Rancangan sistem | [`../02_Rancangan_Sistem/rancangan-sistem.md`](../02_Rancangan_Sistem/rancangan-sistem.md) |
-| Diagram Mermaid | [`../02_Rancangan_Sistem/diagram-mermaid.md`](../02_Rancangan_Sistem/diagram-mermaid.md) |
-| Desain UI/UX | [`../03_Desain_UI_UX/README.md`](../03_Desain_UI_UX/README.md) |
-| Design system | [`../../DESIGN.md`](../../DESIGN.md) |
-| Pengembangan aplikasi | [`../04_Pengembangan_Aplikasi/README.md`](../04_Pengembangan_Aplikasi/README.md) |
-| Laporan pengujian | [`../05_Pengujian_Sistem/laporan-pengujian.md`](../05_Pengujian_Sistem/laporan-pengujian.md) |
-| Aplikasi final & deployment | [`../06_Aplikasi_Final/README.md`](../06_Aplikasi_Final/README.md) |
-| Indeks dokumentasi | [`../README.md`](../README.md) |
-
-### E. Bantuan dan Kontak
-
-- **Mahasiswa:** hubungi dosen pengampu kelas untuk kendala Kode Kelas, Kode Ujian, reset password, perpanjangan waktu, atau nilai.
-- **Dosen:** hubungi operator teknis untuk pembuatan akun dosen, kendala server, atau pemulihan data.
-- **Operator teknis:** periksa log aplikasi dan dokumentasi deployment di `docs/06_Aplikasi_Final/README.md`.
+| [`README.md`](../../README.md) | Ringkasan proyek, fitur, instalasi, akun, keamanan, ringkasan deployment |
+| [`AGENTS.md`](../../AGENTS.md) | Konteks proyek dan aturan domain yang wajib dipertahankan |
+| [`DESIGN.md`](../../DESIGN.md) | Sistem desain Kraft Editorial |
+| [`docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`](../01_Analisis_Kebutuhan/analisis-kebutuhan.md) | Kebutuhan fungsional/non-fungsional, aturan bisnis, alur |
+| [`docs/02_Rancangan_Sistem/rancangan-sistem.md`](../02_Rancangan_Sistem/rancangan-sistem.md) | Rancangan arsitektur, modul, rute, tabel, keamanan |
+| [`docs/04_Pengembangan_Aplikasi/README.md`](../04_Pengembangan_Aplikasi/README.md) | Ringkasan implementasi nyata |
+| [`docs/05_Pengujian_Sistem/laporan-pengujian.md`](../05_Pengujian_Sistem/laporan-pengujian.md) | Hasil pengujian otomatis dan checklist verifikasi manual |
+| [`docs/06_Aplikasi_Final/README.md`](../06_Aplikasi_Final/README.md) | Status deployment, konfigurasi produksi, checklist redeploy dan verifikasi pasca-deploy |

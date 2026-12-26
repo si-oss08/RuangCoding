@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
@@ -14,10 +13,10 @@ class User extends Authenticatable
 
     /**
      * ROLE sengaja TIDAK masuk $fillable: tidak bisa diisi lewat form/mass assignment.
-     * Dosen dibuat via artisan/seeder; register publik selalu memaksa role=mahasiswa.
+     * Penyelenggara dibuat via artisan/seeder; register publik selalu memaksa role=peserta.
      */
     protected $fillable = [
-        'name', 'email', 'npm', 'password', 'kelas_id', 'must_change_password',
+        'name', 'email', 'npm', 'password', 'must_change_password',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -27,28 +26,23 @@ class User extends Authenticatable
         'must_change_password' => 'bool',
     ];
 
-    public function kelas(): BelongsTo
+    public function registrations(): HasMany
     {
-        return $this->belongsTo(Kelas::class, 'kelas_id');
+        return $this->hasMany(EventRegistration::class);
     }
 
-    public function attempts(): HasMany
+    public function organizedEvents(): HasMany
     {
-        return $this->hasMany(ExamAttempt::class);
+        return $this->hasMany(Event::class, 'penyelenggara_id');
     }
 
-    public function taughtClasses(): HasMany
+    public function isPenyelenggara(): bool
     {
-        return $this->hasMany(Kelas::class, 'dosen_id');
+        return $this->role === 'penyelenggara';
     }
 
-    public function isDosen(): bool
+    public function isPeserta(): bool
     {
-        return $this->role === 'dosen';
-    }
-
-    public function isMahasiswa(): bool
-    {
-        return $this->role === 'mahasiswa';
+        return $this->role === 'peserta';
     }
 }

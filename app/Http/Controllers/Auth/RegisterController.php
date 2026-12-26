@@ -15,6 +15,7 @@ class RegisterController extends Controller
         if (auth()->check()) {
             return redirect()->route('dashboard');
         }
+
         return view('auth.register');
     }
 
@@ -23,6 +24,7 @@ class RegisterController extends Controller
         $user = $request->registerUser();
         Auth::login($user);
         $request->session()->regenerate();
-        return redirect()->route('dashboard')->with('status', 'Pendaftaran berhasil. Selamat datang di RUANG NGODING.');
+
+        return redirect()->route('dashboard')->with('status', 'Pendaftaran berhasil. Selamat datang di EventRuangCoding.');
     }
 }

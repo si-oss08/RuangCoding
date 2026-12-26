@@ -1,64 +1,74 @@
-# Wireframe — RUANG NGODING
+# Wireframe — EventRuangCoding
 
 | Atribut | Keterangan |
 | --- | --- |
-| Proyek | RUANG NGODING |
-| Versi dokumen | `1.0` |
-| Tanggal | 22 Desember 2026 |
-| Status | `Final` |
+| Proyek | **EventRuangCoding** |
+| Versi dokumen | `2.0` (versi domain event) |
+| Tanggal | 23 Desember 2026 |
+| Status | `Final` untuk indeks; aset SVG berstatus **arsip belum diperbarui** |
 | Penyusun | Kelompok **ErrorWeb** |
 | Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
 | GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| Referensi | `docs/02_Rancangan_Sistem/rancangan-sistem.md` bagian 6.3, `DESIGN.md` |
+| Referensi | `resources/views/**`, `docs/03_Desain_UI_UX/README.md`, `DESIGN.md` |
 
-Wireframe low-fidelity berformat **SVG grayscale** (tanpa warna final) dibuat untuk seluruh halaman/state utama pada inventaris tahap 02. Setiap file memuat judul halaman, peran, rute, viewport, blok konten, tombol utama, dan state penting. Ukuran desktop 1440×900 dan mobile 390×844. File SVG dapat dibuka langsung di browser atau ditampilkan di Markdown:
+## Status Penting
 
-```markdown
-![Beranda](01-beranda.svg)
-```
+Folder ini berisi **17 berkas SVG low-fidelity grayscale** yang dibuat sebelum aplikasi dikonversi ke domain event. Nama dan isi SVG tersebut masih memakai istilah domain lama dan **bukan** wireframe EventRuangCoding yang mutakhir. Pada pengerjaan ini SVG sengaja tidak dihapus, diganti nama, atau digambar ulang agar tidak merusak arsip.
 
-## Daftar Wireframe
+Konsekuensinya:
 
-| No | File | Halaman | Peran | Rute | Viewport | Catatan / State |
-| ---: | --- | --- | --- | --- | --- | --- |
-| 01 | [`01-beranda.svg`](01-beranda.svg) | Beranda publik | Pengunjung Publik | `GET /` (`home`) | Desktop 1440×900 | Hero, badge praktikum, 3 kartu info, tabel rubrik 45/20/20/15, langkah 1-2-3, aturan, CTA `Masuk`/`Daftar Mahasiswa` |
-| 02 | [`02-login.svg`](02-login.svg) | Login | Pengunjung Publik | `GET /login` (`login`) | Desktop 1440×900 | Kartu auth, input identifier + password, `Ingat saya`, tombol `Masuk ke RUANG NGODING`, error validasi & rate limit |
-| 03 | [`03-register.svg`](03-register.svg) | Registrasi mahasiswa | Pengunjung Publik | `GET /register` (`register`) | Desktop 1440×900 | 5 field (nama, NPM, Kode Kelas, password, konfirmasi), error validasi, tautan ke login |
-| 04 | [`04-ganti-password.svg`](04-ganti-password.svg) | Ganti password wajib | Dosen, Mahasiswa | `GET /password/ganti` (`password.change`) | Desktop 1440×900 | Peringatan wajib ganti, 3 field password, error validasi |
-| 05 | [`05-dashboard-dosen.svg`](05-dashboard-dosen.svg) | Dasbor dosen | Dosen | `GET /dosen` (`dosen.dashboard`) | Desktop 1440×900 | Header panel, tombol `+ Buat Kelas Baru`, grid kartu kelas (status sesi, Kode Kelas, jumlah mahasiswa/sesi), state kosong |
-| 06 | [`06-buat-kelas.svg`](06-buat-kelas.svg) | Buat kelas | Dosen | `GET /dosen/kelas/create` (`dosen.kelas.create`) | Desktop 1440×900 | Form nama + mata kuliah, info Kode Kelas otomatis `KLS-XXXXXX`, tombol simpan/batal, error validasi |
-| 07 | [`07-edit-kelas.svg`](07-edit-kelas.svg) | Edit kelas | Dosen pemilik | `GET /dosen/kelas/{kelas}/edit` (`dosen.kelas.edit`) | Desktop 1440×900 | Pola sama dengan buat kelas; Kode Kelas ditampilkan tetapi tidak diubah, old input, error validasi |
-| 08 | [`08-detail-kelas.svg`](08-detail-kelas.svg) | Detail kelas | Dosen pemilik | `GET /dosen/kelas/{kelas}` (`dosen.kelas.show`) | Desktop 1440×900 | Kartu kelas + salin Kode Kelas, 4 stat card, aksi `Ubah Kelas`/`Publikasikan Nilai Kelas`/`Hapus Kelas`, panel `Buka Ujian Sekarang` (durasi) atau sesi open, 2 tabel riwayat sesi & mahasiswa |
-| 09 | [`09-mode-proyektor.svg`](09-mode-proyektor.svg) | Mode proyektor | Dosen pemilik | `GET /dosen/sesi/{session}/projector` (`dosen.sesi.projector`) | Desktop 1440×900 | Panel gelap penuh, kode `UAS-XXXXXX` besar, timer serentak, tombol `Ganti Kode Ujian`, `+15 Menit Serentak`, `Tutup Ujian`, `Tutup Layar` |
-| 10 | [`10-monitoring.svg`](10-monitoring.svg) | Pemantauan ujian | Dosen pemilik | `GET /dosen/sesi/{session}/monitoring` (`dosen.monitoring.index`) | Desktop 1440×900 | Tabel lebar (`overflow-x-auto`), kehadiran, mulai, kiriman, extra time, nilai, aksi `Nilai`/`Live`/`Repo`/`ZIP`; form inline kehadiran, tambah menit, verifikasi, extra seluruh kelas, `Export Excel (.xlsx)` |
-| 11 | [`11-form-nilai.svg`](11-form-nilai.svg) | Form penilaian rubrik | Dosen pemilik | `GET /dosen/attempt/{attempt}/nilai` (`dosen.nilai.create`) | Desktop 1440×900 | Info mahasiswa + tautan kiriman, 4 input aspek (Fungsi, Kode, UI/UX, Kreatif), preview total berbobot Alpine, catatan privat dosen, komentar mahasiswa, tombol `Simpan Nilai`/`Batal`, error validasi |
-| 12 | [`12-dashboard-mahasiswa.svg`](12-dashboard-mahasiswa.svg) | Dasbor mahasiswa (menunggu) | Mahasiswa | `GET /mahasiswa` (`mahasiswa.dashboard`) | Desktop 1440×900 | Kartu identitas (nama, NPM, kelas), panel gelap `Belum ada sesi ujian untuk kelasmu.`, tombol `Refresh Status`, tautan `Lihat Daftar Nilai Kelas` |
-| 13 | [`13-lobby-ujian.svg`](13-lobby-ujian.svg) | Lobby ujian | Mahasiswa kelas | `GET /mahasiswa/ujian/{session}` (`mahasiswa.ujian.show`) | Desktop 1440×900 | Kartu identitas, form `Masukkan Kode Ujian` + tombol `Mulai Ujian Sekarang`, state sesi belum mulai/tertutup, error kode salah/waktu habis |
-| 14 | [`14-ruang-ujian.svg`](14-ruang-ujian.svg) | Ruang ujian aktif / terkunci | Mahasiswa kelas | `GET /mahasiswa/ujian/{session}` (state setelah mulai) | Desktop 1440×900 | Badge kehadiran (`HADIR`/`TERLAMBAT`), panel gelap timer server, banner sukses kirim, form `Judul Web`, `Link Web Hosting`, `Link Repository`, `File ZIP Kode` (opsional, maks 10 MB), tombol `Kumpulkan / Perbarui`; state terkunci saat waktu habis |
-| 15 | [`15-daftar-nilai.svg`](15-daftar-nilai.svg) | Daftar nilai mahasiswa | Mahasiswa kelas | `GET /mahasiswa/nilai` (`mahasiswa.nilai.index`) | Desktop 1440×900 | State terkunci (`Nilai belum dipublikasikan oleh dosen.`) dan state terbuka: kartu nilai pribadi + 4 komponen + komentar dosen, tabel teman sekelas tanpa catatan privat |
-| 16 | [`16-error-403-404.svg`](16-error-403-404.svg) | Halaman error 403 / 404 / 500 | Semua | Any / error view | Desktop 1440×900 | Kartu error dengan badge `ERROR // 403`, `ERROR // 404`, `ERROR // 500`, pesan Bahasa Indonesia, tombol `Kembali ke Beranda` |
-| 17 | [`17-tampilan-mobile.svg`](17-tampilan-mobile.svg) | Tampilan mobile (contoh beranda, dasbor, ruang ujian) | Semua | Gabungan rute utama | Mobile 390×844 | Header membungkus, grid satu kolom, tombol penuh, kartu bertumpuk, tabel lebar discroll horizontal |
+- Jangan menganggap SVG lama sebagai bukti tampilan EventRuangCoding saat ini.
+- Jangan mengklaim sudah ada wireframe event baru; wireframe event **belum digambar**.
+- Sumber kebenaran UI saat ini adalah Blade view di `resources/views/`, token di `resources/css/app.css`, dan `resources/js/app.js`.
+- Folder `../Screenshot/` juga masih berisi 23 PNG arsip sebelum konversi dan belum diperbarui.
 
-## Cakupan Halaman terhadap Inventaris Tahap 02
+## Pemetaan Historis (Arsip → Kebutuhan Event)
 
-| Halaman inventaris | Wireframe |
+Tabel berikut memetakan halaman/state EventRuangCoding saat ini ke nomor SVG arsip yang paling dekat polanya. Nama berkas arsip tidak ditulis di sini karena masih memakai penamaan domain lama; file bernomor `01`–`17` dapat dilihat langsung di folder ini.
+
+| No | Halaman / State EventRuangCoding | Rute aktual | Padanan arsip (nomor SVG) | Status wireframe event |
+| ---: | --- | --- | --- | --- |
+| 1 | Beranda publik | `GET /` (`home`) | `01` — pola hero + kartu info + langkah + CTA | Perlu digambar ulang (hero `TEMUKAN EVENT CODINGMU.`, statistik, event unggulan, 6 kategori, CTA gelap) |
+| 2 | Login | `GET /login` (`login`) | `02` — kartu auth + identifier + password | Perlu digambar ulang (label `Email / NPM (Peserta)`, tombol `Masuk ke EventRuangCoding`, tautan registrasi peserta) |
+| 3 | Registrasi peserta | `GET /register` (`register`) | `03` — kartu auth multi-field | Perlu digambar ulang (nama, email, NPM opsional, password, konfirmasi; hanya field peserta event) |
+| 4 | Ganti password wajib | `GET /password/ganti` (`password.change`) | `04` — 3 field password + peringatan | Perlu diselaraskan istilah & header `WAJIB GANTI PASSWORD` |
+| 5 | Katalog event | `GET /events` (`events.index`) | Tidak ada padanan langsung; gunakan pola kartu `01`/`08` | Perlu digambar baru (filter `q`/`category`, grid kartu event, empty state) |
+| 6 | Detail event (publik/peserta/penyelenggara) | `GET /events/{slug}` (`events.show`) | Mendekati pola detail `08` | Perlu digambar baru (info event, panel pendaftaran gelap, papan peringkat dipublikasikan, error pendaftaran) |
+| 7 | Dasbor penyelenggara | `GET /penyelenggara` (`penyelenggara.dashboard`) | `05` — panel + tombol buat + grid kartu + empty state | Perlu digambar ulang (4 stat card, kartu event, kode `EVT-XXXXXX`, badge status & `CHECK-IN OPEN`) |
+| 8 | Buat event | `GET /penyelenggara/event/create` (`penyelenggara.event.create`) | `06` — form entitas | Perlu digambar ulang (field event, mode, jadwal, kuota, status, toggle kompetisi + batas karya) |
+| 9 | Edit event | `GET /penyelenggara/event/{event}/edit` (`penyelenggara.event.edit`) | `07` — form edit + kode tetap | Perlu digambar ulang (kode event `EVT-XXXXXX` di header, slug/kode tidak diubah) |
+| 10 | Kelola event | `GET /penyelenggara/event/{event}` (`penyelenggara.event.show`) | `08` — kartu detail + stat + tabel | Perlu digambar ulang (panel check-in open/closed, aksi cepat, publikasi hasil, monitor peserta, reset password) |
+| 11 | Layar proyektor check-in | `GET /penyelenggara/event/{event}/projector` (`penyelenggara.checkin.projector`) | `09` — panel gelap + kode besar + timer | Perlu digambar ulang (kode `CHK-XXXXXX`, timer, ganti kode, tambah 15 menit, tutup, state ditutup) |
+| 12 | Monitoring kehadiran & karya | `GET /penyelenggara/event/{event}/monitoring` (`penyelenggara.monitoring.index`) | `10` — tabel lebar + aksi | Perlu digambar ulang (kolom tiket, badge kehadiran 5 status, verifikasi, karya, ZIP, skor, batal, tombol Excel) |
+| 13 | Form skor juri | `GET /penyelenggara/registrasi/{registration}/skor` (`penyelenggara.skor.create`) | `11` — panel info + form skor | Perlu digambar ulang (Inovasi 25%, Fungsionalitas 35%, Kualitas Kode 20%, Presentasi 20%, umpan balik, catatan privat) |
+| 14 | Dasbor peserta | `GET /peserta` (`peserta.dashboard`) | `12` — dasbor pengguna + empty state | Perlu digambar ulang (tiket aktif, kode tiket, riwayat pembatalan, rekomendasi event) |
+| 15 | Tiket digital & check-in | `GET /peserta/tiket/{registration}` (`peserta.tiket.show`) | Menggabungkan pola `13` (lobby) dan `14` (ruang aksi) | Perlu digambar ulang (kartu tiket gelap, salin kode, form `CHK-XXXXXX`, timer, form karya, state hasil) |
+| 16 | Hasil kompetisi | `GET /peserta/hasil` (`peserta.hasil.index`) | `15` — daftar hasil | Perlu digambar ulang (skor pribadi + peringkat + umpan balik, papan peringkat, empty state) |
+| 17 | Error 403 / 404 / 500 | kondisi error | `16` — kartu error | Perlu diselaraskan (badge `ERROR // 403/404/500`, CTA beranda) |
+| 18 | Tampilan mobile | gabungan | `17` — mobile | Perlu digambar ulang untuk halaman event |
+
+## Inventaris Halaman Event yang Wajib Tercakup
+
+Daftar ini adalah acuan bila wireframe event digambar ulang nanti:
+
+| Kelompok | Halaman/state |
 | --- | --- |
-| 1. Beranda publik | `01-beranda.svg`, `17-tampilan-mobile.svg` |
-| 2. Login | `02-login.svg` |
-| 3. Registrasi mahasiswa | `03-register.svg` |
-| 4. Ganti password wajib | `04-ganti-password.svg` |
-| 5. Dasbor dosen | `05-dashboard-dosen.svg` |
-| 6. Form buat kelas | `06-buat-kelas.svg` |
-| 7. Form edit kelas | `07-edit-kelas.svg` |
-| 8. Detail kelas | `08-detail-kelas.svg` |
-| 9. Mode proyektor | `09-mode-proyektor.svg` |
-| 10. Pemantauan & penilaian | `10-monitoring.svg` |
-| 11. Form penilaian | `11-form-nilai.svg` |
-| 12. Dasbor mahasiswa (menunggu) | `12-dashboard-mahasiswa.svg` |
-| 13. Lobby ujian | `13-lobby-ujian.svg` |
-| 14. Ruang ujian aktif/terkunci | `14-ruang-ujian.svg` |
-| 15. Daftar nilai terkunci | `15-daftar-nilai.svg` |
-| 16. Daftar nilai dipublikasikan | `15-daftar-nilai.svg` (state terbuka) |
-| 17–19. Error 403/404/500 | `16-error-403-404.svg` |
+| Publik | Beranda, Katalog event (termasuk empty state), Detail event (pengunjung, peserta belum daftar, peserta terdaftar, pendaftaran ditutup, penyelenggara, papan peringkat dipublikasikan) |
+| Auth | Login, Registrasi peserta, Ganti password wajib |
+| Penyelenggara | Dasbor (termasuk kosong), Buat event, Edit event, Kelola event (check-in tertutup/terbuka, error validasi), Layar proyektor (terbuka/tertutup), Monitoring (termasuk kosong), Form skor juri |
+| Peserta | Dasbor (tiket aktif, kosong, riwayat batal, rekomendasi), Tiket digital (check-in belum dibuka/terbuka/berhasil, karya belum/terkirim/terkunci, hasil terkunci/terbuka), Hasil kompetisi (kosong/terisi) |
+| Sistem | Error 403, 404, 500; tampilan mobile 375 px |
 
-Seluruh 19 halaman/state pada inventaris tahap 02 tercakup oleh 17 file wireframe; halaman dengan pola sama (403/404/500, nilai terkunci/terbuka) memakai satu wireframe dengan catatan variasi pada tabel di atas. Screenshot asli hasil implementasi disimpan di [`../Screenshot/`](../Screenshot/).
+## Konvensi Bila Wireframe Event Digambar Ulang
+
+- Grayscale low-fidelity, tanpa warna final.
+- Ukuran desktop 1440×900 dan mobile 390×844.
+- Setiap SVG memuat judul halaman, aktor, rute, viewport, blok konten, tombol utama, dan state penting.
+- Gaya akhir mengikuti tema **Kraft Editorial** di `DESIGN.md` dan `docs/03_Desain_UI_UX/README.md`.
+- Jangan menyalin istilah domain lama ke wireframe baru.
+
+## Tautan
+
+- Dokumentasi desain UI/UX: [`../README.md`](../README.md)
+- Design system: [`../../../DESIGN.md`](../../../DESIGN.md)
+- Screenshot (arsip lama): `../Screenshot/`

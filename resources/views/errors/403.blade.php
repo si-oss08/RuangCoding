@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '403 — Akses Ditolak — RUANG NGODING')
+@section('title', '403 — Akses Ditolak — EventRuangCoding')
 @section('content')
 <div class="max-w-2xl mx-auto px-4 py-16">
     <div class="bg-paper border-2 border-ink shadow-hard-lg p-8 text-center space-y-4">

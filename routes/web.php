@@ -3,20 +3,25 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Dosen\AkunController;
-use App\Http\Controllers\Dosen\DashboardController as DosenDashboard;
-use App\Http\Controllers\Dosen\ExportController;
-use App\Http\Controllers\Dosen\KelasController;
-use App\Http\Controllers\Dosen\MonitoringController;
-use App\Http\Controllers\Dosen\NilaiController as DosenNilai;
-use App\Http\Controllers\Dosen\SessionController;
-use App\Http\Controllers\Mahasiswa\DashboardController as MhsDashboard;
-use App\Http\Controllers\Mahasiswa\NilaiController as MhsNilai;
-use App\Http\Controllers\Mahasiswa\PengumpulanController;
-use App\Http\Controllers\Mahasiswa\UjianController;
+use App\Http\Controllers\Penyelenggara\AkunController;
+use App\Http\Controllers\Penyelenggara\CheckinController;
+use App\Http\Controllers\Penyelenggara\DashboardController as PenyelenggaraDashboard;
+use App\Http\Controllers\Penyelenggara\EventController;
+use App\Http\Controllers\Penyelenggara\ExportController;
+use App\Http\Controllers\Penyelenggara\MonitoringController;
+use App\Http\Controllers\Penyelenggara\ScoreController;
+use App\Http\Controllers\Peserta\DashboardController as PesertaDashboard;
+use App\Http\Controllers\Peserta\HasilController;
+use App\Http\Controllers\Peserta\RegistrationController;
+use App\Http\Controllers\Peserta\SubmissionController;
+use App\Http\Controllers\Peserta\TicketController;
+use App\Http\Controllers\PublicEventController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('landing'))->name('home');
+// ---------- PUBLIK ----------
+Route::get('/', [PublicEventController::class, 'home'])->name('home');
+Route::get('/events', [PublicEventController::class, 'index'])->name('events.index');
+Route::get('/events/{event:slug}', [PublicEventController::class, 'show'])->name('events.show');
 
 // ---------- GUEST ----------
 Route::middleware('guest')->group(function () {
@@ -31,58 +36,62 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->mid
 // ---------- AUTH (semua role) ----------
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
-        return auth()->user()->isDosen()
-            ? redirect()->route('dosen.dashboard')
-            : redirect()->route('mahasiswa.dashboard');
+        return auth()->user()->isPenyelenggara()
+            ? redirect()->route('penyelenggara.dashboard')
+            : redirect()->route('peserta.dashboard');
     })->name('dashboard');
 
     Route::get('/password/ganti', [PasswordChangeController::class, 'show'])->name('password.change');
     Route::post('/password/ganti', [PasswordChangeController::class, 'store'])->name('password.change.store');
 
-    // Unduhan ZIP privat: pemilik atau dosen pengampu (diatur SubmissionPolicy).
-    Route::get('/mahasiswa/zip/{submission}', [PengumpulanController::class, 'downloadZip'])->name('mahasiswa.zip.download');
+    // Unduhan ZIP privat: pemilik atau penyelenggara event (diatur SubmissionPolicy).
+    Route::get('/peserta/zip/{submission}', [SubmissionController::class, 'downloadZip'])->name('peserta.zip.download');
 });
 
-// ---------- DOSEN ----------
-Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->group(function () {
-    Route::get('/', [DosenDashboard::class, 'index'])->name('dashboard');
+// ---------- PENYELENGGARA ----------
+Route::middleware(['auth', 'role:penyelenggara'])->prefix('penyelenggara')->name('penyelenggara.')->group(function () {
+    Route::get('/', [PenyelenggaraDashboard::class, 'index'])->name('dashboard');
 
-    Route::get('/kelas/create', [KelasController::class, 'create'])->name('kelas.create');
-    Route::post('/kelas', [KelasController::class, 'store'])->name('kelas.store');
-    Route::get('/kelas/{kelas}', [KelasController::class, 'show'])->name('kelas.show');
-    Route::get('/kelas/{kelas}/edit', [KelasController::class, 'edit'])->name('kelas.edit');
-    Route::put('/kelas/{kelas}', [KelasController::class, 'update'])->name('kelas.update');
-    Route::delete('/kelas/{kelas}', [KelasController::class, 'destroy'])->name('kelas.destroy');
-    Route::post('/kelas/{kelas}/publish', [KelasController::class, 'publish'])->name('kelas.publish');
+    Route::get('/event/create', [EventController::class, 'create'])->name('event.create');
+    Route::post('/event', [EventController::class, 'store'])->name('event.store');
+    Route::get('/event/{event}', [EventController::class, 'show'])->name('event.show');
+    Route::get('/event/{event}/edit', [EventController::class, 'edit'])->name('event.edit');
+    Route::put('/event/{event}', [EventController::class, 'update'])->name('event.update');
+    Route::delete('/event/{event}', [EventController::class, 'destroy'])->name('event.destroy');
+    Route::post('/event/{event}/publish', [EventController::class, 'togglePublish'])->name('event.publish');
+    Route::post('/event/{event}/publish-result', [EventController::class, 'publishResult'])->name('event.publish-result');
 
-    Route::post('/kelas/{kelas}/sesi', [SessionController::class, 'open'])->name('sesi.open');
-    Route::get('/sesi/{session}/projector', [SessionController::class, 'projector'])->name('sesi.projector');
-    Route::post('/sesi/{session}/rotate', [SessionController::class, 'rotate'])->name('sesi.rotate');
-    Route::post('/sesi/{session}/extend', [SessionController::class, 'extend'])->name('sesi.extend');
-    Route::post('/sesi/{session}/close', [SessionController::class, 'close'])->name('sesi.close');
-    Route::get('/sesi/{session}/status', [MonitoringController::class, 'status'])->name('sesi.status');
-    Route::get('/sesi/{session}/monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
-    Route::post('/sesi/{session}/extra-time', [MonitoringController::class, 'extraTimeClass'])->name('monitoring.extra-class');
+    Route::post('/event/{event}/checkin/open', [CheckinController::class, 'open'])->name('checkin.open');
+    Route::get('/event/{event}/projector', [CheckinController::class, 'projector'])->name('checkin.projector');
+    Route::post('/event/{event}/checkin/rotate', [CheckinController::class, 'rotate'])->name('checkin.rotate');
+    Route::post('/event/{event}/checkin/extend', [CheckinController::class, 'extend'])->name('checkin.extend');
+    Route::post('/event/{event}/checkin/close', [CheckinController::class, 'close'])->name('checkin.close');
+    Route::get('/event/{event}/status', [MonitoringController::class, 'status'])->name('event.status');
+    Route::get('/event/{event}/monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
 
-    Route::patch('/attempt/{attempt}/attendance', [MonitoringController::class, 'setAttendance'])->name('attempt.attendance');
-    Route::post('/attempt/{attempt}/verify', [MonitoringController::class, 'verify'])->name('attempt.verify');
-    Route::post('/attempt/{attempt}/extra-time', [MonitoringController::class, 'extraTime'])->name('attempt.extra');
+    Route::patch('/registrasi/{registration}/kehadiran', [MonitoringController::class, 'setAttendance'])->name('registration.attendance');
+    Route::post('/registrasi/{registration}/verifikasi', [MonitoringController::class, 'verify'])->name('registration.verify');
+    Route::delete('/registrasi/{registration}', [MonitoringController::class, 'removeRegistration'])->name('registration.remove');
 
-    Route::get('/attempt/{attempt}/nilai', [DosenNilai::class, 'create'])->name('nilai.create');
-    Route::post('/attempt/{attempt}/nilai', [DosenNilai::class, 'store'])->name('nilai.store');
+    Route::get('/registrasi/{registration}/skor', [ScoreController::class, 'create'])->name('skor.create');
+    Route::post('/registrasi/{registration}/skor', [ScoreController::class, 'store'])->name('skor.store');
 
-    Route::post('/mahasiswa/{user}/reset-password', [AkunController::class, 'resetPassword'])->name('akun.reset');
-    Route::delete('/mahasiswa/{user}', [AkunController::class, 'destroy'])->name('akun.destroy');
+    Route::post('/peserta/{user}/reset-password', [AkunController::class, 'resetPassword'])->name('akun.reset');
 
-    Route::get('/sesi/{session}/export.xlsx', [ExportController::class, 'export'])->name('export.xlsx');
+    Route::get('/event/{event}/export.xlsx', [ExportController::class, 'export'])->name('export.xlsx');
 });
 
-// ---------- MAHASISWA ----------
-Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
-    Route::get('/', [MhsDashboard::class, 'index'])->name('dashboard');
-    Route::get('/ujian/{session}', [UjianController::class, 'show'])->name('ujian.show');
-    Route::post('/ujian/{session}/start', [UjianController::class, 'start'])->name('ujian.start');
-    Route::get('/ujian/{session}/status', [UjianController::class, 'status'])->name('ujian.status');
-    Route::post('/pengumpulan/{attempt}', [PengumpulanController::class, 'store'])->name('pengumpulan.store');
-    Route::get('/nilai', [MhsNilai::class, 'index'])->name('nilai.index');
+// ---------- PESERTA ----------
+Route::middleware(['auth', 'role:peserta'])->prefix('peserta')->name('peserta.')->group(function () {
+    Route::get('/', [PesertaDashboard::class, 'index'])->name('dashboard');
+
+    Route::post('/event/{event}/daftar', [RegistrationController::class, 'register'])->name('event.register');
+    Route::delete('/registrasi/{registration}/batal', [RegistrationController::class, 'cancel'])->name('registration.cancel');
+
+    Route::get('/tiket/{registration}', [TicketController::class, 'show'])->name('tiket.show');
+    Route::get('/tiket/{registration}/status', [TicketController::class, 'status'])->name('tiket.status');
+    Route::post('/tiket/{registration}/checkin', [TicketController::class, 'checkIn'])->name('tiket.checkin');
+    Route::post('/karya/{registration}', [SubmissionController::class, 'store'])->name('karya.store');
+
+    Route::get('/hasil', [HasilController::class, 'index'])->name('hasil.index');
 });

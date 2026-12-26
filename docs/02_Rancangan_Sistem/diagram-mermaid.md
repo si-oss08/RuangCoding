@@ -1,260 +1,275 @@
-# Diagram Mermaid — RUANG NGODING
+# Diagram Mermaid — EventRuangCoding
 
 | Atribut | Keterangan |
 | --- | --- |
-| Proyek | RUANG NGODING |
-| Versi dokumen | `1.0` |
-| Tanggal | 22 Desember 2026 |
+| Proyek | EventRuangCoding |
+| Versi dokumen | `2.0` |
+| Tanggal | 23 Desember 2026 |
 | Status | `Final` |
 | Penyusun | Kelompok **ErrorWeb** |
 | Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
 | GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/rancangan-sistem.md` |
+| Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/rancangan-sistem.md`, `routes/web.php`, `app/Models/`, `app/Services/` |
 
-> Seluruh diagram di bawah ini adalah sumber utama dan ditulis dalam blok `mermaid`. Ekspor SVG/PNG ke folder `Diagram/` **belum dilakukan** karena tool `mmdc` tidak terpasang di lingkungan pengembangan; sintaks divalidasi secara manual dan mengikuti fitur Mermaid yang didukung GitHub/Mermaid Live.
+> Seluruh diagram berikut ditulis dalam blok `mermaid` dan mengikuti model domain event aktual: `users`, `events`, `event_registrations`, `submissions`, `scores`, dan `audit_logs`. Ekspor SVG/PNG belum dilakukan karena tool `mmdc` tidak terpasang; sintaks menggunakan fitur standar Mermaid yang didukung GitHub dan Mermaid Live.
 
 ## 1. DFD Diagram Konteks
 
-Diagram konteks menunjukkan batas sistem RUANG NGODING serta arus data utama antara tiga aktor (Pengunjung Publik, Dosen, Mahasiswa) dan sistem. Pengunjung Publik hanya berinteraksi dengan beranda dan formulir registrasi; Dosen mengelola kelas, sesi, kehadiran, dan nilai; Mahasiswa menerima kode ujian, mengirim karya, dan melihat nilai setelah publikasi.
+Diagram konteks menunjukkan batas sistem **EventRuangCoding** serta arus data utama antara tiga aktor (Pengunjung Publik, Penyelenggara, Peserta), penyimpanan audit, dan penyimpanan ZIP privat.
 
 ```mermaid
 flowchart LR
-    P((Pengunjung Publik))
-    D((Dosen))
-    M((Mahasiswa))
+    P(("Pengunjung Publik"))
+    O(("Penyelenggara"))
+    S(("Peserta"))
 
-    SISTEM[RUANG NGODING<br/>Portal Ujian Akhir Praktik Ngoding]
+    SYS["EventRuangCoding<br/>Platform Event dan Kompetisi Coding"]
+    LOG[("Audit Log")]
+    FS[("Penyimpanan Privat ZIP")]
 
-    P -->|"Pilih menu daftar / login"| SISTEM
-    SISTEM -->|"Informasi rubrik, aturan, dan CTA"| P
+    P -->|"Lihat beranda, katalog, detail, peringkat"| SYS
+    SYS -->|"Informasi event publik"| P
 
-    D -->|"Data kelas, durasi sesi, kode akses, nilai rubrik, catatan dosen, extra time"| SISTEM
-    SISTEM -->|"Kode ujian, status kehadiran, status pengumpulan, rekap nilai .xlsx"| D
+    S -->|"Registrasi akun, daftar event, kode check-in, karya"| SYS
+    SYS -->|"Tiket, status check-in, skor pribadi, peringkat"| S
 
-    M -->|"Nama, NPM, Kode Kelas, kode ujian, judul, link hosting, link repo, file ZIP"| SISTEM
-    SISTEM -->|"Sisa waktu server, status pengumpulan, nilai pribadi, daftar nilai kelas"| M
+    O -->|"Data event, kontrol check-in, kehadiran, skor, reset password"| SYS
+    SYS -->|"Kode check-in, daftar peserta, rekap, export"| O
 
-    SISTEM -->|"Audit tindakan penting"| LOG[(Audit Log)]
-    SISTEM -->|"File ZIP privat"| STOR[(Penyimpanan privat)]
+    SYS -->|"Catatan tindakan penting"| LOG
+    SYS -->|"Berkas ZIP privat"| FS
 ```
 
 ## 2. DFD Level 0
 
-DFD level 0 memecah sistem menjadi tujuh proses utama: autentikasi & akses, manajemen kelas, pengelolaan sesi ujian, pemantauan & kehadiran, pengumpulan karya, penilaian & publikasi nilai, serta rekap & audit. Setiap proses membaca/menulis ke penyimpanan data (`D1`–`D7`).
+DFD level 0 memecah sistem menjadi tujuh proses utama: akun & autentikasi, katalog & event publik, manajemen event, pendaftaran & tiket, check-in & kehadiran, karya & penilaian, serta hasil, export & audit. Setiap proses membaca/menulis ke penyimpanan data `D1`–`D7`.
 
 ```mermaid
 flowchart TB
-    P((Pengunjung Publik))
-    D((Dosen))
-    M((Mahasiswa))
+    PUB(("Pengunjung Publik"))
+    ORG(("Penyelenggara"))
+    PST(("Peserta"))
 
-    P1[1.0 Autentikasi & Akses<br/>login, register, ganti password]
-    P2[2.0 Manajemen Kelas<br/>buat, ubah, hapus, publikasi nilai]
-    P3[3.0 Pengelolaan Sesi Ujian<br/>buka, proyektor, rotasi kode, perpanjang, tutup]
-    P4[4.0 Pemantauan & Kehadiran<br/>monitoring, status, kehadiran, verifikasi, extra time]
-    P5[5.0 Pengumpulan Karya<br/>tautan dan ZIP privat]
-    P6[6.0 Penilaian & Publikasi Nilai<br/>rubrik 45/20/20/15]
-    P7[7.0 Rekap & Audit<br/>export .xlsx dan audit log]
+    P1["1.0 Akun dan Autentikasi"]
+    P2["2.0 Katalog dan Event Publik"]
+    P3["3.0 Manajemen Event"]
+    P4["4.0 Pendaftaran dan Tiket"]
+    P5["5.0 Check-in dan Kehadiran"]
+    P6["6.0 Karya dan Penilaian"]
+    P7["7.0 Hasil, Export, dan Audit"]
 
-    D1[(D1 users)]
-    D2[(D2 kelas)]
-    D3[(D3 exam_sessions)]
-    D4[(D4 exam_attempts)]
-    D5[(D5 submissions)]
-    D6[(D6 grades)]
-    D7[(D7 audit_logs)]
+    D1[("D1 users")]
+    D2[("D2 events")]
+    D3[("D3 event_registrations")]
+    D4[("D4 submissions")]
+    D5[("D5 scores")]
+    D6[("D6 audit_logs")]
+    D7[("D7 berkas ZIP privat")]
 
-    P -->|"Kredensial / data registrasi"| P1
-    P1 -->|"Sesi & peran"| D1
-    P1 -->|"Akun mahasiswa baru"| D2
+    PUB --> P2
+    ORG --> P1
+    PST --> P1
+    P1 --> D1
 
-    D -->|"Data kelas, publikasi nilai"| P2
-    P2 -->|"Kelas baru / perubahan"| D2
-    P2 -->|"Status publikasi"| D2
+    P2 --> D2
+    P2 --> D3
 
-    D -->|"Durasi, rotasi, perpanjangan, tutup"| P3
-    P3 -->|"Sesi ujian & kode acak"| D3
-    P3 -->|"Kode ujian"| M
+    ORG --> P3
+    P3 --> D2
 
-    D -->|"Kehadiran, verifikasi, extra time"| P4
-    M -->|"Kode ujian untuk mulai"| P4
-    P4 -->|"Attempt & status kehadiran"| D4
-    P4 -->|"Ringkasan status"| D
-    P4 -->|"Timer & status"| M
+    PST --> P4
+    P4 --> D2
+    P4 --> D3
 
-    M -->|"Judul, tautan, file ZIP"| P5
-    P5 -->|"Data kiriman"| D5
-    P5 -->|"File ZIP"| STOR[(Penyimpanan privat)]
+    ORG --> P5
+    PST --> P5
+    P5 --> D2
+    P5 --> D3
+    P5 --> D6
 
-    D -->|"Empat aspek nilai, catatan, komentar"| P6
-    P6 -->|"Grade & total"| D6
-    P6 -->|"Nilai (setelah publikasi)"| M
+    PST --> P6
+    ORG --> P6
+    P6 --> D4
+    P6 --> D5
+    P6 --> D6
+    P6 --> D7
 
-    D -->|"Permintaan export"| P7
-    P2 -->|"Data kelas & mahasiswa"| P7
-    P4 -->|"Data kehadiran"| P7
-    P5 -->|"Data kiriman"| P7
-    P6 -->|"Data nilai"| P7
-    P7 -->|"Rekap .xlsx"| D
-    P2 -->|"Aksi penting"| D7
-    P3 -->|"Aksi penting"| D7
-    P4 -->|"Reset/hapus akun"| D7
+    ORG --> P7
+    PST --> P7
+    P7 --> D3
+    P7 --> D5
+    P7 --> D6
 ```
 
 ## 3. ERD
 
-ERD menggambarkan tujuh entitas domain: `users`, `kelas`, `exam_sessions`, `exam_attempts`, `submissions`, `grades`, dan `audit_logs`. Satu dosen mengampu banyak kelas; satu kelas memiliki banyak mahasiswa dan banyak sesi; satu sesi memiliki banyak attempt; setiap attempt memiliki paling banyak satu submission dan satu grade.
+ERD berikut memuat enam entitas domain utama beserta kunci dan relasinya. Satu pengguna hanya boleh memiliki satu pendaftaran per event (unik `event_id + user_id`), satu pendaftaran maksimal satu karya, dan satu pendaftaran maksimal satu skor.
 
 ```mermaid
 erDiagram
-    USERS ||--o{ KELAS : "mengampu sebagai dosen"
-    KELAS ||--o{ USERS : "menampung mahasiswa"
-    KELAS ||--o{ EXAM_SESSIONS : "mengadakan"
-    EXAM_SESSIONS ||--o{ EXAM_ATTEMPTS : "diikuti melalui"
-    USERS ||--o{ EXAM_ATTEMPTS : "mengerjakan"
-    EXAM_ATTEMPTS ||--o| SUBMISSIONS : "memiliki kiriman"
-    EXAM_ATTEMPTS ||--o| GRADES : "dinilai melalui"
-    USERS ||--o{ GRADES : "menilai sebagai dosen"
-    USERS ||--o{ AUDIT_LOGS : "melakukan aksi"
+    USERS ||--o{ EVENTS : "menyelenggarakan"
+    USERS ||--o{ EVENT_REGISTRATIONS : "mendaftar"
+    EVENTS ||--o{ EVENT_REGISTRATIONS : "memiliki"
+    EVENT_REGISTRATIONS ||--o| SUBMISSIONS : "mengirim"
+    EVENT_REGISTRATIONS ||--o| SCORES : "dinilai"
+    USERS ||--o{ SCORES : "scored_by"
+    USERS ||--o{ AUDIT_LOGS : "actor_id"
 
     USERS {
-        bigint id PK
+        int id PK
         string name
-        string email UK "nullable"
-        string npm UK "nullable"
-        string role "dosen atau mahasiswa"
-        bigint kelas_id FK "nullable, nullOnDelete"
+        string email
+        string npm
+        string role
         string password
         boolean must_change_password
     }
-    KELAS {
-        bigint id PK
-        bigint dosen_id FK "cascadeOnDelete"
-        string name
-        string subject
-        string class_code UK
-        boolean is_published
-    }
-    EXAM_SESSIONS {
-        bigint id PK
-        bigint kelas_id FK "cascadeOnDelete"
-        string exam_code "format UAS-XXXXXX"
-        smallint duration_minutes
-        string status "draft, open, closed"
-        timestamp opened_at
-        timestamp ends_at
-        tinyint late_threshold_minutes
-    }
-    EXAM_ATTEMPTS {
-        bigint id PK
-        bigint exam_session_id FK "cascadeOnDelete"
-        bigint user_id FK "cascadeOnDelete"
-        timestamp started_at
-        string attendance_status
-        timestamp attendance_verified_at
-        smallint extra_minutes
-    }
-    SUBMISSIONS {
-        bigint id PK
-        bigint exam_attempt_id FK "unique, cascadeOnDelete"
+
+    EVENTS {
+        int id PK
+        int penyelenggara_id FK
         string title
+        string slug
+        string category
+        text description
+        string venue
+        string mode
+        datetime starts_at
+        datetime ends_at
+        datetime registration_deadline
+        int quota
+        string status
+        string event_code
+        boolean is_competition
+        datetime submission_deadline
+        boolean is_result_published
+        string checkin_code
+        datetime checkin_opened_at
+        datetime checkin_closes_at
+        int late_threshold_minutes
+    }
+
+    EVENT_REGISTRATIONS {
+        int id PK
+        int event_id FK
+        int user_id FK
+        string ticket_code
+        string status
+        datetime registered_at
+        datetime cancelled_at
+        datetime checked_in_at
+        string attendance_status
+        datetime attendance_verified_at
+    }
+
+    SUBMISSIONS {
+        int id PK
+        int event_registration_id FK
+        string title
+        text description
         string live_url
         string repo_url
-        string zip_path "nullable, disk privat"
-        string zip_original_name "nullable"
-        int zip_size "nullable"
-        timestamp submitted_at
+        string zip_path
+        string zip_original_name
+        int zip_size
+        datetime submitted_at
     }
-    GRADES {
-        bigint id PK
-        bigint exam_attempt_id FK "unique, cascadeOnDelete"
-        tinyint fungsi
-        tinyint kode
-        tinyint uiux
-        tinyint kreatif
+
+    SCORES {
+        int id PK
+        int event_registration_id FK
+        int innovation
+        int functionality
+        int code_quality
+        int presentation
         decimal total
-        text dosen_note "privat"
-        text student_comment "nullable"
-        bigint graded_by FK "cascadeOnDelete"
+        text private_note
+        text participant_feedback
+        int scored_by FK
     }
+
     AUDIT_LOGS {
-        bigint id PK
-        bigint actor_id FK "nullable, nullOnDelete"
+        int id PK
+        int actor_id FK
         string action
-        string auditable_type "nullable"
-        bigint auditable_id "nullable"
-        json meta "nullable"
+        string auditable_type
+        int auditable_id
+        json meta
     }
 ```
 
-Constraint unik tambahan: `exam_attempts(exam_session_id, user_id)`, `submissions(exam_attempt_id)`, `grades(exam_attempt_id)`, `users.email`, `users.npm`, `kelas.class_code`.
+## 4. Use Case Diagram
 
-## 4. UML Use Case Diagram
-
-Diagram use case memetakan interaksi tiga aktor terhadap batas sistem. Pengunjung Publik dapat melihat beranda serta mendaftar dan login; Dosen memiliki use case pengelolaan kelas, sesi, pemantauan, penilaian, export, dan akun mahasiswa; Mahasiswa memiliki use case mulai ujian, mengirim karya, mengunduh ZIP, dan melihat nilai.
+Use case utama dikelompokkan per aktor. Pengunjung Publik hanya mengakses fitur baca publik; Penyelenggara mengelola event, check-in, peserta, penilaian, hasil, dan export; Peserta mengelola pendaftaran, tiket, check-in, serta karya. Seluruh aksi pengelolaan dibatasi kepemilikan event/pendaftaran.
 
 ```mermaid
 flowchart LR
-    subgraph AKTOR["Aktor"]
-        P[Pengunjung Publik]
-        D[Dosen]
-        M[Mahasiswa]
+    PUB(("Pengunjung Publik"))
+    ORG(("Penyelenggara"))
+    PST(("Peserta"))
+
+    subgraph SISTEM["Sistem EventRuangCoding"]
+        UC01["Lihat beranda dan statistik"]
+        UC02["Lihat katalog dan filter event"]
+        UC03["Lihat detail event dan peringkat"]
+        UC04["Registrasi akun peserta"]
+        UC05["Login dan logout"]
+        UC06["Ganti password"]
+        UC07["Kelola event miliknya"]
+        UC08["Terbitkan atau tarik event"]
+        UC09["Atur kompetisi dan publikasi hasil"]
+        UC10["Daftar event dan dapatkan tiket"]
+        UC11["Batalkan pendaftaran"]
+        UC12["Buka, rotasi, perpanjang, tutup check-in"]
+        UC13["Lihat layar proyektor check-in"]
+        UC14["Check-in dengan kode acara"]
+        UC15["Pantau peserta dan status event"]
+        UC16["Ubah kehadiran dan verifikasi"]
+        UC17["Batalkan pendaftaran peserta"]
+        UC18["Reset password peserta terkait"]
+        UC19["Kirim atau perbarui karya kompetisi"]
+        UC20["Unduh ZIP karya privat"]
+        UC21["Simpan atau perbarui skor"]
+        UC22["Lihat hasil dan umpan balik pribadi"]
+        UC23["Export rekap xlsx tanpa catatan privat"]
     end
 
-    subgraph BATAS["Batas Sistem: RUANG NGODING"]
-        UC1([Melihat beranda publik])
-        UC2([Registrasi mahasiswa dengan Kode Kelas])
-        UC3([Login NPM / email])
-        UC4([Logout])
-        UC5([Ganti password wajib])
-        UC6([Mengelola kelas])
-        UC7([Membuka dan mengelola sesi ujian])
-        UC8([Melihat mode proyektor])
-        UC9([Memantau ujian])
-        UC10([Mengatur kehadiran dan verifikasi])
-        UC11([Memberi extra time])
-        UC12([Menilai karya dengan rubrik])
-        UC13([Memublikasikan nilai kelas])
-        UC14([Export rekap Excel])
-        UC15([Reset / hapus akun mahasiswa])
-        UC16([Melihat ruang ujian dan timer server])
-        UC17([Mulai ujian dengan kode])
-        UC18([Mengirim tautan karya dan ZIP])
-        UC19([Mengunduh ZIP miliknya])
-        UC20([Melihat nilai setelah publikasi])
-    end
+    PUB --> UC01
+    PUB --> UC02
+    PUB --> UC03
+    PUB --> UC04
+    PUB --> UC05
 
-    P --> UC1
-    P --> UC2
-    P --> UC3
+    PST --> UC05
+    PST --> UC06
+    PST --> UC10
+    PST --> UC11
+    PST --> UC14
+    PST --> UC19
+    PST --> UC20
+    PST --> UC22
+    PST --> UC03
 
-    D --> UC3
-    D --> UC4
-    D --> UC5
-    D --> UC6
-    D --> UC7
-    D --> UC9
-    D --> UC10
-    D --> UC11
-    D --> UC12
-    D --> UC13
-    D --> UC14
-    D --> UC15
-    UC8 -.->|"include"| UC7
-
-    M --> UC3
-    M --> UC4
-    M --> UC5
-    M --> UC16
-    M --> UC17
-    M --> UC18
-    M --> UC19
-    M --> UC20
+    ORG --> UC05
+    ORG --> UC06
+    ORG --> UC07
+    ORG --> UC08
+    ORG --> UC09
+    ORG --> UC12
+    ORG --> UC13
+    ORG --> UC15
+    ORG --> UC16
+    ORG --> UC17
+    ORG --> UC18
+    ORG --> UC20
+    ORG --> UC21
+    ORG --> UC23
+    ORG --> UC03
 ```
 
-## 5. UML Class Diagram
+## 5. Class Diagram
 
-Diagram kelas menyederhanakan model domain Eloquent beserta service utama. Relasi mengikuti foreign key pada ERD; method kunci menggambarkan perilaku yang dipakai controller (bukan seluruh method bawaan framework).
+Class diagram memetakan model Eloquent, service domain, dan relasi ketergantungan utama. Method bisnis kritis berada di service (`CheckinService`, `EventRegistrationService`, `SubmissionService`, `ScoringService`, `CodeService`), sedangkan aturan kepemilikan berada di Policy.
 
 ```mermaid
 classDiagram
@@ -264,79 +279,73 @@ classDiagram
         +string email
         +string npm
         +string role
-        +int kelas_id
-        +string password
-        +bool must_change_password
-        +kelas() BelongsTo
-        +attempts() HasMany
+        +isPenyelenggara() bool
+        +isPeserta() bool
     }
 
-    class Kelas {
+    class Event {
         +int id
-        +int dosen_id
-        +string name
-        +string subject
-        +string class_code
-        +bool is_published
-        +dosen() BelongsTo
-        +mahasiswa() HasMany
-        +sessions() HasMany
-    }
-
-    class ExamSession {
-        +int id
-        +int kelas_id
-        +string exam_code
-        +int duration_minutes
+        +int penyelenggara_id
+        +string title
+        +string slug
+        +string category
+        +string mode
         +string status
-        +datetime opened_at
+        +string event_code
+        +bool is_competition
+        +bool is_result_published
+        +datetime starts_at
         +datetime ends_at
+        +datetime registration_deadline
+        +datetime submission_deadline
         +int late_threshold_minutes
-        +kelas() BelongsTo
-        +attempts() HasMany
-        +remainingSecondsFor(attempt) int
+        +registrationOpen() bool
+        +isCheckinOpen() bool
+        +remainingCheckinSeconds() int
         +isLateNow() bool
+        +canAcceptSubmission() bool
     }
 
-    class ExamAttempt {
+    class EventRegistration {
         +int id
-        +int exam_session_id
+        +int event_id
         +int user_id
-        +datetime started_at
+        +string ticket_code
+        +string status
         +string attendance_status
+        +datetime registered_at
+        +datetime cancelled_at
+        +datetime checked_in_at
         +datetime attendance_verified_at
-        +int extra_minutes
-        +session() BelongsTo
-        +user() BelongsTo
-        +submission() HasOne
-        +grade() HasOne
+        +isActive() bool
+        +isCheckedIn() bool
+        +canBeCancelled() bool
     }
 
     class Submission {
         +int id
-        +int exam_attempt_id
+        +int event_registration_id
         +string title
+        +text description
         +string live_url
         +string repo_url
         +string zip_path
         +string zip_original_name
         +int zip_size
         +datetime submitted_at
-        +attempt() BelongsTo
     }
 
-    class Grade {
+    class Score {
         +int id
-        +int exam_attempt_id
-        +int fungsi
-        +int kode
-        +int uiux
-        +int kreatif
+        +int event_registration_id
+        +int innovation
+        +int functionality
+        +int code_quality
+        +int presentation
         +decimal total
-        +string dosen_note
-        +string student_comment
-        +int graded_by
-        +attempt() BelongsTo
+        +text private_note
+        +text participant_feedback
+        +int scored_by
     }
 
     class AuditLog {
@@ -346,123 +355,219 @@ classDiagram
         +string auditable_type
         +int auditable_id
         +json meta
-        +record(...)
     }
 
-    class ExamTimerService {
-        +start(session, user, code) ExamAttempt
-        +submit(attempt, data) Submission
-        +extraTime(attempt, minutes) void
+    class CodeService {
+        +eventCode() string
+        +checkinCode() string
+        +ticketCode() string
     }
 
-    class GradingService {
-        +calculate(fungsi, kode, uiux, kreatif) float
+    class CheckinService {
+        +open(event, duration, threshold) Event
+        +checkIn(registration, code) EventRegistration
+        +extend(event, minutes) Event
+        +rotate(event) Event
+        +close(event) Event
     }
 
-    class ExamCodeService {
-        +classCode() string
-        +examCode() string
+    class EventRegistrationService {
+        +register(event, user) EventRegistration
+        +cancel(registration) void
     }
 
-    User "1" --> "0..*" Kelas : dosen_id
-    Kelas "1" --> "0..*" User : kelas_id
-    Kelas "1" --> "0..*" ExamSession : kelas_id
-    ExamSession "1" --> "0..*" ExamAttempt : exam_session_id
-    User "1" --> "0..*" ExamAttempt : user_id
-    ExamAttempt "1" --> "0..1" Submission : exam_attempt_id
-    ExamAttempt "1" --> "0..1" Grade : exam_attempt_id
-    Grade "*" --> "1" User : graded_by
-    User "0..1" --> "0..*" AuditLog : actor_id
-    ExamTimerService ..> ExamAttempt : mengelola
-    ExamTimerService ..> Submission : mengelola
-    GradingService ..> Grade : menghitung total
-    ExamCodeService ..> Kelas : membuat class_code
-    ExamCodeService ..> ExamSession : membuat exam_code
+    class SubmissionService {
+        +store(registration, data, zipPath) void
+    }
+
+    class ScoringService {
+        +calculate(innovation, functionality, quality, presentation) float
+        +breakdown(innovation, functionality, quality, presentation) array
+    }
+
+    User "1" --> "0..*" Event : menyelenggarakan
+    User "1" --> "0..*" EventRegistration : mendaftar
+    Event "1" --> "0..*" EventRegistration : memiliki
+    EventRegistration "1" --> "0..1" Submission : mengirim
+    EventRegistration "1" --> "0..1" Score : dinilai
+    User "1" --> "0..*" Score : scored_by
+    User "1" --> "0..*" AuditLog : actor_id
+
+    CheckinService ..> Event
+    CheckinService ..> EventRegistration
+    CheckinService ..> CodeService
+    EventRegistrationService ..> Event
+    EventRegistrationService ..> EventRegistration
+    EventRegistrationService ..> CodeService
+    SubmissionService ..> EventRegistration
+    SubmissionService ..> Submission
+    ScoringService ..> Score
 ```
 
-## 6. Activity Diagram — Alur Transaksi Inti
+## 6. Activity Diagram — Pendaftaran dan Check-in
 
-Diagram aktivitas ini memperlihatkan alur inti mahasiswa: memasukkan kode ujian, mengerjakan sesuai timer server, lalu mengirim tautan karya dan ZIP opsional sebelum waktu habis. Jalur gagal (kode salah, sesi tutup, waktu habis, validasi gagal) ditandai sebagai cabang keputusan.
+Activity diagram ini menggambarkan alur peserta mendaftar event, memperoleh tiket `TIX-XXXXXXXX`, lalu check-in dengan kode `CHK-XXXXXX`. Semua keputusan waktu dan validasi kode dijalankan di server.
 
 ```mermaid
 flowchart TD
-    A([Mulai]) --> B[Mahasiswa login dan membuka ruang ujian kelasnya]
-    B --> C{Apakah sesi ujian open?}
-    C -- Tidak --> C1[Tampilkan status menunggu / sesi ditutup] --> Z([Selesai])
-    C -- Ya --> D[Mahasiswa memasukkan kode ujian]
-    D --> E{Kode cocok dan waktu tersisa > 0?}
-    E -- Tidak --> E1[Tampilkan error kode salah / waktu habis] --> D
-    E -- Ya --> F[Server membuat atau memakai attempt<br/>status hadir atau terlambat]
-    F --> G[Server menampilkan sisa waktu efektif]
-    G --> H[Mahasiswa mengisi judul, link hosting, link repository, ZIP opsional]
-    H --> I{Masih dalam waktu dan sesi open?}
-    I -- Tidak --> I1[Form terkunci, pengumpulan ditolak] --> Z
-    I -- Ya --> J{Validasi URL dan file lolos?}
-    J -- Tidak --> J1[Tampilkan error validasi di field] --> H
-    J -- Ya --> K[Server menyimpan kiriman dan file ZIP privat]
-    K --> L[Tampilkan banner berhasil dikumpulkan]
-    L --> M{Mahasiswa memperbarui kiriman?}
-    M -- Ya --> H
-    M -- Tidak --> N[Timer habis atau dosen menutup sesi]
-    N --> Z
+    A([Mulai]) --> B["Peserta membuka detail event"]
+    B --> C{"Event publik dan pendaftaran dibuka?"}
+    C -- Tidak --> X["Tampilkan pesan pendaftaran ditutup"]
+    C -- Ya --> D{"Kuota tersedia dan belum terdaftar aktif?"}
+    D -- Tidak --> Y["Tolak pendaftaran"]
+    D -- Ya --> E["Buat event_registrations confirmed dengan ticket_code TIX-XXXXXXXX"]
+    E --> F["Tampilkan tiket digital peserta"]
+    F --> G["Penyelenggara membuka check-in: CHK-XXXXXX, status event ongoing"]
+    G --> H["Peserta memasukkan kode check-in"]
+    H --> I{"Pendaftaran aktif dan check-in terbuka?"}
+    I -- Tidak --> Z["Tolak check-in"]
+    I -- Ya --> J{"Kode cocok?"}
+    J -- Tidak --> Z
+    J -- Ya --> K{"Sudah check-in?"}
+    K -- Ya --> L["Kembalikan data tanpa perubahan"]
+    K -- Tidak --> M{"Waktu check-in lewat late_threshold_minutes?"}
+    M -- Ya --> N["attendance_status = terlambat dan checked_in_at = now"]
+    M -- Tidak --> O["attendance_status = hadir dan checked_in_at = now"]
+    N --> P([Selesai])
+    O --> P
+    L --> P
+    X --> P
+    Y --> P
+    Z --> P
 ```
 
-## 7. Activity Diagram — Alur Pengelolaan Data
+## 7. Activity Diagram — Karya Kompetisi, Penilaian, dan Hasil
 
-Diagram aktivitas ini memperlihatkan alur dosen mengelola kelas dan sesi ujian, mulai dari membuat kelas, membuka sesi dengan kode acak, hingga memantau kehadiran dan memberi extra time. Cabang gagal mencakup sesi ganda, akses dosen lain, dan validasi input.
+Activity diagram ini mencakup pengumpulan karya (validasi URL `http`/`https` dan ZIP `.zip` maksimal 10 MB), penyimpanan ZIP privat, penilaian empat komponen 25/35/20/20 di server, publikasi hasil, dan export `.xlsx` tanpa `private_note`.
 
 ```mermaid
 flowchart TD
-    A([Mulai]) --> B[Dosen login dan membuka dasbor]
-    B --> C[Dosen memilih + Buat Kelas Baru]
-    C --> D[Isi nama dan mata kuliah]
-    D --> E{Validasi lolos?}
-    E -- Tidak --> E1[Tampilkan error validasi] --> D
-    E -- Ya --> F[Server membuat kelas dengan Kode Kelas acak KLS-XXXXXX]
-    F --> G[Dosen membuka detail kelas dan membagikan Kode Kelas]
-    G --> H[Dosen memilih Buka Ujian Sekarang dan durasi]
-    H --> I{Masih ada sesi open di kelas?}
-    I -- Ya --> I1[Tolak dan tampilkan pesan sesi masih berjalan] --> H
-    I -- Tidak --> J[Server membuat sesi open dengan kode UAS-XXXXXX]
-    J --> K[Mode Proyektor menampilkan kode dan sisa waktu]
-    K --> L[Dosen membuka halaman Pantau Ujian]
-    L --> M[Dosen dapat mengubah kehadiran, verifikasi, memberi extra time,<br/>merotasi kode, memperpanjang, atau menutup sesi]
-    M --> N{Request valid oleh dosen pemilik?}
-    N -- Tidak --> N1[Respons 403 / validasi ditolak] --> L
-    N -- Ya --> O[Status dan audit log diperbarui]
-    O --> P{Sesi ditutup?}
-    P -- Tidak --> L
-    P -- Ya --> Z([Selesai])
+    A([Mulai]) --> B{"Event kompetisi, pendaftaran confirmed, batas karya belum lewat?"}
+    B -- Tidak --> X["Tolak pengumpulan karya"]
+    B -- Ya --> C["Peserta mengisi judul, deskripsi, live_url, repo_url, ZIP opsional"]
+    C --> D{"URL http/https dan ZIP .zip maks 10 MB valid?"}
+    D -- Tidak --> Y["Tampilkan error validasi"]
+    D -- Ya --> E{"Ada ZIP?"}
+    E -- Ya --> F["Simpan ZIP privat dengan nama acak 40 karakter di disk local"]
+    E -- Tidak --> G["Simpan atau perbarui Submission per pendaftaran"]
+    F --> G
+    G --> H["Penyelenggara mengisi empat komponen skor 0-100, catatan privat, umpan balik"]
+    H --> I["Server menghitung total 25/35/20/20 dan menyimpan Score"]
+    I --> J{"Hasil dipublikasikan?"}
+    J -- Belum --> K["Hasil terkunci untuk peserta"]
+    J -- Ya --> L["Hasil peserta dan papan peringkat tampil tanpa private_note"]
+    L --> M["Penyelenggara export rekap .xlsx tanpa private_note"]
+    K --> N([Selesai])
+    M --> N
+    X --> N
+    Y --> N
 ```
 
-## 8. Activity Diagram — Alur Verifikasi / Administrasi
+## 8. Sequence Diagram — Check-in Peserta
 
-Diagram aktivitas ini memperlihatkan alur penilaian, publikasi nilai, export rekap, dan administrasi akun. Dosen menilai empat aspek, server menghitung total berbobot, nilai hanya terlihat mahasiswa setelah publikasi, dan reset/hapus akun tercatat di audit log.
+Sequence diagram check-in menunjukkan validasi berlapis: `CheckinRequest` (validasi input + rate limit 5 percobaan/60 detik), `EventRegistrationPolicy::updateOwn`, dan `CheckinService` (status pendaftaran, status check-in, kecocokan kode, penentuan `hadir`/`terlambat`).
 
 ```mermaid
-flowchart TD
-    A([Mulai]) --> B[Dosen membuka pemantauan sesi]
-    B --> C[Dosen memilih aksi Nilai pada attempt mahasiswa]
-    C --> D[Isi empat aspek 0-100, catatan privat dosen, komentar mahasiswa]
-    D --> E{Validasi 0-100 dan dosen pemilik?}
-    E -- Tidak --> E1[Tampilkan error validasi atau 403] --> D
-    E -- Ya --> F[Server menghitung total: 45% fungsi + 20% kode + 20% UI/UX + 15% kreatif]
-    F --> G[Server menyimpan atau memperbarui Grade]
-    G --> H{Publikasikan nilai kelas?}
-    H -- Belum --> I[Mahasiswa melihat halaman nilai terkunci]
-    H -- Ya --> J[Mahasiswa melihat nilai pribadi dan daftar nilai kelas<br/>tanpa catatan privat dosen]
-    I --> K[Dosen memilih Export Excel per sesi]
-    J --> K
-    K --> L{Request valid oleh dosen pemilik?}
-    L -- Tidak --> L1[Respons 403] --> Z([Selesai])
-    L -- Ya --> M[Server menyusun rekap .xlsx tanpa dosen_note lalu mengunduhkan]
-    M --> N{Dosen melakukan reset password atau hapus akun mahasiswa?}
-    N -- Ya --> O[Server memproses aksi dan mencatat audit_logs]
-    N -- Tidak --> Z
-    O --> Z
+sequenceDiagram
+    autonumber
+    actor Peserta
+    participant UI as Halaman Tiket
+    participant Req as CheckinRequest
+    participant Ctrl as TicketController
+    participant Gate as EventRegistrationPolicy
+    participant Svc as CheckinService
+    participant DB as Basis Data
+
+    Peserta->>UI: Isi kode CHK-XXXXXX dan submit
+    UI->>Req: POST /peserta/tiket/{registration}/checkin
+    Req->>Req: Validasi kode dan rate limit 5 percobaan per 60 detik
+    Req->>Ctrl: checkIn(request, registration)
+    Ctrl->>Gate: authorize updateOwn
+    Gate-->>Ctrl: izin atau 403
+    Ctrl->>Svc: checkIn(registration, kode)
+    Svc->>DB: Ambil event dan pendaftaran
+    Svc->>Svc: Cek pendaftaran aktif, check-in terbuka, hash_equals kode
+    alt Kode salah atau check-in tertutup
+        Svc-->>Ctrl: 422 pesan error
+        Ctrl-->>UI: Redirect dengan error validasi
+    else Kode benar dan sudah check-in
+        Svc-->>Ctrl: registration tanpa perubahan
+        Ctrl-->>UI: Redirect flash berhasil
+    else Kode benar dan belum check-in
+        Svc->>Svc: Tentukan hadir atau terlambat via isLateNow()
+        Svc->>DB: Update checked_in_at dan attendance_status
+        Svc-->>Ctrl: registration terbaru
+        Ctrl-->>UI: Redirect flash berhasil
+    end
+    UI-->>Peserta: Tampilkan status kehadiran terbaru
 ```
 
-## Catatan Ekspor
+## 9. Sequence Diagram — Karya, Penilaian, dan Privasi Skor
 
-- Seluruh diagram di atas dapat dirender di Mermaid Live Editor, GitHub, VS Code (ekstensi Mermaid), atau VS Code preview Markdown.
-- Folder `docs/02_Rancangan_Sistem/Diagram/` sengaja dibiarkan kosong (belum ada ekspor SVG/PNG) karena `mmdc`/Mermaid CLI tidak tersedia di lingkungan ini. Mermaid di Markdown adalah sumber utama dan tidak ada diagram yang dikarang terpisah dari source code.
+Sequence diagram ini menunjukkan alur pengiriman karya beserta ZIP privat, penyimpanan skor oleh penyelenggara, dan penjagaan `private_note` agar tidak pernah dikirim ke peserta atau export.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Peserta
+    actor Penyelenggara
+    participant Submit as SubmissionController
+    participant SReq as SubmissionRequest
+    participant SSvc as SubmissionService
+    participant FS as Disk local
+    participant ScoreCtrl as ScoreController
+    participant Scoring as ScoringService
+    participant DB as Basis Data
+
+    Peserta->>Submit: POST /peserta/karya/{registration}
+    Submit->>Submit: authorize updateOwn dan cek batas waktu karya
+    Submit->>SReq: Validasi judul, URL http/https, ZIP .zip maks 10 MB
+    alt Ada ZIP
+        SReq->>FS: storeAs submissions/zip/random40.zip
+        FS-->>SReq: zip_path tersimpan privat
+    end
+    SReq->>SSvc: store(registration, data, zipPath)
+    SSvc->>DB: updateOrCreate Submission per event_registration_id
+    SSvc-->>Submit: karya tersimpan
+    Submit-->>Peserta: Redirect flash karya berhasil terkirim
+
+    Penyelenggara->>ScoreCtrl: POST /penyelenggara/registrasi/{registration}/skor
+    ScoreCtrl->>ScoreCtrl: authorize manage dan cek is_competition
+    ScoreCtrl->>Scoring: calculate(innovation, functionality, code_quality, presentation)
+    Scoring-->>ScoreCtrl: total dibulatkan 2 desimal
+    ScoreCtrl->>DB: updateOrCreate Score termasuk private_note dan scored_by
+    ScoreCtrl-->>Penyelenggara: Redirect flash total skor
+
+    Note over DB,Peserta: Halaman hasil peserta memilih kolom tanpa private_note dan hanya setelah is_result_published = true
+```
+
+## 10. State Diagram — Status Event
+
+Status event mengikuti alur `draft → published → ongoing → completed/cancelled`. `togglePublish` hanya mengizinkan `draft` ↔ `published`; pembukaan check-in mengubah status menjadi `ongoing`; form edit event dapat menetapkan status lanjutan untuk event yang sudah ada.
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> published : terbitkan
+    published --> draft : tarik ke draft
+    published --> ongoing : buka check-in
+    ongoing --> completed : selesai via edit event
+    published --> cancelled : batalkan via edit event
+    ongoing --> cancelled : batalkan via edit event
+    completed --> [*]
+    cancelled --> [*]
+```
+
+## 11. Pemetaan Diagram ke Kebutuhan
+
+| Diagram | Kebutuhan / Aturan Terkait |
+| --- | --- |
+| DFD Konteks & Level 0 | F-01–F-32, BR-01, BR-15 |
+| ERD | F-09, F-13, F-25–F-28, BR-03, BR-04, BR-09, BR-11 |
+| Use Case | F-01–F-32, NF-01 |
+| Class Diagram | F-09, F-13–F-20, F-26–F-28, BR-06, BR-07, BR-11 |
+| Activity Pendaftaran & Check-in | F-13–F-20, BR-04–BR-08 |
+| Activity Karya & Penilaian | F-26–F-31, BR-09–BR-13 |
+| Sequence Check-in | F-16–F-20, NF-02, NF-03, BR-06, BR-07 |
+| Sequence Karya, Penilaian, Privasi | F-26–F-31, NF-04, NF-06, BR-09–BR-13 |
+| State Diagram Event | F-11, F-12, F-16, BR-02, BR-03 |

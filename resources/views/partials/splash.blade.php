@@ -1,4 +1,4 @@
-{{-- Splash screen (Kraft Editorial): ink + volt + kraft. Muncul sekali per sesi. --}}
+﻿{{-- Splash screen (Kraft Editorial): ink + volt + kraft. Muncul sekali per sesi. --}}
 <style>
     :root {
         --splash-bg: #141210;
@@ -136,7 +136,7 @@
     }
 </style>
 
-<div id="splash" role="img" aria-label="Memuat RUANG NGODING">
+<div id="splash" role="img" aria-label="Memuat EventRuangCoding">
     <svg id="art" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
 </div>
 
@@ -264,7 +264,7 @@
                 window.dispatchEvent(new Event('splash:done'));
 
                 try {
-                    sessionStorage.setItem('ruangngoding:splash-seen', '1');
+                    sessionStorage.setItem('eventruangcoding:splash-seen', '1');
                 } catch (error) {
                     // Storage bisa diblokir; splash akan muncul lagi saat berikutnya.
                 }

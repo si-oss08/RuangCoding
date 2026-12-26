@@ -1,669 +1,600 @@
-# Rancangan Sistem — RUANG NGODING
+# Rancangan Sistem — EventRuangCoding
 
 | Atribut | Keterangan |
 | --- | --- |
-| Proyek | RUANG NGODING |
-| Versi dokumen | `1.0` |
-| Tanggal | 22 Desember 2026 |
+| Proyek | EventRuangCoding |
+| Versi dokumen | `2.0` |
+| Tanggal | 23 Desember 2026 |
 | Status | `Final` |
 | Penyusun | Kelompok **ErrorWeb** |
 | Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
 | GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/diagram-mermaid.md`, `DESIGN.md` |
+| Referensi | `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`, `docs/02_Rancangan_Sistem/diagram-mermaid.md`, `DESIGN.md`, `routes/web.php`, `app/`, `database/migrations/2026_12_23_000001_convert_to_event_domain.php` |
 
 ## 1. Pendahuluan
 
 ### 1.1 Tujuan Dokumen
 
-Dokumen ini menerjemahkan kebutuhan pada dokumen 01 menjadi rancangan teknis yang sesuai dengan source code: arsitektur, modul, basis data, rute, proses, antarmuka, keamanan, dan deployment. Rancangan menjadi acuan implementasi tahap 04 dan pengujian tahap 05.
+Dokumen ini menerjemahkan kebutuhan **F-01–F-32**, **NF-01–NF-10**, dan **BR-01–BR-15** pada dokumen analisis kebutuhan menjadi rancangan teknis yang sesuai dengan source code nyata: arsitektur, modul, rute, basis data, proses, antarmuka, keamanan, dan deployment.
 
 ### 1.2 Ruang Lingkup
 
 | Aspek | Cakupan |
 | --- | --- |
-| Arsitektur | Monolitik modular, server-side rendering (Blade), tanpa API publik terpisah |
-| Modul | Autentikasi & akses, kelas, sesi ujian, ujian & kehadiran, pengumpulan karya, penilaian & nilai, audit & error |
-| Basis data | 7 tabel domain: `users` (diperluas), `kelas`, `exam_sessions`, `exam_attempts`, `submissions`, `grades`, `audit_logs`; ditambah tabel framework Laravel |
-| Antarmuka | 19 halaman/state utama yang responsif; tidak memakai sidebar, navigasi melalui header |
-| Keamanan | Sesi Laravel, middleware peran, Policy kepemilikan, Form Request, CSRF, rate limit, header keamanan, upload privat |
-| Deployment | Lokal via Laravel Herd (`http://ruangcoding.test`); web publik di InfinityFree (`https://ruang-coding.infinityfreeapp.com/`) |
+| Arsitektur | Monolitik modular Laravel 13, server-side rendering Blade, Alpine.js untuk interaksi ringan, tanpa API publik terpisah |
+| Modul | Publik & akun, manajemen event, pendaftaran & tiket, check-in kehadiran, pemantauan & akun peserta, karya kompetisi, penilaian & hasil, export & audit |
+| Basis data | Enam tabel domain aplikasi: `users`, `events`, `event_registrations`, `submissions`, `scores`, `audit_logs`; ditambah tabel framework Laravel |
+| Rute | 43 rute web aplikasi bernama + 3 rute framework = 46 rute terdaftar |
+| Antarmuka | 19 halaman/state utama (16 halaman fungsional + 3 halaman error) dengan tema **Kraft Editorial** |
+| Keamanan | Sesi Laravel, middleware peran, Policy kepemilikan, Form Request, CSRF, rate limit, header keamanan, ZIP privat, pemilihan kolom eksplisit |
+| Deployment | Lokal via Laravel Herd (`http://ruangcoding.test`); URL publik sebelumnya <https://ruang-coding.infinityfreeapp.com/> dan versi event perlu diunggah ulang |
 
-Tidak dirancang: API publik terpisah, aplikasi mobile, payment gateway, email transaksional, chat, dan antarmuka admin web.
+Tidak dirancang: API publik terpisah, aplikasi mobile native, payment gateway, email transaksional, chat, atau antarmuka administrator web.
 
 ### 1.3 Dokumen Terkait
 
-- `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md` — kebutuhan F/NF/BR dan aktor.
-- `docs/02_Rancangan_Sistem/diagram-mermaid.md` — delapan diagram Mermaid.
-- `DESIGN.md` — token dan aturan desain.
-- `docs/03_Desain_UI_UX/Wireframe/index.md` — daftar wireframe.
+- `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md` — kebutuhan F/NF/BR, aktor, entitas, alur.
+- `docs/02_Rancangan_Sistem/diagram-mermaid.md` — DFD, ERD, use case, class, activity, sequence, dan state diagram.
+- `DESIGN.md` — sistem desain **Kraft Editorial** dan checklist implementasi.
 
 ## 2. Arsitektur Sistem
 
 ### 2.1 Gaya Arsitektur
 
-Aplikasi memakai **monolitik modular dengan server-side rendering**. Seluruh halaman dirender Blade di server dan berkomunikasi lewat HTTP form submit, dengan dua endpoint JSON ringan untuk polling status ujian. Alasan: domain bersifat transaksional dan terbatas, tidak membutuhkan SPA/API terpisah; Blade membantu mencegah XSS secara default; otorisasi dan waktu ditegakkan dekat dengan data; biaya operasional shared hosting tetap rendah. Alpine.js hanya dipakai untuk interaksi lokal (modal logout, preview nilai, dismiss flash) dan polling 12 detik di `resources/js/app.js`.
+Aplikasi memakai **monolitik modular dengan server-side rendering**. Seluruh halaman dirender Blade di server dan berinteraksi melalui form HTTP (POST/PUT/PATCH/DELETE dengan CSRF), ditambah dua endpoint JSON ringan untuk polling status (tiket peserta dan monitoring penyelenggara) setiap 12 detik. Alasan pemilihan: domain transaksional dan terbatas, tidak membutuhkan SPA/API terpisah; Blade meng-escape output secara default; aturan waktu dan otorisasi ditegakkan dekat dengan data; biaya operasional shared hosting rendah.
+
+Alpine.js hanya dipakai untuk interaksi lokal (modal konfirmasi logout, dismiss flash, pratinjau total skor, salin kode) dan polling status. Seluruh keputusan waktu dan transisi status dihitung di server.
 
 ### 2.2 Diagram Arsitektur
 
 ```mermaid
 flowchart LR
-    B[Browser<br/>Blade + Alpine.js] --> R[Laravel Router<br/>routes/web.php]
-    R --> W[Middleware Web<br/>CSRF, SecurityHeaders, EnsurePasswordChanged]
-    W --> M[Middleware Auth / Role / Guest]
-    M --> C[Controller<br/>Auth, Dosen, Mahasiswa]
-    C --> FR[Form Request<br/>Validasi input]
-    C --> P[Policy / Gate<br/>Kepemilikan & peran]
-    C --> S[Service<br/>ExamTimerService, GradingService, ExamCodeService]
-    C --> MD[Model Eloquent]
+    B["Browser<br/>Blade + Alpine.js"] --> R["Router<br/>routes/web.php"]
+    R --> W["Middleware Web<br/>CSRF, SecurityHeaders, EnsurePasswordChanged"]
+    W --> M["Middleware Auth / Role / Guest"]
+    M --> C["Controller<br/>Public, Auth, Penyelenggara, Peserta"]
+    C --> FR["Form Request<br/>validasi & rate limit"]
+    C --> P["Policy / Gate<br/>kepemilikan & peran"]
+    C --> S["Service<br/>Code, Checkin, EventRegistration, Submission, Scoring"]
+    C --> MD["Model Eloquent"]
     S --> MD
     P --> MD
-    MD --> DB[(MySQL / MariaDB<br/>ruang_ngoding)]
-    MD --> FS[(Disk privat local<br/>submissions/zip)]
-    C --> V[Blade View + Vite Assets<br/>Tailwind CSS 4, Alpine.js]
+    MD --> DB[("MySQL / MariaDB<br/>ruang_ngoding")]
+    MD --> FS[("Disk privat local<br/>storage/app/submissions/zip")]
+    C --> V["Blade View + Vite Assets<br/>Tailwind CSS 4, Alpine.js"]
     V --> B
-    C --> X[Export Excel<br/>maatwebsite/excel]
+    C --> X["Export Excel<br/>maatwebsite/excel"]
 ```
 
 ### 2.3 Komponen Utama
 
-| Komponen | Lokasi | Tanggung jawab |
+| Komponen | Lokasi | Tanggung Jawab |
 | --- | --- | --- |
-| Routing | `routes/web.php`, `routes/console.php` | Mendefinisikan 40 rute web bernama dan rute perintah Artisan |
-| Middleware peran | `app/Http/Middleware/EnsureRole.php` | Menolak akses lintas peran dengan 403; guest diarahkan ke login |
-| Middleware keamanan | `SecurityHeaders.php`, `EnsurePasswordChanged.php` | Menambahkan header keamanan/CSP dan memaksa ganti password sementara |
-| Autentikasi | `app/Http/Controllers/Auth/` + `app/Http/Requests/Auth/` | Login NPM/email, registrasi mahasiswa dengan Kode Kelas, logout, ganti password |
-| Controller Dosen | `app/Http/Controllers/Dosen/` | Dasbor, kelas, sesi, monitoring, penilaian, akun mahasiswa, export |
-| Controller Mahasiswa | `app/Http/Controllers/Mahasiswa/` | Dasbor/lobi, ujian, pengumpulan, unduh ZIP, nilai |
-| Form Request | `app/Http/Requests/` | Validasi input dan aturan khusus (URL aman, ZIP, NPM unik, kode ujian) |
-| Policy | `app/Policies/` | `KelasPolicy`, `ExamSessionPolicy`, `ExamAttemptPolicy`, `GradePolicy`, `SubmissionPolicy` |
-| Service domain | `app/Services/` | `ExamTimerService` (mulai/kirim/extra), `GradingService` (bobot 45/20/20/15), `ExamCodeService` (kode acak) |
-| Model | `app/Models/` | `User`, `Kelas`, `ExamSession`, `ExamAttempt`, `Submission`, `Grade`, `AuditLog` |
-| Export | `app/Exports/RekapKelasExport.php` | Rekap nilai `.xlsx` per sesi |
-| Perintah Artisan | `app/Console/Commands/MakeDosen.php` | Membuat akun dosen tanpa rute publik |
-| Aset & tampilan | `resources/css/app.css`, `resources/js/app.js`, `resources/views/` | Token desain, build Vite, layout, komponen UI |
+| Routing | `routes/web.php` | Mendefinisikan 43 rute web aplikasi; 3 rute framework (`storage` GET/PUT dan `/up`) berasal dari Laravel |
+| Middleware peran | `app/Http/Middleware/EnsureRole.php` | Menolak peran tidak sesuai dengan 403; guest diarahkan ke `login` |
+| Middleware password | `app/Http/Middleware/EnsurePasswordChanged.php` | Mengarahkan pengguna dengan `must_change_password` ke `/password/ganti` kecuali rute ganti password dan logout |
+| Middleware keamanan | `app/Http/Middleware/SecurityHeaders.php` | Menambahkan CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, dan HSTS saat HTTPS |
+| Autentikasi | `app/Http/Controllers/Auth/` + `app/Http/Requests/Auth/` | Login NPM/email, registrasi peserta, logout, ganti password |
+| Publik | `app/Http/Controllers/PublicEventController.php` | Beranda, katalog, detail event, papan peringkat terpublikasi |
+| Controller Penyelenggara | `app/Http/Controllers/Penyelenggara/` | Dasbor, event, check-in, monitoring, penilaian, reset password peserta, export |
+| Controller Peserta | `app/Http/Controllers/Peserta/` | Dasbor, pendaftaran, tiket/check-in, karya, unduh ZIP, hasil |
+| Form Request | `app/Http/Requests/` | Validasi input, aturan URL aman, batas ZIP, rentang skor, rate limit check-in |
+| Policy | `app/Policies/` | `EventPolicy`, `EventRegistrationPolicy`, `SubmissionPolicy`, `ScorePolicy` |
+| Service domain | `app/Services/` | `CodeService`, `CheckinService`, `EventRegistrationService`, `SubmissionService`, `ScoringService` |
+| Export | `app/Exports/RekapEventExport.php` | Rekap `.xlsx` per event tanpa `private_note` |
+| Perintah Artisan | `app/Console/Commands/MakePenyelenggara.php` | Membuat akun penyelenggara di luar form publik |
+| Model | `app/Models/` | `User`, `Event`, `EventRegistration`, `Submission`, `Score`, `AuditLog` |
 
 ### 2.4 Alur Request
 
-Contoh `GET /dosen/sesi/{session}/monitoring`:
-
-1. Browser mengirim request melewati middleware global `web` (session, CSRF cookie) lalu `SecurityHeaders` dan `EnsurePasswordChanged`.
-2. Router mencocokkan rute `dosen.monitoring.index` dan menjalankan middleware `auth` lalu `role:dosen`.
-3. `Dosen\MonitoringController@index` memanggil `Gate::authorize('manage', $session)` yang dipetakan ke `ExamSessionPolicy@manage`.
-4. Controller memuat relasi `kelas`, `attempts.user`, `attempts.submission`, `attempts.grade` secara eager lalu merender `dosen.monitoring.index`.
-5. Blade memakai layout `layouts.app`, Vite manifest `public/build/manifest.json`, dan mengembalikan HTML; middleware menambahkan header keamanan.
-6. Jika Policy menolak, terjadi `403` dan dirender `resources/views/errors/403.blade.php` dengan layout yang sama.
+1. Request masuk melalui `routes/web.php`, melewati middleware `web` (session, CSRF, `SecurityHeaders`, `EnsurePasswordChanged`).
+2. Middleware `guest`, `auth`, dan `role:penyelenggara`/`role:peserta` menentukan akses awal.
+3. Form Request memvalidasi input (dan rate limit untuk login/check-in) sebelum controller berjalan.
+4. Controller memanggil `Gate::authorize` dengan Policy terkait kepemilikan data.
+5. Operasi bisnis dijalankan Service/Model dalam transaksi bila perlu (pendaftaran, check-in, penyimpanan karya).
+6. Controller mengembalikan redirect dengan flash/error atau view Blade/JSON dengan `Cache-Control: no-store`.
 
 ### 2.5 Lingkungan Runtime
 
-| Komponen | Nilai aktual |
+| Aspek | Nilai |
 | --- | --- |
-| PHP | 8.4.29 (kube `composer.json` mensyaratkan `^8.3`) |
-| Framework | Laravel 13.48.0 |
-| Basis data aplikasi | MySQL/MariaDB `10.4.32-MariaDB` lewat Herd, database `ruang_ngoding` |
-| Basis data test | SQLite in-memory (lihat `phpunit.xml`) |
-| Build aset | Node.js v26.12.1, npm 11.20.0, Vite 8.4.4, Tailwind CSS 4 |
-| Formatter & test | Laravel Pint, PHPUnit 12.5.50 |
-| Lokal | Laravel Herd, URL `http://ruangcoding.test` |
-| Zona waktu / locale | `Asia/Jakarta`, `id`, fallback `en` |
+| Framework | Laravel 13 |
+| PHP | `^8.3` |
+| Basis data aplikasi | MySQL/MariaDB, database lokal `ruang_ngoding` |
+| Basis data tes | SQLite in-memory (`phpunit.xml`), `RefreshDatabase` |
+| Frontend | Blade, Tailwind CSS 4, Alpine.js 3, Vite 8; font lokal Anton, Plus Jakarta Sans, JetBrains Mono |
+| Export | `maatwebsite/excel` 4.x |
+| Zona waktu / locale | `Asia/Jakarta`, locale `id`, fallback `en`, faker `id_ID` |
+| URL lokal | `http://ruangcoding.test` |
 
 ## 3. Rancangan Modul
 
 ### 3.1 Peta Modul
 
-| Modul | Fitur utama | Kebutuhan |
-| --- | --- | --- |
-| Autentikasi & Akses | Beranda, registrasi, login, logout, ganti password, pembatasan peran | F-01–F-06, F-31 |
-| Kelas | Dasbor dosen, CRUD kelas, statistik, publikasi nilai | F-07–F-11, F-27 |
-| Akun Mahasiswa | Reset password sementara, hapus akun mahasiswa | F-12, F-13 |
-| Sesi Ujian | Buka sesi, mode proyektor, rotasi kode, perpanjangan, tutup, pantau | F-14–F-17 |
-| Ujian & Kehadiran | Lobby, mulai dengan kode, timer server, kehadiran, verifikasi, extra time | F-18–F-21 |
-| Pengumpulan | Tautan karya, ZIP privat, unduh ZIP | F-22–F-24 |
-| Penilaian & Nilai | Form rubrik, hitung total, simpan nilai, publikasi, tampilan nilai mahasiswa | F-25–F-29 |
-| Audit & Administrasi Teknis | Audit log, halaman error, pembuatan dosen via Artisan | F-30–F-32 |
+| Modul | Kebutuhan | Controller / Service | Model |
+| --- | --- | --- | --- |
+| Publik & katalog | F-01–F-03 | `PublicEventController` | `Event`, `EventRegistration` |
+| Akun & autentikasi | F-04–F-06 | `Auth\LoginController`, `Auth\RegisterController`, `Auth\PasswordChangeController`; `MakePenyelenggara` | `User` |
+| Manajemen event | F-08–F-12 | `Penyelenggara\DashboardController`, `Penyelenggara\EventController`; `CodeService` | `Event` |
+| Pendaftaran & tiket | F-13–F-15 | `Peserta\DashboardController`, `Peserta\RegistrationController`, `Peserta\TicketController`; `EventRegistrationService`, `CodeService` | `EventRegistration` |
+| Check-in kehadiran | F-16–F-20 | `Penyelenggara\CheckinController`, `Peserta\TicketController`; `CheckinService`, `CodeService` | `Event`, `EventRegistration` |
+| Pemantauan & akun peserta | F-21–F-25 | `Penyelenggara\MonitoringController`, `Penyelenggara\AkunController` | `EventRegistration`, `AuditLog`, `User` |
+| Karya kompetisi | F-26–F-27 | `Peserta\SubmissionController`; `SubmissionService` | `Submission` |
+| Penilaian, hasil, export | F-28–F-31 | `Penyelenggara\ScoreController`, `Peserta\HasilController`, `Penyelenggara\ExportController`; `ScoringService`, `RekapEventExport` | `Score`, `EventRegistration` |
+| Audit & keamanan | F-32, NF-01–NF-06 | `SecurityHeaders`, `EnsurePasswordChanged`, `EnsureRole`, Policy, Form Request | `AuditLog` |
 
 ### 3.2 Matriks Hak Akses
 
-| Aksi | Pengunjung Publik | Dosen | Mahasiswa |
-| --- | :---: | :---: | :---: |
-| Lihat beranda, login, registrasi | ✓ | — (dialihkan) | — (dialihkan) |
-| Registrasi mahasiswa | ✓ | — | — |
-| Logout / ganti password | — | ✓ | ✓ |
-| Lihat dasbor kelas | — | ✓ (miliknya) | — |
-| Buat kelas | — | ✓ | — |
-| Lihat / ubah / hapus kelas | — | ✓ (pemilik) | — |
-| Buka / proyektor / kelola sesi | — | ✓ (pemilik kelas) | — |
-| Pantau, ubah kehadiran, verifikasi, extra time | — | ✓ (pemilik kelas) | — |
-| Reset / hapus akun mahasiswa | — | ✓ (mahasiswa kelasnya) | — |
-| Lihat sesi & mulai ujian | — | — | ✓ (kelasnya) |
-| Kirim karya & unggah ZIP | — | — | ✓ (attempt sendiri, sesi open, waktu tersisa) |
-| Unduh ZIP | — | ✓ (kelasnya) | ✓ (miliknya) |
-| Nilai attempt | — | ✓ (pemilik kelas) | — |
-| Publikasi nilai kelas | — | ✓ (pemilik kelas) | — |
-| Lihat nilai | — | — | ✓ (kelasnya, setelah publikasi) |
-| Export Excel | — | ✓ (pemilik kelas) | — |
+| Aksi | Pengunjung | Penyelenggara | Peserta | Penegakan |
+| --- | :---: | :---: | :---: | --- |
+| Lihat beranda/katalog/detail publik | ✅ | ✅ | ✅ | Scope `publiclyVisible`; detail 404 bila tidak publik |
+| Lihat papan peringkat terpublikasi | ✅ | ✅ | ✅ | `is_competition && is_result_published`; kolom skor terbatas |
+| Registrasi publik | ✅ | — | — | `guest`; role dipaksa `peserta` |
+| Login/logout/ganti password | — | ✅ | ✅ | `auth`/`guest`; `EnsurePasswordChanged` |
+| Kelola event | — | ✅ (milik sendiri) | — | `role:penyelenggara` + `EventPolicy` |
+| Buka/rotasi/perpanjang/tutup check-in | — | ✅ (milik sendiri) | — | `role:penyelenggara` + `EventPolicy::manage` |
+| Check-in peserta | — | — | ✅ (tiket sendiri) | `role:peserta` + `EventRegistrationPolicy::updateOwn` |
+| Monitoring/ubah kehadiran/verifikasi/batal pendaftaran | — | ✅ (milik sendiri) | — | `role:penyelenggara` + `EventRegistrationPolicy::manage` |
+| Reset password peserta | — | ✅ (event miliknya) | — | `role:penyelenggara` + cek pendaftaran pada event miliknya |
+| Kirim karya/perbarui karya | — | — | ✅ (pendaftaran sendiri) | `role:peserta` + `EventRegistrationPolicy::updateOwn` |
+| Unduh ZIP | — | ✅ (event miliknya) | ✅ (karya sendiri) | `auth` + `SubmissionPolicy::downloadZip` |
+| Nilai karya | — | ✅ (event miliknya) | — | `role:penyelenggara` + `EventRegistrationPolicy::manage` |
+| Lihat hasil peserta | — | ✅ (monitoring) | ✅ (setelah publikasi) | `role:peserta`; query `is_result_published = true`; tanpa `private_note` |
+| Export `.xlsx` | — | ✅ (milik sendiri) | — | `role:penyelenggara` + `EventPolicy::export` |
 
 ### 3.3 Rancangan Rute dan Middleware
 
-Semua rute berada di `routes/web.php` (40 rute). Rute tulis menggunakan `POST`/`PUT`/`PATCH`/`DELETE` dengan CSRF middleware `web`; otorisasi tambahan ada di Policy.
+Rute aplikasi berjumlah **43** (seluruhnya di `routes/web.php`) ditambah **3 rute framework** (`GET|HEAD /storage/{path}`, `PUT /storage/{path}`, `GET|HEAD /up`) sehingga total **46 rute** pada `php artisan route:list --json`.
 
-| Method | Path | Nama | Controller / Closure | Middleware |
-| --- | --- | --- | --- | --- |
-| GET | `/` | `home` | Closure `view('landing')` | `web` |
-| GET | `/login` | `login` | `Auth\LoginController@show` | `web`, `guest` |
-| POST | `/login` | `login.store` | `Auth\LoginController@store` | `web`, `guest` |
-| GET | `/register` | `register` | `Auth\RegisterController@show` | `web`, `guest` |
-| POST | `/register` | `register.store` | `Auth\RegisterController@store` | `web`, `guest` |
-| POST | `/logout` | `logout` | `Auth\LoginController@destroy` | `web`, `auth` |
-| GET | `/dashboard` | `dashboard` | Closure redirect sesuai peran | `web`, `auth` |
-| GET | `/password/ganti` | `password.change` | `Auth\PasswordChangeController@show` | `web`, `auth` |
-| POST | `/password/ganti` | `password.change.store` | `Auth\PasswordChangeController@store` | `web`, `auth` |
-| GET | `/mahasiswa/zip/{submission}` | `mahasiswa.zip.download` | `Mahasiswa\PengumpulanController@downloadZip` | `web`, `auth` |
-| GET | `/dosen` | `dosen.dashboard` | `Dosen\DashboardController@index` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/kelas/create` | `dosen.kelas.create` | `Dosen\KelasController@create` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/kelas` | `dosen.kelas.store` | `Dosen\KelasController@store` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/kelas/{kelas}` | `dosen.kelas.show` | `Dosen\KelasController@show` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/kelas/{kelas}/edit` | `dosen.kelas.edit` | `Dosen\KelasController@edit` | `web`, `auth`, `role:dosen` |
-| PUT | `/dosen/kelas/{kelas}` | `dosen.kelas.update` | `Dosen\KelasController@update` | `web`, `auth`, `role:dosen` |
-| DELETE | `/dosen/kelas/{kelas}` | `dosen.kelas.destroy` | `Dosen\KelasController@destroy` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/kelas/{kelas}/publish` | `dosen.kelas.publish` | `Dosen\KelasController@publish` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/kelas/{kelas}/sesi` | `dosen.sesi.open` | `Dosen\SessionController@open` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/sesi/{session}/projector` | `dosen.sesi.projector` | `Dosen\SessionController@projector` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/sesi/{session}/rotate` | `dosen.sesi.rotate` | `Dosen\SessionController@rotate` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/sesi/{session}/extend` | `dosen.sesi.extend` | `Dosen\SessionController@extend` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/sesi/{session}/close` | `dosen.sesi.close` | `Dosen\SessionController@close` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/sesi/{session}/status` | `dosen.sesi.status` | `Dosen\MonitoringController@status` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/sesi/{session}/monitoring` | `dosen.monitoring.index` | `Dosen\MonitoringController@index` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/sesi/{session}/extra-time` | `dosen.monitoring.extra-class` | `Dosen\MonitoringController@extraTimeClass` | `web`, `auth`, `role:dosen` |
-| PATCH | `/dosen/attempt/{attempt}/attendance` | `dosen.attempt.attendance` | `Dosen\MonitoringController@setAttendance` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/attempt/{attempt}/verify` | `dosen.attempt.verify` | `Dosen\MonitoringController@verify` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/attempt/{attempt}/extra-time` | `dosen.attempt.extra` | `Dosen\MonitoringController@extraTime` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/attempt/{attempt}/nilai` | `dosen.nilai.create` | `Dosen\NilaiController@create` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/attempt/{attempt}/nilai` | `dosen.nilai.store` | `Dosen\NilaiController@store` | `web`, `auth`, `role:dosen` |
-| POST | `/dosen/mahasiswa/{user}/reset-password` | `dosen.akun.reset` | `Dosen\AkunController@resetPassword` | `web`, `auth`, `role:dosen` |
-| DELETE | `/dosen/mahasiswa/{user}` | `dosen.akun.destroy` | `Dosen\AkunController@destroy` | `web`, `auth`, `role:dosen` |
-| GET | `/dosen/sesi/{session}/export.xlsx` | `dosen.export.xlsx` | `Dosen\ExportController@export` | `web`, `auth`, `role:dosen` |
-| GET | `/mahasiswa` | `mahasiswa.dashboard` | `Mahasiswa\DashboardController@index` | `web`, `auth`, `role:mahasiswa` |
-| GET | `/mahasiswa/ujian/{session}` | `mahasiswa.ujian.show` | `Mahasiswa\UjianController@show` | `web`, `auth`, `role:mahasiswa` |
-| POST | `/mahasiswa/ujian/{session}/start` | `mahasiswa.ujian.start` | `Mahasiswa\UjianController@start` | `web`, `auth`, `role:mahasiswa` |
-| GET | `/mahasiswa/ujian/{session}/status` | `mahasiswa.ujian.status` | `Mahasiswa\UjianController@status` | `web`, `auth`, `role:mahasiswa` |
-| POST | `/mahasiswa/pengumpulan/{attempt}` | `mahasiswa.pengumpulan.store` | `Mahasiswa\PengumpulanController@store` | `web`, `auth`, `role:mahasiswa` |
-| GET | `/mahasiswa/nilai` | `mahasiswa.nilai.index` | `Mahasiswa\NilaiController@index` | `web`, `auth`, `role:mahasiswa` |
+| # | Method | URI | Nama | Handler | Middleware |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | GET | `/` | `home` | `PublicEventController@home` | `web` |
+| 2 | GET | `/events` | `events.index` | `PublicEventController@index` | `web` |
+| 3 | GET | `/events/{event:slug}` | `events.show` | `PublicEventController@show` | `web` |
+| 4 | GET | `/login` | `login` | `Auth\LoginController@show` | `web`, `guest` |
+| 5 | POST | `/login` | `login.store` | `Auth\LoginController@store` | `web`, `guest` |
+| 6 | GET | `/register` | `register` | `Auth\RegisterController@show` | `web`, `guest` |
+| 7 | POST | `/register` | `register.store` | `Auth\RegisterController@store` | `web`, `guest` |
+| 8 | POST | `/logout` | `logout` | `Auth\LoginController@destroy` | `web`, `auth` |
+| 9 | GET | `/dashboard` | `dashboard` | Closure pengalih peran | `web`, `auth` |
+| 10 | GET | `/password/ganti` | `password.change` | `Auth\PasswordChangeController@show` | `web`, `auth` |
+| 11 | POST | `/password/ganti` | `password.change.store` | `Auth\PasswordChangeController@store` | `web`, `auth` |
+| 12 | GET | `/peserta/zip/{submission}` | `peserta.zip.download` | `Peserta\SubmissionController@downloadZip` | `web`, `auth` |
+| 13 | GET | `/penyelenggara` | `penyelenggara.dashboard` | `Penyelenggara\DashboardController@index` | `web`, `auth`, `role:penyelenggara` |
+| 14 | GET | `/penyelenggara/event/create` | `penyelenggara.event.create` | `Penyelenggara\EventController@create` | `web`, `auth`, `role:penyelenggara` |
+| 15 | POST | `/penyelenggara/event` | `penyelenggara.event.store` | `Penyelenggara\EventController@store` | `web`, `auth`, `role:penyelenggara` |
+| 16 | GET | `/penyelenggara/event/{event}` | `penyelenggara.event.show` | `Penyelenggara\EventController@show` | `web`, `auth`, `role:penyelenggara` |
+| 17 | GET | `/penyelenggara/event/{event}/edit` | `penyelenggara.event.edit` | `Penyelenggara\EventController@edit` | `web`, `auth`, `role:penyelenggara` |
+| 18 | PUT | `/penyelenggara/event/{event}` | `penyelenggara.event.update` | `Penyelenggara\EventController@update` | `web`, `auth`, `role:penyelenggara` |
+| 19 | DELETE | `/penyelenggara/event/{event}` | `penyelenggara.event.destroy` | `Penyelenggara\EventController@destroy` | `web`, `auth`, `role:penyelenggara` |
+| 20 | POST | `/penyelenggara/event/{event}/publish` | `penyelenggara.event.publish` | `Penyelenggara\EventController@togglePublish` | `web`, `auth`, `role:penyelenggara` |
+| 21 | POST | `/penyelenggara/event/{event}/publish-result` | `penyelenggara.event.publish-result` | `Penyelenggara\EventController@publishResult` | `web`, `auth`, `role:penyelenggara` |
+| 22 | POST | `/penyelenggara/event/{event}/checkin/open` | `penyelenggara.checkin.open` | `Penyelenggara\CheckinController@open` | `web`, `auth`, `role:penyelenggara` |
+| 23 | GET | `/penyelenggara/event/{event}/projector` | `penyelenggara.checkin.projector` | `Penyelenggara\CheckinController@projector` | `web`, `auth`, `role:penyelenggara` |
+| 24 | POST | `/penyelenggara/event/{event}/checkin/rotate` | `penyelenggara.checkin.rotate` | `Penyelenggara\CheckinController@rotate` | `web`, `auth`, `role:penyelenggara` |
+| 25 | POST | `/penyelenggara/event/{event}/checkin/extend` | `penyelenggara.checkin.extend` | `Penyelenggara\CheckinController@extend` | `web`, `auth`, `role:penyelenggara` |
+| 26 | POST | `/penyelenggara/event/{event}/checkin/close` | `penyelenggara.checkin.close` | `Penyelenggara\CheckinController@close` | `web`, `auth`, `role:penyelenggara` |
+| 27 | GET | `/penyelenggara/event/{event}/status` | `penyelenggara.event.status` | `Penyelenggara\MonitoringController@status` | `web`, `auth`, `role:penyelenggara` |
+| 28 | GET | `/penyelenggara/event/{event}/monitoring` | `penyelenggara.monitoring.index` | `Penyelenggara\MonitoringController@index` | `web`, `auth`, `role:penyelenggara` |
+| 29 | PATCH | `/penyelenggara/registrasi/{registration}/kehadiran` | `penyelenggara.registration.attendance` | `Penyelenggara\MonitoringController@setAttendance` | `web`, `auth`, `role:penyelenggara` |
+| 30 | POST | `/penyelenggara/registrasi/{registration}/verifikasi` | `penyelenggara.registration.verify` | `Penyelenggara\MonitoringController@verify` | `web`, `auth`, `role:penyelenggara` |
+| 31 | DELETE | `/penyelenggara/registrasi/{registration}` | `penyelenggara.registration.remove` | `Penyelenggara\MonitoringController@removeRegistration` | `web`, `auth`, `role:penyelenggara` |
+| 32 | GET | `/penyelenggara/registrasi/{registration}/skor` | `penyelenggara.skor.create` | `Penyelenggara\ScoreController@create` | `web`, `auth`, `role:penyelenggara` |
+| 33 | POST | `/penyelenggara/registrasi/{registration}/skor` | `penyelenggara.skor.store` | `Penyelenggara\ScoreController@store` | `web`, `auth`, `role:penyelenggara` |
+| 34 | POST | `/penyelenggara/peserta/{user}/reset-password` | `penyelenggara.akun.reset` | `Penyelenggara\AkunController@resetPassword` | `web`, `auth`, `role:penyelenggara` |
+| 35 | GET | `/penyelenggara/event/{event}/export.xlsx` | `penyelenggara.export.xlsx` | `Penyelenggara\ExportController@export` | `web`, `auth`, `role:penyelenggara` |
+| 36 | GET | `/peserta` | `peserta.dashboard` | `Peserta\DashboardController@index` | `web`, `auth`, `role:peserta` |
+| 37 | POST | `/peserta/event/{event}/daftar` | `peserta.event.register` | `Peserta\RegistrationController@register` | `web`, `auth`, `role:peserta` |
+| 38 | DELETE | `/peserta/registrasi/{registration}/batal` | `peserta.registration.cancel` | `Peserta\RegistrationController@cancel` | `web`, `auth`, `role:peserta` |
+| 39 | GET | `/peserta/tiket/{registration}` | `peserta.tiket.show` | `Peserta\TicketController@show` | `web`, `auth`, `role:peserta` |
+| 40 | GET | `/peserta/tiket/{registration}/status` | `peserta.tiket.status` | `Peserta\TicketController@status` | `web`, `auth`, `role:peserta` |
+| 41 | POST | `/peserta/tiket/{registration}/checkin` | `peserta.tiket.checkin` | `Peserta\TicketController@checkIn` | `web`, `auth`, `role:peserta` |
+| 42 | POST | `/peserta/karya/{registration}` | `peserta.karya.store` | `Peserta\SubmissionController@store` | `web`, `auth`, `role:peserta` |
+| 43 | GET | `/peserta/hasil` | `peserta.hasil.index` | `Peserta\HasilController@index` | `web`, `auth`, `role:peserta` |
 
-Catatan: route `mahasiswa.zip.download` sengaja berada di grup `auth` tanpa `role:mahasiswa` karena Policy mengizinkan pemilik (mahasiswa) atau dosen pengampu; peran lain ditolak 403. Rute `dashboard` juga dipakai sebagai target redirect setelah login.
+Rute framework (3): `GET|HEAD /storage/{path}` (`storage.local`), `PUT /storage/{path}` (`storage.local.upload`), dan `GET|HEAD /up` (health check Laravel).
+
+Catatan otorisasi: route bernomor 12 hanya memakai `auth`; otorisasi unduhan dilakukan di controller melalui `SubmissionPolicy::downloadZip`. Route penyelenggara/peserta selalu memanggil `Gate::authorize` sesuai kepemilikan data.
 
 ### 3.4 Navigasi per Peran
 
-| Peran | Navigasi / aksi | Halaman tujuan |
-| --- | --- | --- |
-| Pengunjung Publik | `Masuk`, `Daftar Mahasiswa`, `Masuk ke Portal`, `Daftar Akun Baru` | `login`, `register`, `home` |
-| Dosen | Header: nama + badge DOSEN + `Keluar`; dasbor: `+ Buat Kelas Baru`, kartu kelas | `dosen.dashboard`, `dosen.kelas.create`, `dosen.kelas.show` |
-| Dosen di detail kelas | `Ubah Kelas`, `Publikasikan Nilai Kelas`/`Tarik Publikasi Nilai`, `Hapus Kelas`, `Mode Proyektor`, `Pantau Ujian`, `Tutup Ujian`, `Buka Ujian Sekarang`, `Pantau`, `Export Excel` | `dosen.kelas.edit`, `dosen.kelas.publish`, `dosen.kelas.destroy`, `dosen.sesi.projector`, `dosen.monitoring.index`, `dosen.sesi.close`, `dosen.sesi.open`, `dosen.export.xlsx` |
-| Dosen di monitoring | `Export Excel (.xlsx)`, `+ Menit Semua`, aksi `Nilai`/`Edit Nilai`, tautan `Live`, `Repo`, `ZIP` | `dosen.nilai.create`, `mahasiswa.zip.download` |
-| Mahasiswa | Header: nama + badge MHS + `Keluar`; ruang ujian: `Ruang Ujian`, `Daftar Nilai`; dasbor kosong: `Refresh Status`, `Lihat Daftar Nilai Kelas` | `mahasiswa.ujian.show`, `mahasiswa.nilai.index`, `mahasiswa.dashboard` |
-| Semua (error) | `Kembali ke Beranda` | `home` |
-
-Tidak ada sidebar; navigasi utama memakai header sticky dan aksi di dalam halaman sesuai domain.
+- **Publik/guest:** header sticky berisi wordmark `EVENT RuangCoding`, tautan katalog, dan tombol `Masuk`; halaman registrasi tersedia dari halaman login.
+- **Penyelenggara:** header dengan nama + badge peran + `Keluar`; navigasi melalui dasbor event dan aksi kontekstual pada detail event (edit, monitoring, proyektor, export, publikasi hasil).
+- **Peserta:** header dengan nama + badge peran + `Keluar`; dasbor menampilkan tiket aktif, rekomendasi event, tautan hasil.
+- Tidak ada sidebar; seluruh navigasi memakai header dan tombol aksi di halaman.
 
 ## 4. Rancangan Basis Data
 
 ### 4.1 Prinsip Perancangan
 
-- Tabel domain dinamai sesuai migrasi yang sudah ada: `users` diperluas, `kelas` (tetap Bahasa Indonesia), `exam_sessions`, `exam_attempts`, `submissions`, `grades`, `audit_logs`. Nama tabel singular `kelas` dipertahankan agar tidak merusak source code yang sudah dibuat; tabel lainnya plural snake_case.
-- Foreign key memakai constraint dengan `cascadeOnDelete()` untuk data anak yang bergantung pada kelas/sesi/attempt, dan `nullOnDelete()` untuk `users.kelas_id` serta `audit_logs.actor_id` agar riwayat tidak hilang.
-- Kunci bisnis unik: `users.email`, `users.npm`, `kelas.class_code`, pasangan `(exam_session_id, user_id)` pada attempts, `exam_attempt_id` pada submissions dan grades.
-- Status disimpan sebagai string tervalidasi (bukan angka magis) dan nilai enum/label dipetakan di model atau Form Request.
-- Index ditambahkan pada kolom filter: `(dosen_id, name)` kelas, `(kelas_id, status)` sessions, `(user_id, attendance_status)` attempts, `(auditable_type, auditable_id)` audit logs.
+1. Tabel domain event berdiri setelah migrasi `2026_12_23_000001_convert_to_event_domain.php`; skema domain lama dihapus dan peran lama dipetakan ke `penyelenggara`/`peserta`.
+2. Setiap pendaftaran unik per `event_id + user_id`; setiap karya dan skor unik per `event_registration_id`.
+3. Kode publik (`event_code`, `ticket_code`, `checkin_code`) memakai alfabet tanpa karakter ambigu `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`; `event_code` dan `ticket_code` unik di kolomnya.
+4. Relasi memakai foreign key dengan cascade delete pada data turunan; `audit_logs.actor_id` memakai `nullOnDelete` agar jejak audit tetap ada.
+5. Data sensitif (`scores.private_note`, `zip_path`) tidak pernah dikirim ke pihak yang tidak berhak.
 
 ### 4.2 Relasi Antar Entitas
 
 ```mermaid
 erDiagram
-    USERS ||--o{ KELAS : "mengampu (dosen_id)"
-    USERS ||--o{ USERS : "anggota kelas (kelas_id)"
-    KELAS ||--o{ USERS : "memiliki mahasiswa"
-    KELAS ||--o{ EXAM_SESSIONS : "memiliki sesi"
-    EXAM_SESSIONS ||--o{ EXAM_ATTEMPTS : "mencatat attempt"
-    USERS ||--o{ EXAM_ATTEMPTS : "mengerjakan"
-    EXAM_ATTEMPTS ||--o| SUBMISSIONS : "memiliki kiriman"
-    EXAM_ATTEMPTS ||--o| GRADES : "dinilai"
-    USERS ||--o{ GRADES : "menilai (graded_by)"
-    USERS ||--o{ AUDIT_LOGS : "melakukan (actor_id)"
-
-    USERS {
-        bigint id PK
-        string name
-        string email UK "nullable"
-        string npm UK "nullable"
-        string role "dosen|mahasiswa"
-        bigint kelas_id FK "nullable"
-        string password
-        boolean must_change_password
-    }
-    KELAS {
-        bigint id PK
-        bigint dosen_id FK
-        string name
-        string subject
-        string class_code UK
-        boolean is_published
-    }
-    EXAM_SESSIONS {
-        bigint id PK
-        bigint kelas_id FK
-        string exam_code
-        int duration_minutes
-        string status "draft|open|closed"
-        timestamp opened_at
-        timestamp ends_at
-        int late_threshold_minutes
-    }
-    EXAM_ATTEMPTS {
-        bigint id PK
-        bigint exam_session_id FK
-        bigint user_id FK
-        timestamp started_at
-        string attendance_status
-        timestamp attendance_verified_at
-        int extra_minutes
-    }
-    SUBMISSIONS {
-        bigint id PK
-        bigint exam_attempt_id FK "UK"
-        string title
-        string live_url
-        string repo_url
-        string zip_path "nullable"
-        string zip_original_name "nullable"
-        int zip_size "nullable"
-        timestamp submitted_at
-    }
-    GRADES {
-        bigint id PK
-        bigint exam_attempt_id FK "UK"
-        int fungsi
-        int kode
-        int uiux
-        int kreatif
-        decimal total
-        text dosen_note "privat"
-        text student_comment "nullable"
-        bigint graded_by FK
-    }
-    AUDIT_LOGS {
-        bigint id PK
-        bigint actor_id FK "nullable"
-        string action
-        string auditable_type "nullable"
-        bigint auditable_id "nullable"
-        json meta "nullable"
-    }
+    USERS ||--o{ EVENTS : "menyelenggarakan"
+    USERS ||--o{ EVENT_REGISTRATIONS : "mendaftar"
+    EVENTS ||--o{ EVENT_REGISTRATIONS : "memiliki"
+    EVENT_REGISTRATIONS ||--o| SUBMISSIONS : "mengirim"
+    EVENT_REGISTRATIONS ||--o| SCORES : "dinilai"
+    USERS ||--o{ SCORES : "scored_by"
+    USERS ||--o{ AUDIT_LOGS : "actor_id"
 ```
-
-Catatan: relasi `USERS ||--o{ USERS` pada diagram di atas mewakili `kelas_id` (mahasiswa menunjuk kelas, kelas menunjuk dosen); untuk kejelasan penuh lihat cardinality di bagian 4.4. Diagram kelas UML ada di dokumen diagram.
 
 ### 4.3 Spesifikasi Tabel
 
-#### `users` (bawaan Laravel + migrasi `2026_12_18_092630_add_exam_fields_to_users_table`)
+#### 4.3.1 `users`
 
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `name` | varchar(255) | tidak | — | — |
-| `email` | varchar(255) | ya | null | unique (diubah nullable) |
-| `npm` | varchar(30) | ya | null | unique |
-| `role` | varchar(20) | tidak | `mahasiswa` | nilai aplikasi: `dosen`, `mahasiswa` |
-| `kelas_id` | bigint unsigned | ya | null | FK `kelas.id`, `nullOnDelete` |
-| `email_verified_at` | timestamp | ya | null | — |
-| `password` | varchar(255) | tidak | — | hash |
-| `must_change_password` | boolean | tidak | false | — |
-| `remember_token` | varchar(100) | ya | null | — |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| `id` | bigint unsigned | PK, auto increment |
+| `name` | varchar | wajib |
+| `email` | varchar | unik, nullable setelah migrasi; dipakai login penyelenggara |
+| `npm` | varchar(30) | unik, nullable; dipakai login peserta dan identitas peserta |
+| `role` | varchar(20) | default `peserta`; nilai `penyelenggara`/`peserta`; **tidak mass-assignable** |
+| `password` | varchar | hash bcrypt |
+| `must_change_password` | boolean | default `false`; memaksa ganti password |
+| `email_verified_at`, `remember_token`, `created_at`, `updated_at` | timestamps/string | bawaan Laravel |
 
-Index tambahan: unique `email`, unique `npm`, index FK `kelas_id` (dibuat oleh `foreignId`).
+#### 4.3.2 `events`
 
-#### `kelas` (migrasi `2026_12_18_092629_create_kelas_table`)
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| `id` | bigint unsigned | PK |
+| `penyelenggara_id` | bigint unsigned | FK `users.id`, cascade delete; dipaksa dari auth saat create |
+| `title` | varchar(150) | wajib |
+| `slug` | varchar(180) | unik; dibuat dari judul dan tidak berubah saat update |
+| `category` | varchar(40) | `Seminar`, `Workshop`, `Hackathon`, `Kompetisi`, `Bootcamp`, `Meetup` |
+| `description` | text | wajib, maks. 5000 |
+| `venue` | varchar(200) | wajib |
+| `mode` | varchar(20) | default `offline`; `offline`, `online`, `hybrid` |
+| `starts_at`, `ends_at` | datetime | wajib; `ends_at` setelah `starts_at` |
+| `registration_deadline` | datetime | wajib; sebelum atau sama dengan `starts_at` |
+| `quota` | unsigned integer | nullable; min 1, maks 100000 |
+| `status` | varchar(20) | default `draft`; `draft`, `published`, `ongoing`, `completed`, `cancelled` |
+| `event_code` | varchar(16) | unik; format `EVT-XXXXXX`; tidak berubah saat update |
+| `is_competition` | boolean | default `false` |
+| `submission_deadline` | timestamp | nullable; wajib bila `is_competition = true`; >= `starts_at` |
+| `is_result_published` | boolean | default `false`; dapat ditoggle untuk event kompetisi |
+| `checkin_code` | varchar(16) | nullable; format `CHK-XXXXXX` |
+| `checkin_opened_at`, `checkin_closes_at` | timestamp | nullable; acuan terlambat dan batas check-in |
+| `late_threshold_minutes` | unsigned smallint | default 15; 1–240 |
+| `created_at`, `updated_at` | timestamps | bawaan |
 
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `dosen_id` | bigint unsigned | tidak | — | FK `users.id`, `cascadeOnDelete` |
-| `name` | varchar(100) | tidak | — | — |
-| `subject` | varchar(150) | tidak | — | — |
-| `class_code` | varchar(16) | tidak | — | unique |
-| `is_published` | boolean | tidak | false | — |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
+Indeks: `penyelenggara_id + status`, `status + starts_at`.
 
-Index: `(dosen_id, name)`. Alasan `cascadeOnDelete` dosen: kelas tidak bermakna tanpa dosen pengampu; penghapusan dosen (jarang, via DB/Artisan) akan menghapus kelas beserta turunannya.
+#### 4.3.3 `event_registrations`
 
-#### `exam_sessions` (migrasi `2026_12_18_092631_create_exam_sessions_table`)
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| `id` | bigint unsigned | PK |
+| `event_id` | bigint unsigned | FK `events.id`, cascade delete |
+| `user_id` | bigint unsigned | FK `users.id`, cascade delete |
+| `ticket_code` | varchar(20) | unik; format `TIX-XXXXXXXX` |
+| `status` | varchar(20) | default `confirmed`; `confirmed`, `cancelled` |
+| `registered_at` | datetime | waktu daftar |
+| `cancelled_at` | timestamp | nullable |
+| `checked_in_at` | timestamp | nullable; diisi saat check-in atau status `hadir`/`terlambat` |
+| `attendance_status` | varchar(30) | default `belum_hadir`; `belum_hadir`, `hadir`, `terlambat`, `tidak_hadir`, `izin` |
+| `attendance_verified_at` | timestamp | nullable; hanya diubah endpoint verifikasi |
+| `created_at`, `updated_at` | timestamps | bawaan |
 
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `kelas_id` | bigint unsigned | tidak | — | FK `kelas.id`, `cascadeOnDelete` |
-| `exam_code` | varchar(16) | tidak | — | format `UAS-XXXXXX` (dibuat aplikasi) |
-| `duration_minutes` | smallint unsigned | tidak | — | 1–1440 |
-| `status` | varchar(20) | tidak | `draft` | `draft` / `open` / `closed` |
-| `opened_at` | timestamp | ya | null | — |
-| `ends_at` | timestamp | ya | null | — |
-| `late_threshold_minutes` | tinyint unsigned | tidak | 10 | — |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
+Constraint: unik `event_id + user_id`; indeks `user_id + status` dan `event_id + status`.
 
-Index: `(kelas_id, status)`. Aturan satu sesi open per kelas ditegakkan di `SessionController::open` (tidak memakai partial unique index karena portabilitas SQLite/MySQL).
+#### 4.3.4 `submissions`
 
-#### `exam_attempts` (migrasi `2026_12_18_092632_create_exam_attempts_table`)
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| `id` | bigint unsigned | PK |
+| `event_registration_id` | bigint unsigned | FK `event_registrations.id`, unik, cascade delete |
+| `title` | varchar(150) | wajib |
+| `description` | text | nullable, maks. 1000 |
+| `live_url` | varchar(500) | wajib `http://`/`https://` |
+| `repo_url` | varchar(500) | wajib `http://`/`https://` |
+| `zip_path` | varchar | nullable; path relatif di disk `local` |
+| `zip_original_name` | varchar | nullable; nama asli berkas |
+| `zip_size` | unsigned integer | nullable; ukuran byte, maks. 10 MB |
+| `submitted_at` | datetime | waktu kirim/perbarui |
+| `created_at`, `updated_at` | timestamps | bawaan |
 
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `exam_session_id` | bigint unsigned | tidak | — | FK `exam_sessions.id`, `cascadeOnDelete` |
-| `user_id` | bigint unsigned | tidak | — | FK `users.id`, `cascadeOnDelete` |
-| `started_at` | timestamp | ya | null | — |
-| `attendance_status` | varchar(30) | tidak | `belum_mulai` | `belum_mulai`, `hadir`, `terlambat`, `tidak_hadir`, `izin_sakit` |
-| `attendance_verified_at` | timestamp | ya | null | — |
-| `extra_minutes` | smallint unsigned | tidak | 0 | 0–track |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
+#### 4.3.5 `scores`
 
-Constraint: unique `(exam_session_id, user_id)`; index `(user_id, attendance_status)`.
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| `id` | bigint unsigned | PK |
+| `event_registration_id` | bigint unsigned | FK `event_registrations.id`, unik, cascade delete |
+| `innovation` | unsigned tinyint | 0–100 (bobot 25%) |
+| `functionality` | unsigned tinyint | 0–100 (bobot 35%) |
+| `code_quality` | unsigned tinyint | 0–100 (bobot 20%) |
+| `presentation` | unsigned tinyint | 0–100 (bobot 20%) |
+| `total` | decimal(5,2) | dihitung server |
+| `private_note` | text | nullable; **privat penilai** |
+| `participant_feedback` | text | nullable; boleh tampil setelah publikasi |
+| `scored_by` | bigint unsigned | FK `users.id`, cascade delete |
+| `created_at`, `updated_at` | timestamps | bawaan |
 
-#### `submissions` (migrasi `2026_12_18_092633_create_submissions_table`)
+#### 4.3.6 `audit_logs`
 
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `exam_attempt_id` | bigint unsigned | tidak | — | FK `exam_attempts.id`, `cascadeOnDelete`, unique |
-| `title` | varchar(150) | tidak | — | — |
-| `live_url` | varchar(500) | tidak | — | `http`/`https` |
-| `repo_url` | varchar(500) | tidak | — | `http`/`https` |
-| `zip_path` | varchar(255) | ya | null | path disk privat |
-| `zip_original_name` | varchar(255) | ya | null | — |
-| `zip_size` | int unsigned | ya | null | byte, maks 10 MB divalidasi aplikasi |
-| `submitted_at` | timestamp | tidak | — | — |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| `id` | bigint unsigned | PK |
+| `actor_id` | bigint unsigned | FK `users.id`, nullable, `nullOnDelete` |
+| `action` | varchar(100) | mis. `checkin.opened`, `checkin.code_rotated`, `checkin.extended`, `checkin.closed`, `account.password_reset` |
+| `auditable_type` | varchar(150) | nama model target |
+| `auditable_id` | bigint unsigned | id target |
+| `meta` | json | nullable; metadata tindakan |
+| `created_at`, `updated_at` | timestamps | bawaan |
 
-#### `grades` (migrasi `2026_12_18_092634_create_grades_table`)
-
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `exam_attempt_id` | bigint unsigned | tidak | — | FK `exam_attempts.id`, `cascadeOnDelete`, unique |
-| `fungsi` | tinyint unsigned | tidak | — | 0–100 (validasi) |
-| `kode` | tinyint unsigned | tidak | — | 0–100 (validasi) |
-| `uiux` | tinyint unsigned | tidak | — | 0–100 (validasi) |
-| `kreatif` | tinyint unsigned | tidak | — | 0–100 (validasi) |
-| `total` | decimal(5,2) | tidak | — | hasil hitung server |
-| `dosen_note` | text | ya | null | privat |
-| `student_comment` | text | ya | null | tampil ke mahasiswa |
-| `graded_by` | bigint unsigned | tidak | — | FK `users.id`, `cascadeOnDelete` |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
-
-#### `audit_logs` (migrasi `2026_12_18_092635_create_audit_logs_table`)
-
-| Kolom | Tipe | Null | Default | Constraint |
-| --- | --- | :---: | --- | --- |
-| `id` | bigint unsigned | tidak | auto | PK |
-| `actor_id` | bigint unsigned | ya | null | FK `users.id`, `nullOnDelete` |
-| `action` | varchar(100) | tidak | — | — |
-| `auditable_type` | varchar(150) | ya | null | — |
-| `auditable_id` | bigint unsigned | ya | null | — |
-| `meta` | json | ya | null | — |
-| `created_at`, `updated_at` | timestamp | ya | null | — |
-
-Index: `(auditable_type, auditable_id)`.
-
-Tabel framework yang ikut migrasi tetapi bukan tabel domain: `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `sessions`, `password_reset_tokens`, `migrations`.
+Indeks: `auditable_type + auditable_id`.
 
 ### 4.4 Kardinalitas Relasi
 
-| Relasi | Kardinalitas | Penjelasan |
+| Relasi | Kardinalitas | Catatan |
 | --- | --- | --- |
-| User (dosen) → Kelas | 1 : N | `kelas.dosen_id`; satu dosen mengampu banyak kelas, satu kelas satu dosen |
-| Kelas → User (mahasiswa) | 1 : N | `users.kelas_id`; satu kelas banyak mahasiswa, satu mahasiswa terdaftar pada satu kelas |
-| Kelas → ExamSession | 1 : N | satu kelas memiliki riwayat banyak sesi ujian; hanya satu yang boleh `open` |
-| ExamSession → ExamAttempt | 1 : N | satu sesi banyak attempt; setiap mahasiswa maksimal satu attempt per sesi |
-| User (mahasiswa) → ExamAttempt | 1 : N | satu mahasiswa memiliki attempt di banyak sesi |
-| ExamAttempt → Submission | 1 : 0..1 | `exam_attempt_id` unik; attempt punya paling banyak satu kiriman yang dapat diperbarui |
-| ExamAttempt → Grade | 1 : 0..1 | `exam_attempt_id` unik; attempt punya paling banyak satu nilai |
-| User (dosen) → Grade | 1 : N | `grades.graded_by`; satu dosen menilai banyak attempt |
-| User → AuditLog | 1 : N | `audit_logs.actor_id`; aktor dapat terhapus (`nullOnDelete`), log tetap ada |
+| `users` → `events` | 1 : N | Satu penyelenggara memiliki banyak event |
+| `users` → `event_registrations` | 1 : N | Satu peserta banyak pendaftaran; unik per event |
+| `events` → `event_registrations` | 1 : N | Satu event banyak pendaftaran |
+| `event_registrations` → `submissions` | 1 : 0..1 | Satu pendaftaran maksimal satu karya |
+| `event_registrations` → `scores` | 1 : 0..1 | Satu pendaftaran maksimal satu skor |
+| `users` → `scores` | 1 : N | Satu penyelenggara dapat memberi banyak skor (`scored_by`) |
+| `users` → `audit_logs` | 1 : N | Satu aktor memiliki banyak catatan audit |
 
 ### 4.5 Enum dan Nilai Status
 
-| Domain | Nilai | Label / Arti | Transisi yang diizinkan |
-| --- | --- | --- | --- |
-| `users.role` | `dosen` | Dosen | Dibuat via Artisan/seeder; tidak dapat diubah dari form |
-| `users.role` | `mahasiswa` | Mahasiswa | Dibuat via register publik; tidak dapat diubah dari form |
-| `exam_sessions.status` | `draft` | Draf (default DB; alur UI langsung membuat `open`) | Tidak dipakai di UI saat ini |
-| `exam_sessions.status` | `open` | Sesi ujian dibuka | `open` → `closed` melalui **Tutup Ujian**; rotasi/perpanjangan hanya saat `open` |
-| `exam_sessions.status` | `closed` | Sesi ujian ditutup | Final; tidak ada rute untuk membuka kembali sesi yang sudah ditutup |
-| `exam_attempts.attendance_status` | `belum_mulai` | Belum Mulai | `belum_mulai` → `hadir`/`terlambat` saat mulai; dosen dapat mengubah eksplisit ke `hadir`, `terlambat`, `tidak_hadir`, `izin_sakit` |
-| `exam_attempts.attendance_status` | `hadir` | Hadir | Diubah dosen ke status eksplisit lain |
-| `exam_attempts.attendance_status` | `terlambat` | Terlambat | Diubah dosen ke status eksplisit lain |
-| `exam_attempts.attendance_status` | `tidak_hadir` | Tidak Hadir | Diubah dosen ke status eksplisit lain |
-| `exam_attempts.attendance_status` | `izin_sakit` | Izin/Sakit | Diubah dosen ke status eksplisit lain |
-| `kelas.is_published` | `false` / `true` | Nilai belum / sudah dipublikasikan | Dosen dapat menyalakan dan menarik kembali kapan saja |
+| Kolom | Nilai |
+| --- | --- |
+| `users.role` | `penyelenggara`, `peserta` |
+| `events.mode` | `offline`, `online`, `hybrid` |
+| `events.status` | `draft`, `published`, `ongoing`, `completed`, `cancelled` |
+| `events.category` | `Seminar`, `Workshop`, `Hackathon`, `Kompetisi`, `Bootcamp`, `Meetup` |
+| `event_registrations.status` | `confirmed`, `cancelled` |
+| `event_registrations.attendance_status` | `belum_hadir`, `hadir`, `terlambat`, `tidak_hadir`, `izin` |
 
 ## 5. Rancangan Proses
 
-### 5.1 Alur Autentikasi dan Pengalihan Dasbor
+### 5.1 Autentikasi dan Pengalihan Dasbor
 
-1. Guest mengakses `/login` atau `/register`; jika sudah login, middleware `guest` mengalihkan ke `/dashboard`.
-2. Login: `LoginRequest` memvalidasi `identifier` dan `password`, mengecek RateLimiter (5 percobaan/60 detik), menentukan field `email` atau `npm` berdasarkan format email, lalu `Auth::login` dan `session()->regenerate()`.
-3. Jika `must_change_password=true`, redirect ke `password.change`; middleware `EnsurePasswordChanged` menahan halaman lain sampai password diganti.
-4. `/dashboard` mengarahkan dosen ke `/dosen` dan mahasiswa ke `/mahasiswa`.
-5. Logout: `auth()->logout()`, `session()->invalidate()`, `session()->regenerateToken()`, redirect ke login dengan `auth` middleware dan konfirmasi Alpine.
+1. `LoginRequest` menentukan field login: email bila identifier valid sebagai email, selain itu `npm`. Rate limit 5 percobaan/60 detik per `identifier|ip`.
+2. Kredensial valid → `Auth::login` + sesi diregenerasi → bila `must_change_password` diarahkan ke ganti password, selain itu ke `/dashboard`.
+3. `/dashboard` mengarahkan penyelenggara ke `/penyelenggara` dan peserta ke `/peserta`.
+4. Logout memanggil `guard('web')->logout()`, menginvalidasi sesi, dan meregenerasi token CSRF.
+5. Registrasi publik memvalidasi email/NPM unik serta password (min. 8, konfirmasi), membuat user, lalu `forceFill(['role' => 'peserta', 'must_change_password' => false])`.
 
-Kegagalan: kredensial salah → error validasi `identifier`; terlalu banyak percobaan → `trans('auth.throttle')`; guest ke area terproteksi → redirect `login`; peran salah → 403.
+### 5.2 Pendaftaran Event dan Tiket
 
-### 5.2 Alur Transaksi Inti (Mulai Ujian → Pengumpulan)
+1. `EventRegistrationService::register` memeriksa `registrationOpen()` (`status = published` dan `now <= registration_deadline`).
+2. Memeriksa kuota: `activeRegistrations()->count() >= quota` ditolak bila kuota tidak null.
+3. Bila ada baris pendaftaran lama untuk `event_id + user_id` dan masih `confirmed`, ditolak; bila `cancelled`, baris diaktifkan ulang dengan `ticket_code` baru, `registered_at = now()`, data check-in/kehadiran direset.
+4. `CodeService::ticketCode()` menghasilkan `TIX-XXXXXXXX` unik; transaksi basis data menjaga konsistensi.
+5. `cancel` hanya mengizinkan pembatalan bila pendaftaran aktif, belum check-in, `now < starts_at`, dan status event bukan `ongoing`/`completed`/`cancelled`.
 
-1. Mahasiswa membuka `/mahasiswa`; jika kelas punya sesi (prioritas `open` terbaru, lalu sesi terbaru), diarahkan ke `/mahasiswa/ujian/{session}`.
-2. `UjianController@show` memeriksa `ExamSessionPolicy@view` (kelas sama), memuat attempt milik pengguna, dan menampilkan state lobi/aktif/terkunci.
-3. `POST /mahasiswa/ujian/{session}/start`: `StartExamRequest` memeriksa role, format `exam_code`, dan RateLimiter 5 percobaan/60 detik. `ExamTimerService::start` memeriksa sesi open, `hash_equals` kode, dan sisa waktu > 0. Dalam transaksi, attempt `firstOrCreate` lalu diisi `started_at` dan status `hadir`/`terlambat` (idempoten bila sudah mulai).
-4. Halaman aktif menampilkan timer dari `remainingSecondsFor($attempt)` dan form pengumpulan.
-5. `POST /mahasiswa/pengumpulan/{attempt}`: `SubmissionRequest` memvalidasi judul, URL `http`/`https`, ZIP `.zip` maks 10 MB; Policy `updateOwn` memeriksa pemilik dan sesi open; controller mengecek ulang `started_at`, sesi open, dan sisa waktu > 0 sebelum menyimpan file. File disimpan privat dengan nama acak. `ExamTimerService::submit` melakukan `updateOrCreate` submission di transaksi.
-6. Kegagalan: kode salah/sesi tutup/waktu habis → 422 dengan pesan; URL tidak aman/file salah → error validasi; attempt milik orang lain → 403.
+### 5.3 Check-in Kehadiran
 
-### 5.3 Alur Pengelolaan dan Verifikasi Dosen
+1. `CheckinService::open` mensyaratkan status event `published`/`ongoing` dan check-in belum terbuka; membuat kode `CHK-XXXXXX` unik, mengisi `checkin_opened_at = now()`, `checkin_closes_at = now() + duration`, `late_threshold_minutes`, dan status event `ongoing`; dicatat di audit `checkin.opened`.
+2. `CheckinService::checkIn` memeriksa pendaftaran aktif, check-in terbuka, dan kode cocok (`hash_equals`, case-insensitive). Bila sudah check-in, kembalikan data tanpa perubahan. Bila belum, dalam transaksi mengisi `checked_in_at = now()` dan `attendance_status = terlambat` bila `now > checkin_opened_at + late_threshold_minutes`, selain itu `hadir`.
+3. `rotate` hanya saat check-in terbuka; kode baru unik dibuat dan kode lama langsung tidak berlaku; audit `checkin.code_rotated`.
+4. `extend` menambah `checkin_closes_at` (1–240 menit per aksi); audit `checkin.extended`.
+5. `close` mengosongkan `checkin_code` dan mengisi `checkin_closes_at = now()`; audit `checkin.closed`.
+6. Rate limit check-in 5 percobaan/60 detik per `user_id|ip` sebelum service dipanggil.
 
-1. Dosen membuat kelas (`KelasController@store`): `dosen_id` diambil dari auth, kode kelas dari `ExamCodeService::classesCode()` (format `KLS-XXXXXX`).
-2. Dosen membuka sesi (`SessionController@open`): Policy `update` kelas, cek tidak ada sesi open, buat `exam_sessions` + AuditLog `session.open`, redirect ke mode proyektor.
-3. Dosen memantau (`MonitoringController@index`) dan memberi extra time per attempt/kelas; mengubah kehadiran lewat `setAttendance`; verifikasi lewat `verify`; setiap aksi memeriksa Policy `manage` dan mencatat status.
-4. Dosen menilai (`NilaiController@store`): Policy `manage` attempt, `GradeRequest` 0–100, `GradingService::calculate`, `Grade::updateOrCreate`, flash total.
-5. Dosen memublikasikan nilai (`KelasController@publish`) untuk membuka tampilan nilai mahasiswa; export Excel memakai `RekapKelasExport`.
-6. Kegagalan: dosen bukan pemilik → 403; sesi ganda → error `session`; nilai di luar rentang → error validasi; export/unduh milik orang lain → 403.
+### 5.4 Pemantauan dan Kehadiran
 
-### 5.4 Transisi Status Sesi dan Attempt
+- `MonitoringController::index` memuat pendaftaran `confirmed` beserta `user`, `submission`, `score`.
+- `MonitoringController::status` mengembalikan JSON status event, `checkin_open`, `closed`, `remaining_seconds`, dan `counts` (`registered`, `checked_in`, `submitted`, `scored`) dengan `Cache-Control: no-store`.
+- `setAttendance` menetapkan `attendance_status` valid dan menyinkronkan `checked_in_at` (diisi untuk `hadir`/`terlambat`, dikosongkan untuk status lain).
+- `verify` hanya membalik `attendance_verified_at` tanpa menyentuh `attendance_status`.
+- `removeRegistration` mengubah status menjadi `cancelled` dan mengisi `cancelled_at`.
 
-| Status awal | Aksi | Status akhir | Aktor | Syarat |
-| --- | --- | --- | --- | --- |
-| (baru) | Buka Ujian Sekarang | `exam_sessions.status=open` | Dosen pemilik | Tidak ada sesi open di kelas; durasi 1–1440 |
-| `open` | Ganti Kode Ujian | `open` (kode berubah) | Dosen pemilik | Sesi masih open |
-| `open` | +15 Menit / perpanjangan | `open` (`duration_minutes`, `ends_at` bertambah) | Dosen pemilik | Sesi masih open |
-| `open` | Tutup Ujian | `closed` | Dosen pemilik | — |
-| `closed` | Mulai ujian / kirim karya | Ditolak 422 | Mahasiswa | Sesi tidak open |
-| (belum ada attempt) | Mulai dengan kode benar | Attempt baru `hadir` atau `terlambat` | Mahasiswa kelas | Sesi open, kode cocok, sisa waktu > 0 |
-| Attempt ada tanpa `started_at` | Mulai dengan kode benar | `started_at` terisi; extra time dipertahankan | Mahasiswa kelas | Sesi open, kode cocok, sisa waktu efektif > 0 |
-| `belum_mulai`/`hadir`/`terlambat`/`tidak_hadir`/`izin_sakit` | Dosen menyimpan status | Status sesuai pilihan | Dosen pemilik | Status termasuk daftar valid |
-| `belum_mulai`/status lain | Verifikasi | Status tidak berubah; `attendance_verified_at` diisi/dikosongkan | Dosen pemilik | Attempt ada |
-| `open` | Waktu habis / sesi ditutup | Form pengumpulan terkunci | Sistem | `remainingSecondsFor <= 0` atau status bukan open |
+### 5.5 Pengumpulan Karya Kompetisi
 
-### 5.5 Transisi Nilai dan Publikasi
+1. `SubmissionController::store` memeriksa `EventRegistrationPolicy::updateOwn`, lalu memastikan pendaftaran aktif, event kompetisi, dan `canAcceptSubmission()` sebelum menyimpan file.
+2. `SubmissionRequest` memvalidasi judul, deskripsi, URL `http`/`https`, dan berkas `mimes:zip, max:10240` (10 MB).
+3. Bila ada ZIP, file disimpan dengan `storeAs('submissions/zip', Str::random(40).'.zip', 'local')` — nama acak 40 karakter di disk privat.
+4. `SubmissionService::store` menjalankan `updateOrCreate` per `event_registration_id` sehingga pengiriman ulang memperbarui karya tanpa duplikat.
+5. Unduhan ZIP melalui `SubmissionController::downloadZip` dengan `SubmissionPolicy::downloadZip` (hanya ada ZIP dan pengguna berhak melihat karya).
 
-| Status awal | Aksi | Status akhir | Aktor | Syarat |
-| --- | --- | --- | --- | --- |
-| Belum ada Grade | Simpan Nilai | Grade dibuat, `graded_by` = dosen | Dosen pemilik | Empat aspek valid 0–100 |
-| Grade ada | Simpan Nilai | Grade diperbarui (tetap satu baris) | Dosen pemilik | Empat aspek valid 0–100 |
-| `kelas.is_published=false` | Publikasikan Nilai Kelas | `true` | Dosen pemilik | — |
-| `kelas.is_published=true` | Tarik Publikasi Nilai | `false` | Dosen pemilik | — |
+### 5.6 Penilaian, Publikasi Hasil, dan Export
 
-### 5.6 Penegakan Aturan Bisnis
+1. `ScoreController::store` meminta `ScoreRequest` (empat komponen 0–100, catatan/umpan balik opsional), menghitung total dengan `ScoringService::calculate` (klamp 0–100, bobot 25/35/20/20, `round(..., 2)`), lalu `Score::updateOrCreate` per pendaftaran dengan `scored_by = auth id`.
+2. `publishResult` hanya untuk event kompetisi; toggle `is_result_published` dan menolak event nonkompetisi.
+3. `TicketController::show` memuat skor dengan kolom eksplisit tanpa `private_note` hanya bila kompetisi dan hasil sudah dipublikasikan.
+4. `HasilController::index` memilih pendaftaran `confirmed` pada event kompetisi `is_result_published = true`, memuat skor tanpa `private_note`, dan menyusun papan peringkat hanya dari kolom `total` + identitas peserta.
+5. `RekapEventExport` mengekspor pendaftaran `confirmed` dengan kolom nama, NPM/ID, email, kode tiket, status pendaftaran, kehadiran, waktu check-in, verifikasi, status karya, judul/URL karya, empat komponen skor, total, dan umpan balik peserta; `private_note` tidak diekspor.
 
-| BR | Aturan | Ditegakkan di | Konsekuensi jika dilanggar |
-| --- | --- | --- | --- |
-| BR-01 | Satu NPM satu akun | Unique index `users.npm`; `RegisterRequest` rule `unique` | Error validasi `npm` |
-| BR-02 | Register publik hanya mahasiswa; role tidak mass-assignable | `User::$fillable` (tanpa `role`), `RegisterRequest::registerUser` forceFill, `MakeDosen` | Role tetap `mahasiswa`; akun dosen tidak bisa dibuat via form |
-| BR-03 | Kode Kelas valid & unik | `RegisterRequest::withValidator`; unique index `kelas.class_code` | Error `Kode kelas tidak ditemukan.` |
-| BR-04 | Kode Kelas tidak berubah saat edit | `KelasController::update` hanya `name`, `subject` | Kode lama tetap |
-| BR-05 | Satu sesi open per kelas | `SessionController::open` cek `where('status','open')->exists()` | Error `session`; sesi baru tidak dibuat |
-| BR-06 | Kode ujian cocok & rotasi berlaku | `ExamTimerService::start` (`hash_equals`), `SessionController::rotate` | 422 `Kode ujian salah.`; kode lama ditolak |
-| BR-07 | Waktu dihitung server; pengumpulan terkunci | `ExamSession::remainingSecondsFor`, `ExamTimerService`, `ExamAttemptPolicy`, controller | 422 `Waktu ujian sudah habis...`; tombol nonaktif |
-| BR-08 | Terlambat > 10 menit | `ExamSession::isLateNow`, `ExamTimerService::start` | Status `terlambat` |
-| BR-09 | Extra time per attempt/kelas, termasuk sebelum mulai | `MonitoringController::extraTime`, `extraTimeClass`; `ExamTimerService::start` tidak mereset extra | Sisa waktu efektif bertambah |
-| BR-10 | Verifikasi tidak mengubah status | `MonitoringController::verify` | Status tetap; hanya `attendance_verified_at` berubah |
-| BR-11 | Otorisasi kepemilikan/lintas kelas | `KelasPolicy`, `ExamSessionPolicy`, `ExamAttemptPolicy`, `SubmissionPolicy`, `GradePolicy`; cek manual kelas di `AkunController`, `MonitoringController` | 403 `Akses ditolak.` / halaman 403 |
-| BR-12 | Batasan pengumpulan dan upload | `SubmissionRequest`, `PengumpulanController`, `ExamTimerService::submit` | Error validasi / 422; file tidak disimpan |
-| BR-13 | Nilai dihitung server & satu nilai per attempt | `GradeRequest`, `GradingService`, `Grade::updateOrCreate`, unique `grades.exam_attempt_id` | Error validasi; total dihitung ulang server |
-| BR-14 | Privasi catatan dosen & publikasi nilai | `Kelas::is_published`, query kolom eksplisit `Mahasiswa\NilaiController`, `RekapKelasExport` | Halaman terkunci; `dosen_note` tidak muncul di respons/export |
-| BR-15 | Reset password & aksi destruktif + audit | `AkunController`, `EnsurePasswordChanged`, `AuditLog`, FK cascade/nullOnDelete | Password sementara + flag wajib ganti; audit tercatat; akses dosen lain 403 |
+### 5.7 Reset Password Peserta
+
+`AkunController::resetPassword` memvalidasi `ResetPasswordRequest` (`npm` wajib ada), memeriksa target adalah `peserta` yang memiliki pendaftaran pada event milik penyelenggara, membuat password sementara acak, menyimpan hash, menandai `must_change_password = true`, mencatat audit `account.password_reset`, dan mengembalikan pesan berisi password sementara.
+
+### 5.8 Transisi Status Event
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> published : terbitkan
+    published --> draft : tarik ke draft
+    published --> ongoing : buka check-in
+    ongoing --> completed : selesaikan via edit event
+    published --> cancelled : batalkan via edit event
+    ongoing --> cancelled : batalkan via edit event
+    completed --> [*]
+    cancelled --> [*]
+```
+
+Catatan: `togglePublish` hanya mengizinkan `draft` ↔ `published`; `CheckinService::open` mengubah status menjadi `ongoing`; form edit event mengizinkan status `Event::STATUSES` untuk event yang sudah ada. Event `ongoing`/`completed`/`cancelled` tidak dapat dikembalikan ke `draft` melalui toggle publish.
 
 ## 6. Rancangan Antarmuka
 
 ### 6.1 Arah Design System
 
-| Aspek | Isi |
-| --- | --- |
-| Nama tema | **KRAFT EDITORIAL** |
-| Mood | tegas, editorial, praktis |
-| Mode | Terang berkertas (kraft/paper) dengan panel gelap kontras untuk proyektor, timer, dan CTA |
-| Palet utama | `kraft #C4A57B`, `kraftdark #A68459`, `paper #F7F5F0`, `ink #141210`, `volt #DDF216` |
-| Tipografi | Display **Anton** (uppercase, rapat), body **Plus Jakarta Sans**, label/data **JetBrains Mono** (semua di-bundle lokal) |
-| Inspirasi | Poster tipografi kampus, papan tulis praktikum, tiket/label teknis |
-| Alasan | Kontras tinggi untuk layar proyektor dan kelas, terasa seperti alat kerja praktikum, tidak generik |
+Tema **Kraft Editorial**: permukaan kertas kraft/paper, panel gelap `ink`, satu aksen `volt` untuk fokus utama, hard shadow offset tanpa blur, sudut tanpa radius, tipografi display Anton, body Plus Jakarta Sans, dan mono JetBrains Mono. Token di `resources/css/app.css`:
 
-Detail token, komponen, aturan "jangan", dan checklist ada di `DESIGN.md`.
+| Token | Nilai | Pemakaian |
+| --- | --- | --- |
+| `kraft` | `#C4A57B` | Latar halaman |
+| `kraftdark` | `#A68459` | Aksen permukaan kraft gelap |
+| `paper` | `#F7F5F0` | Kartu, panel konten, header |
+| `ink` | `#141210` | Teks, border, panel gelap proyektor/timer |
+| `volt` | `#DDF216` | Aksen utama, tombol primer, fokus, highlight |
+| `shadow-hard` | `4px 4px 0 #141210` | Kartu utama |
+| `shadow-hard-sm` | `2px 2px 0 #141210` | Tombol dan flash |
+| `shadow-hard-lg` | `6px 6px 0 #141210` | Kartu auth, modal, kode proyektor |
+
+Aturan: tanpa `rounded-*`, tanpa gradient/blur shadow, tanpa CDN (font via `@fontsource`), status selalu berteks, `bg-volt` hanya satu aksi utama per layar, danger hanya untuk aksi destruktif/error.
 
 ### 6.2 Layout dan Komponen
 
-- **Layout publik/umum** (`resources/views/layouts/app.blade.php`): header sticky berisi logo `RUANG NGODING`, nama + badge peran, tombol `Keluar`/`Masuk`; flash message `session('status')` dengan dismiss otomatis 3 detik; `main#konten`; footer identitas dan rumus rubrik. Layout ini dipakai semua halaman (publik, auth, dosen, mahasiswa, error).
-- **Kartu auth**: kartu `bg-paper border-2 border-ink shadow-hard-lg` di tengah, header gelap/volt, form satu kolom.
-- **Dasbor dosen**: header panel + tombol `+ Buat Kelas Baru`, grid kartu kelas 1–3 kolom.
-- **Detail kelas**: kartu ringkasan + 4 stat card (Terdaftar, Sesi Ujian, Sesi Open, Nilai), panel aksi, tabel riwayat sesi dan akun mahasiswa dengan `overflow-x-auto`.
-- **Monitoring**: tabel lebar `min-w-[960px]` dalam `overflow-x-auto`, kolom aksi dan nilai; polling 12 detik.
-- **Ruang ujian**: kartu identitas, panel timer gelap, banner sukses kirim, form pengumpulan.
-- **Mode proyektor**: panel gelap penuh, kode besar, timer besar, tombol aksi.
-- **Komponen berulang saat ini** berupa kelas utilitas (belum semua diekstrak menjadi komponen Blade): tombol primer `bg-volt border-2 border-ink shadow-hard-sm`, tombol sekunder `bg-white border-2 border-ink`, tombol gelap `bg-ink text-paper`, badge `font-mono text-[10px] px-2 py-0.5 border border-ink`, input `bg-white border-2 border-ink`, kartu `bg-paper border-2 border-ink shadow-hard`, flash `bg-volt border-2 border-ink shadow-hard-sm`. Inventaris komponen yang disarankan untuk refactor berikutnya dicatat di tahap 03.
+- Header sticky dengan wordmark `EVENT RuangCoding`, pill pengguna, badge peran, tombol keluar; tanpa sidebar.
+- Kartu utama `bg-paper border-2 border-ink shadow-hard`, kartu auth dengan header `bg-ink text-paper`, tabel dibungkus `overflow-x-auto`, form dengan label mono uppercase, input `border-2 border-ink`, pesan error `text-rose-700`.
+- Flash message `bg-volt` auto-dismiss 3 detik dengan tombol tutup berlabel; modal konfirmasi logout `role="dialog"`, `aria-modal="true"`.
+- Mode proyektor memakai panel `bg-ink` dengan kode check-in besar `font-mono`, timer server, dan statistik peserta.
+- Halaman error 403/404/500 memakai kartu paper dengan badge kode error dan CTA kembali ke beranda.
 
 ### 6.3 Inventaris Halaman
 
-| No | Halaman | Rute | Peran | Komponen kunci |
+| # | Halaman | File Blade | Aktor | Isi Utama |
 | ---: | --- | --- | --- | --- |
-| 1 | Beranda publik | `GET /` (`home`) | Pengunjung publik | Hero tipografi, 3 kartu informasi, tabel rubrik 4 aspek, langkah 1-2-3, aturan ujian, CTA |
-| 2 | Login | `GET /login` (`login`) | Guest | Kartu auth, input identifier/password, remember, error validasi |
-| 3 | Registrasi mahasiswa | `GET /register` (`register`) | Guest | Kartu auth, 5 field, error validasi, tautan login |
-| 4 | Ganti password wajib | `GET /password/ganti` (`password.change`) | Dosen/Mahasiswa | Kartu auth, peringatan, 3 field password |
-| 5 | Dasbor dosen | `GET /dosen` (`dosen.dashboard`) | Dosen | Header panel, tombol buat kelas, kartu kelas, state kosong |
-| 6 | Form buat kelas | `GET /dosen/kelas/create` (`dosen.kelas.create`) | Dosen | Form 2 field, info kode otomatis |
-| 7 | Form edit kelas | `GET /dosen/kelas/{kelas}/edit` (`dosen.kelas.edit`) | Dosen pemilik | Form 2 field, tombol Batal/Simpan |
-| 8 | Detail kelas | `GET /dosen/kelas/{kelas}` (`dosen.kelas.show`) | Dosen pemilik | Kartu kelas + salin kode, 4 stat card, aksi kelas, panel buka sesi, 2 tabel |
-| 9 | Mode proyektor | `GET /dosen/sesi/{session}/projector` (`dosen.sesi.projector`) | Dosen pemilik | Kode ujian besar, timer server, tombol ganti kode/+15/tutup |
-| 10 | Pemantauan & penilaian | `GET /dosen/sesi/{session}/monitoring` (`dosen.monitoring.index`) | Dosen pemilik | Tabel mahasiswa, kehadiran, pengumpulan, extra time, nilai, aksi |
-| 11 | Form penilaian | `GET /dosen/attempt/{attempt}/nilai` (`dosen.nilai.create`) | Dosen pemilik | Info kiriman, 4 input aspek, preview total Alpine, 2 textarea, simpan |
-| 12 | Dasbor mahasiswa (menunggu) | `GET /mahasiswa` (`mahasiswa.dashboard`) | Mahasiswa | Kartu identitas, panel gelap menunggu ujian, tautan nilai |
-| 13 | Lobby ujian (belum mulai / sesi tutup) | `GET /mahasiswa/ujian/{session}` (`mahasiswa.ujian.show`) | Mahasiswa kelas | Kartu identitas, form kode ujian, state belum dibuka/ditutup |
-| 14 | Ruang ujian aktif / terkunci | `GET /mahasiswa/ujian/{session}` (state setelah mulai) | Mahasiswa kelas | Badge kehadiran, timer server, banner kirim, form judul/URL/ZIP |
-| 15 | Daftar nilai terkunci | `GET /mahasiswa/nilai` (`mahasiswa.nilai.index`) | Mahasiswa kelas | Kartu pesan "Nilai belum dipublikasikan oleh dosen." |
-| 16 | Daftar nilai dipublikasikan | `GET /mahasiswa/nilai` (state `is_published=true`) | Mahasiswa kelas | Kartu nilai pribadi, 4 komponen, komentar, tabel teman sekelas |
-| 17 | Halaman 403 | error view 403 | Semua | Kartu error, badge `ERROR // 403`, pesan, CTA beranda |
-| 18 | Halaman 404 | error view 404 | Semua | Kartu error, badge `ERROR // 404`, pesan, CTA beranda |
-| 19 | Halaman 500 | error view 500 | Semua | Kartu error, badge `ERROR // 500`, pesan, CTA beranda |
+| 1 | Beranda | `landing.blade.php` | Publik | Hero, statistik, event unggulan, CTA masuk/daftar |
+| 2 | Katalog event | `events/index.blade.php` | Publik | Filter `q`/kategori, kartu event, jumlah peserta |
+| 3 | Detail event | `events/show.blade.php` | Publik/Peserta | Info event, pendaftaran, papan peringkat terpublikasi |
+| 4 | Login | `auth/login.blade.php` | Guest | Identifier NPM/email + password |
+| 5 | Registrasi peserta | `auth/register.blade.php` | Guest | Nama, email, NPM opsional, password |
+| 6 | Ganti password | `auth/password-change.blade.php` | Auth | Password saat ini, password baru + konfirmasi |
+| 7 | Dasbor penyelenggara | `penyelenggara/dashboard.blade.php` | Penyelenggara | Daftar event miliknya, statistik, CTA buat event |
+| 8 | Buat event | `penyelenggara/event/create.blade.php` | Penyelenggara | Form event + opsi kompetisi |
+| 9 | Edit event | `penyelenggara/event/edit.blade.php` | Penyelenggara | Form ubah event (slug/kode tetap) |
+| 10 | Detail event penyelenggara | `penyelenggara/event/show.blade.php` | Penyelenggara | Statistik, kontrol publikasi, check-in, monitoring, export, daftar peserta |
+| 11 | Proyektor check-in | `penyelenggara/checkin/projector.blade.php` | Penyelenggara | Kode `CHK-XXXXXX`, timer server, statistik, kontrol rotasi/perpanjang/tutup |
+| 12 | Monitoring peserta | `penyelenggara/monitoring/index.blade.php` | Penyelenggara | Tabel peserta, kehadiran, verifikasi, karya, ZIP, aksi |
+| 13 | Form penilaian | `penyelenggara/skor/form.blade.php` | Penyelenggara | Empat komponen skor, preview total, catatan privat, umpan balik |
+| 14 | Dasbor peserta | `peserta/dashboard.blade.php` | Peserta | Tiket aktif, rekomendasi event, tautan hasil |
+| 15 | Tiket digital | `peserta/tiket/show.blade.php` | Peserta | Kode tiket, status, check-in, form karya, hasil terpublikasi |
+| 16 | Hasil peserta | `peserta/hasil/index.blade.php` | Peserta | Skor pribadi, umpan balik, papan peringkat tanpa catatan privat |
+| 17 | Error 403 | `errors/403.blade.php` | Semua | Akses ditolak |
+| 18 | Error 404 | `errors/404.blade.php` | Semua | Halaman tidak ditemukan |
+| 19 | Error 500 | `errors/500.blade.php` | Semua | Gangguan server |
 
 ### 6.4 Responsif dan Aksesibilitas
 
-| Lebar | Perilaku |
-| --- | --- |
-| 375 px | Satu kolom; header membungkus nama/badge/tombol; padding `px-4`; form satu kolom; tabel lebar discroll horizontal (`overflow-x-auto`); kartu dan tombol tetap dapat disentuh |
-| 768 px | Grid 2 kolom untuk kartu dasbor/landing; kartu auth tetap terpusat; tabel lebar discroll bila perlu |
-| 1280 px | Container `max-w-7xl`; grid 3–4 kolom; tabel monitoring/sesi tampil penuh; mode proyektor memakai teks besar |
-
-Aksesibilitas yang diterapkan: `lang="id"`, skip link "Lewati ke konten utama", `main#konten`, fokus keyboard terlihat melalui `:focus-visible` (outline ink + ring volt), tombol logout memiliki dialog `role="dialog"` + `aria-modal`, tombol tutup flash berlabel, teks status tidak hanya bergantung pada warna (badge berteks `HADIR`, `TERLAMBAT`, `SUDAH`, `BELUM`, `TUTUP`, `UJIAN OPEN`). Catatan keterbatasan: sebagian kecil tombol aksi di tabel memiliki tinggi di bawah 44 px dan beberapa label form belum memakai atribut `for`/`id` eksplisit; hal ini dicatat sebagai rekomendasi perbaikan di laporan pengujian.
+- Breakpoint 375 px: header membungkus, grid satu kolom, tabel discroll horizontal (`overflow-x-auto`), tombol form penuh.
+- Breakpoint 768 px (`sm`): kartu dasbor 2 kolom, label/tombol membesar.
+- Breakpoint 1280 px (`lg`): container `max-w-7xl`, kartu 3–4 kolom, kode proyektor membesar.
+- `lang="id"`, skip link `Lewati ke konten utama`, fokus keyboard terlihat (`outline 3px ink + ring volt`), status berteks, modal logout dapat ditutup `Escape`, tombol ikon memiliki `aria-label`.
 
 ## 7. Rancangan Keamanan
 
-| Lapisan | Implementasi | Yang dilindungi |
-| --- | --- | --- |
-| Autentikasi | Session Laravel, `Auth::login`, regenerasi sesi, hash bcrypt | Akun dan sesi pengguna |
-| Otorisasi peran | Middleware `role:dosen` / `role:mahasiswa` via `EnsureRole` | Area dosen dan area mahasiswa |
-| Kepemilikan | Policy: `KelasPolicy`, `ExamSessionPolicy`, `ExamAttemptPolicy`, `SubmissionPolicy`, `GradePolicy`; cek manual di `AkunController` dan `MonitoringController` | Data kelas, sesi, attempt, ZIP, nilai, akun mahasiswa |
-| Validasi | Form Request untuk login, register, ganti password, kelas, buka sesi, kehadiran, extra time, mulai ujian, pengumpulan, nilai, reset password | Input pengguna dan aturan domain |
-| Rate limit | Login 5 percobaan/60 detik per identifier+IP; kode ujian 5 percobaan/60 detik per user+IP | Brute force kredensial dan kode ujian |
-| CSRF | Middleware `web` + `@csrf` pada semua form | Form write |
-| Upload | Validasi `mimes:zip`, `max:10240`, penyimpanan disk privat `local`, nama acak 40 karakter, unduh via Policy | File ZIP dan akses file |
-| Mass assignment | `$fillable` eksplisit; `role` tidak fillable; `dosen_id`, `graded_by`, `actor_id` dari auth | Eskalasi peran dan manipulasi pemilik |
-| Header keamanan | `SecurityHeaders`: CSP, XFO `SAMEORIGIN`, XCTO `nosniff`, Referrer-Policy, HSTS saat HTTPS | Clickjacking, MIME sniffing, injeksi script, referrer bocor |
-| Output escaping | Blade `{{ }}`; URL eksternal memakai `rel="noopener noreferrer"`; tidak ada `{!! !!}` untuk input user | XSS dan tabnabbing |
-| Privasi | Query kolom eksplisit pada nilai mahasiswa, `dosen_note` tidak diekspor, halaman nilai terkunci sebelum publikasi | Kebocoran catatan privat dan nilai |
+### 7.1 Lapisan Otorisasi
 
-Risiko dan mitigasi: **IDOR** → Policy + cek kepemilikan pada setiap aksi tulis/unduh; **XSS** → escaping Blade dan validasi URL; **SQL injection** → Eloquent/Query Builder dengan binding; **eskalasi peran** → `role` non-fillable dan register memaksa `mahasiswa`; **kebocoran file** → disk privat dan route ber-Policy; **debug info** → `APP_DEBUG=false` di produksi; **secret** → `.env` tidak di-commit dan `.env.example` tanpa nilai rahasia.
+| Lapisan | Implementasi |
+| --- | --- |
+| Autentikasi | Session guard Laravel; `auth` pada rute terlindungi; `guest` pada login/registrasi |
+| Peran | Middleware `role:penyelenggara` / `role:peserta` (`EnsureRole`) → 403 bila peran tidak sesuai |
+| Kepemilikan event | `EventPolicy::view/update/delete/manage/publishResult/export` memeriksa `penyelenggara_id === user->id` |
+| Kepemilikan pendaftaran | `EventRegistrationPolicy::view/manage/updateOwn` memeriksa event milik penyelenggara atau user pemilik pendaftaran |
+| Karya & ZIP | `SubmissionPolicy::view/downloadZip/updateOwn`; hanya pemilik atau penyelenggara event terkait |
+| Skor & catatan privat | `ScorePolicy::viewPrivate/manage/create`; data peserta memakai query kolom eksplisit tanpa `private_note` |
+| Form Request | `authorize()` memeriksa peran; validasi input dan pesan Bahasa Indonesia |
+| CSRF | Token aktif pada seluruh form web |
+
+### 7.2 Rate Limit dan Sesi
+
+| Aksi | Batas | Kunci | Respons |
+| --- | --- | --- | --- |
+| Login | 5 percobaan / 60 detik | `identifier|ip` (transliterasi lowercase) | Pesan throttle Bahasa Indonesia pada field identifier |
+| Check-in | 5 percobaan / 60 detik | `checkin-code:user_id|ip` | Pesan tunggu sisa detik pada field `checkin_code` |
+
+Sesi diregenerasi setelah login/registrasi, diinvalidasi dan token CSRF diregenerasi saat logout. Login dengan `must_change_password` diarahkan ke halaman ganti password sebelum mengakses rute lain (kecuali logout dan rute ganti password).
+
+### 7.3 Privasi Data dan Berkas
+
+- `scores.private_note` tidak dimuat di `TicketController::show`, `HasilController::index`, papan peringkat publik (`PublicEventController`), dashboard peserta, maupun `RekapEventExport`.
+- ZIP disimpan di disk `local` (`storage/app/submissions/zip`) dengan nama acak 40 karakter; tidak ada akses langsung dari `public/`; unduhan hanya via `/peserta/zip/{submission}` ber-Policy dan nama unduhan memakai `zip_original_name`.
+- Validasi file: `mimes:zip`, maksimal `10240` KB (10 MB). Pemeriksaan batas waktu dilakukan sebelum menyimpan file.
+- URL karya hanya `http`/`https`; output Blade di-escape.
+
+### 7.4 Header Keamanan
+
+`SecurityHeaders` menetapkan:
+
+- `Content-Security-Policy`: `default-src 'self'`; `script-src 'self' 'unsafe-inline' 'unsafe-eval'` (+ host Vite lokal saat environment `local`); `style-src 'self' 'unsafe-inline'` (+ Vite lokal); `img-src 'self' data: https:`; `font-src 'self' data:` (+ Vite lokal); `connect-src 'self'` (+ Vite lokal); `frame-ancestors 'self'`; `base-uri 'self'`; `form-action 'self'`.
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: SAMEORIGIN`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains` saat request HTTPS.
 
 ## 8. Rancangan Deployment
 
-### 8.1 Topologi Lokal
+### 8.1 Lingkungan Lokal
 
-- Laravel Herd melayani `http://ruangcoding.test` dengan PHP 8.4.29.
-- MySQL/MariaDB lokal database `ruang_ngoding`, user `ruang_ngoding_user`.
-- Aset dibangun dengan `npm run build` ke `public/build`; tidak memakai CDN.
-- Data demo lokal dibuat dengan `php artisan db:seed --class=DemoLocalSeeder --force` (menolak `production`).
-- Akun dosen dapat dibuat dengan `php artisan app:make-dosen email "Nama"`.
+- Situs dilayani Laravel Herd di `http://ruangcoding.test`.
+- `.env` lokal: `APP_NAME="EventRuangCoding"`, `APP_ENV=local`, `APP_DEBUG=false`, `APP_URL=http://ruangcoding.test`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`, `APP_FAKER_LOCALE=id_ID`, koneksi MySQL/MariaDB database `ruang_ngoding`, `FILESYSTEM_DISK=local`.
+- Data demo lokal dibuat dengan `php artisan db:seed --class=DemoLocalSeeder --force`; seeder menolak berjalan di `production`.
+- Akun penyelenggara tambahan dibuat dengan `php artisan app:make-penyelenggara <email> "<nama>"` (password minimal 8 karakter).
+- Aset dikembangkan dengan `npm run dev` atau dibangun dengan `npm run build`; `public/hot` tidak boleh diunggah.
 
-### 8.2 Topologi Produksi
+### 8.2 Lingkungan Produksi (URL Sebelumnya)
 
-Produksi saat ini dideploy pada **shared hosting InfinityFree** di <https://ruang-coding.infinityfreeapp.com/>. Panduan **Laravel Cloud** dan **shared hosting** tetap tersedia di `README.md` dan tahap 06. Topologi produksi: web server → `public/` sebagai document root → PHP 8.3+ → MySQL → storage privat; opsi queue/scheduler hanya jika nanti diperlukan (saat ini pengujian tidak memakai job).
+URL deployment sebelumnya: <https://ruang-coding.infinityfreeapp.com/>. Versi EventRuangCoding **belum diklaim** telah diunggah ulang ke hosting tersebut; status final adalah perlu redeploy mengikuti checklist. Aplikasi terverifikasi lokal di `http://ruangcoding.test`.
 
-### 8.3 Kebutuhan Deployment
+Checklist ringkas shared hosting (InfinityFree):
 
-```env
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://domain-anda
-APP_TIMEZONE=Asia/Jakarta
-APP_LOCALE=id
-DB_CONNECTION=mysql
-SESSION_DRIVER=database
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-FILESYSTEM_DISK=local
-```
-
-Langkah: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`, `php artisan migrate --force`, `php artisan app:make-dosen ...` (jangan jalankan `DemoLocalSeeder` di production), `php artisan optimize`, pastikan `storage/` dan `bootstrap/cache/` writable, HTTPS aktif, `SESSION_SECURE_COOKIE=true`, backup database dan folder `storage/app/submissions/zip`. Jika filesystem produksi sementara, pindahkan ZIP ke object storage privat. Cron/queue belum wajib untuk fitur saat ini.
+1. Siapkan database MySQL dan kredensial dari panel hosting.
+2. Pastikan PHP 8.3+ dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `zip`.
+3. Dari lokal: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`; pastikan `public/hot` tidak ikut terunggah.
+4. Siapkan `.env` produksi (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, `FILESYSTEM_DISK=local`, `LOG_LEVEL=error`) dan `APP_KEY` yang dibuat lokal.
+5. Jalankan migrasi ke database hosting (`php artisan migrate --force` dengan `.env` terhubung), termasuk migrasi konversi domain event. Jangan menjalankan `DemoLocalSeeder` di produksi.
+6. Buat akun penyelenggara dengan perintah Artisan saat terhubung ke database hosting.
+7. Unggah proyek kecuali `node_modules`, `.git`, `storage/framework/views/*`, `bootstrap/cache/*.php`; arahkan document root ke `public/`.
+8. Pastikan folder `storage/framework/{cache,sessions,views}`, `storage/logs`, dan `storage/app/submissions/zip` writable.
+9. Aktifkan HTTPS dan cookie aman (`SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`).
+10. Verifikasi alur: registrasi peserta, login penyelenggara, buat/terbitkan event, daftar, buka check-in, check-in, kirim karya + ZIP, nilai, publikasi hasil, export, halaman 403/404.
 
 ## 9. Keterlacakan ke Analisis Kebutuhan
 
-| F | Modul | Rute | Tabel | Test yang direncanakan / aktual |
-| --- | --- | --- | --- | --- |
-| F-01 | Beranda publik | `home` | — | `PublicPagesTest::test_beranda_publik_tampil_dengan_informasi_ujian` |
-| F-02 | Registrasi mahasiswa | `register.store` | `users`, `kelas` | `AuthTest::test_register_creates_mahasiswa_and_ignores_role_input`, `test_npm_unique_divalidasi` |
-| F-03 | Login | `login.store` | `users` | `AuthTest::test_login_dengan_npm_dan_session_regenerasi`, `test_login_rate_limited` |
-| F-04 | Logout | `logout` | `users` | Manual/black-box (session invalidate); `AuthTest` login |
-| F-05 | Ganti password wajib | `password.change*` | `users` | `SecurityTest::test_password_sementara_memaksa_ganti_password`, `test_password_sementara_dapat_diganti_...` |
-| F-06 | Pembatasan akses | semua area | — | `PublicPagesTest::test_guest_diarahkan...`, `test_pengguna_terautentikasi...`, `test_halaman_403...`; `DosenTest::test_mahasiswa_tidak_bisa_masuk_halaman_dosen`; `SecurityTest` |
-| F-07 | Dasbor dosen | `dosen.dashboard` | `kelas`, `users`, `exam_sessions` | `DosenTest` (kelas), black-box dasbor |
-| F-08 | Buat kelas | `dosen.kelas.store` | `kelas` | `DosenTest::test_dosen_buat_kelas_dan_kode_otomatis`; `ManagementTest::test_validasi_form_kelas...` |
-| F-09 | Detail kelas | `dosen.kelas.show` | `kelas`, `exam_sessions`, `users` | `DosenTest::test_halaman_monitoring_dan_proyektor...`, `test_dosen_lain_tidak_bisa_melihat_kelas` |
-| F-10 | Ubah kelas | `dosen.kelas.update` | `kelas` | `ManagementTest::test_dosen_mengubah_nama_dan_mata_kuliah...`, `test_dosen_tidak_dapat_mengubah...` |
-| F-11 | Hapus kelas | `dosen.kelas.destroy` | `kelas` (cascade) | `ManagementTest::test_dosen_menghapus_kelas_miliknya` |
-| F-12 | Reset password mahasiswa | `dosen.akun.reset` | `users`, `audit_logs` | `ManagementTest::test_reset_password_mahasiswa...`; `SecurityTest::test_password_sementara_memaksa_ganti_password` |
-| F-13 | Hapus akun mahasiswa | `dosen.akun.destroy` | `users`, `audit_logs` | `ManagementTest::test_dosen_menghapus_akun_mahasiswa...`, `test_dosen_tidak_dapat_mereset...` |
-| F-14 | Buka sesi ujian | `dosen.sesi.open` | `exam_sessions`, `audit_logs` | `DosenTest::test_buka_sesi_membuat_kode_ujian_acak`; `MonitoringTest::test_sesi_open_ganda...` |
-| F-15 | Mode proyektor | `dosen.sesi.projector` | `exam_sessions` | `DosenTest::test_halaman_monitoring_dan_proyektor...` |
-| F-16 | Rotasi/perpanjang/tutup | `dosen.sesi.rotate`, `extend`, `close` | `exam_sessions`, `audit_logs` | `MonitoringTest::test_perpanjang_durasi_sesi...`, `test_rotasi_kode_ujian...`, `test_tutup_sesi...` |
-| F-17 | Pemantauan ujian | `dosen.monitoring.index`, `dosen.sesi.status` | `exam_attempts`, `submissions`, `grades` | `MonitoringTest::test_polling_status_sesi...`, `test_dosen_lain_tidak_dapat_mengelola_sesi...` |
-| F-18 | Mulai ujian | `mahasiswa.ujian.start` | `exam_attempts` | `MahasiswaTest::test_mahasiswa_mulai_dengan_kode_benar`, `test_tidak_bisa_mulai_setelah_waktu_habis`, `test_terlambat_tetap_bisa_mulai...` |
-| F-19 | Lobby & timer server | `mahasiswa.ujian.show`, `status` | `exam_sessions`, `exam_attempts` | `MahasiswaTest::test_status_polling_tampilkan_sisa_waktu_server` |
-| F-20 | Kelola kehadiran | `dosen.attempt.attendance`, `verify` | `exam_attempts` | `MahasiswaTest::test_verifikasi_tidak_mengubah_status_kehadiran`; `MonitoringTest::test_dosen_mengubah_kehadiran...` |
-| F-21 | Extra time | `dosen.attempt.extra`, `dosen.monitoring.extra-class` | `exam_attempts` | `MahasiswaTest::test_extra_time_sebelum_mulai_tidak_hilang`; `MonitoringTest::test_tambah_extra_time_untuk_seluruh_kelas...` |
-| F-22 | Kirim/perbarui tautan | `mahasiswa.pengumpulan.store` | `submissions` | `MahasiswaTest::test_pengumpulan_berhasil...`, `test_zip_bukan_archive_dan_url_tidak_aman_ditolak`, `test_pengumpulan_ditolak_setelah_waktu_habis` |
-| F-23 | Unggah ZIP privat | `mahasiswa.pengumpulan.store` | `submissions` (disk privat) | `MahasiswaTest::test_pengumpulan_berhasil...`, `test_zip_bukan_archive...` |
-| F-24 | Unduh ZIP | `mahasiswa.zip.download` | `submissions` | `GradingTest::test_zip_dapat_diunduh...`; `MahasiswaTest::test_idor_zip_mahasiswa_lain_ditolak` |
-| F-25 | Form penilaian | `dosen.nilai.create` | `exam_attempts`, `submissions`, `grades` | `GradingTest::test_form_penilaian_hanya_dapat_dibuka_dosen_pemilik`, `test_validasi_komponen_nilai...` |
-| F-26 | Simpan nilai | `dosen.nilai.store` | `grades` | `GradingTest::test_nilai_dihitung_server_dan_update_menimpa_nilai_lama`; `DosenTest::test_penilaian_dihitung_server...` |
-| F-27 | Publikasi nilai | `dosen.kelas.publish` | `kelas` | `GradingTest::test_publikasi_nilai_kelas_dapat_dinyalakan_dan_ditarik`, `test_mahasiswa_melihat_halaman_terkunci...` |
-| F-28 | Lihat nilai mahasiswa | `mahasiswa.nilai.index` | `kelas`, `grades`, `users` | `GradingTest::test_mahasiswa_melihat_nilai_pribadi...`; `MahasiswaTest::test_mahasiswa_tidak_bisa_melihat_catatan_privat_dosen` |
-| F-29 | Export Excel | `dosen.export.xlsx` | `exam_attempts`, `submissions`, `grades` | `GradingTest::test_export_excel_dapat_diunduh_dosen_pemilik`; `SecurityTest::test_dosen_tidak_bisa_monitoring_kelas_dosen_lain` |
-| F-30 | Audit log | (server-side) | `audit_logs` | `MonitoringTest::test_rotasi_kode_ujian...`, `test_tutup_sesi...`; `ManagementTest::test_reset_password...`, `test_dosen_menghapus_akun...` |
-| F-31 | Halaman error | error views | — | `PublicPagesTest::test_halaman_tidak_dikenal_menampilkan_404`, `test_halaman_403_memiliki_tampilan_konsisten` |
-| F-32 | Buat dosen Artisan | `app:make-dosen` | `users` | `ManagementTest::test_akun_dosen_hanya_dapat_dibuat_lewat_perintah_artisan` |
+| Kebutuhan | Modul / Implementasi | Bukti Rute / Berkas |
+| --- | --- | --- |
+| F-01 | Beranda publik, statistik, 3 event unggulan | `GET /`, `PublicEventController@home` |
+| F-02 | Katalog + filter `q`/kategori | `GET /events`, `PublicEventController@index` |
+| F-03 | Detail per slug + 404 + leaderboard | `GET /events/{event:slug}`, `PublicEventController@show` |
+| F-04 | Registrasi publik + Artisan penyelenggara | `POST /register`, `RegisterRequest`, `MakePenyelenggara` |
+| F-05 | Login NPM/email, logout | `GET|POST /login`, `POST /logout`, `LoginRequest` |
+| F-06 | Wajib ganti password & form ganti password | `EnsurePasswordChanged`, `PasswordChangeController` |
+| F-07 | Halaman error 403/404/500 | `resources/views/errors/` |
+| F-08 | Dasbor penyelenggara | `GET /penyelenggara`, `DashboardController` |
+| F-09 | Buat event + slug + kode | `POST /penyelenggara/event`, `EventRequest`, `EventController@store` |
+| F-10 | Ubah/hapus event, slug/kode stabil | `PUT|DELETE /penyelenggara/event/{event}` |
+| F-11 | Terbitkan/tarik event | `POST /penyelenggara/event/{event}/publish` |
+| F-12 | Atur kompetisi & publikasi hasil | `POST /penyelenggara/event/{event}/publish-result`, `EventRequest` |
+| F-13 | Daftar event + tiket unik | `POST /peserta/event/{event}/daftar`, `EventRegistrationService` |
+| F-14 | Batal & daftar ulang | `DELETE /peserta/registrasi/{registration}/batal` |
+| F-15 | Tiket + polling 12 detik | `GET /peserta/tiket/{registration}`, `GET .../status`, `resources/js/app.js` |
+| F-16 | Buka check-in | `POST /penyelenggara/event/{event}/checkin/open`, `CheckinService@open` |
+| F-17 | Proyektor check-in | `GET /penyelenggara/event/{event}/projector` |
+| F-18 | Rotasi kode | `POST /penyelenggara/event/{event}/checkin/rotate` |
+| F-19 | Perpanjang & tutup check-in | `POST .../checkin/extend`, `POST .../checkin/close` |
+| F-20 | Check-in peserta server-side | `POST /peserta/tiket/{registration}/checkin`, `CheckinService@checkIn` |
+| F-21 | Monitoring + polling status | `GET /penyelenggara/event/{event}/monitoring`, `GET .../status` |
+| F-22 | Ubah status kehadiran | `PATCH /penyelenggara/registrasi/{registration}/kehadiran` |
+| F-23 | Verifikasi tanpa ubah status | `POST /penyelenggara/registrasi/{registration}/verifikasi` |
+| F-24 | Batalkan pendaftaran oleh penyelenggara | `DELETE /penyelenggara/registrasi/{registration}` |
+| F-25 | Reset password peserta | `POST /penyelenggara/peserta/{user}/reset-password`, `AkunController` |
+| F-26 | Kirim/perbarui karya + ZIP privat | `POST /peserta/karya/{registration}`, `SubmissionRequest`, `SubmissionService` |
+| F-27 | Unduh ZIP ber-Policy | `GET /peserta/zip/{submission}`, `SubmissionPolicy::downloadZip` |
+| F-28 | Form & simpan skor 25/35/20/20 | `GET|POST /penyelenggara/registrasi/{registration}/skor`, `ScoringService` |
+| F-29 | Hasil terkunci & tanpa catatan privat | `HasilController`, `TicketController`; filter `is_result_published = true` dan kolom tanpa `private_note` |
+| F-30 | Papan peringkat terpublikasi | `PublicEventController@show`, `HasilController` |
+| F-31 | Export `.xlsx` tanpa `private_note` | `GET /penyelenggara/event/{event}/export.xlsx`, `RekapEventExport` |
+| F-32 | Audit tindakan penting | `AuditLog`, `CheckinController`, `AkunController` |
+| NF-01–NF-06 | Middleware, Policy, Form Request, header keamanan, privasi | `app/Http/Middleware`, `app/Policies`, `app/Http/Requests`, `SecurityHeaders` |
+| NF-07–NF-08 | Eager loading, polling ringan, stack teknologi | `resources/js/app.js`, `composer.json`, `package.json`, `.env.example` |
+| NF-09 | Responsif & aksesibilitas | `DESIGN.md`, `resources/css/app.css`, view Blade |
+| NF-10 | Verifikasi otomatis | `tests/Feature/` (66 tes, 339 assertion), `php artisan route:list --json` (46 rute) |
+| BR-01–BR-15 | Penegakan aturan bisnis | Service, Policy, validasi, dan query terfilter sesuai bagian 4–5 |
 
 ## 10. Penutup
 
-Rancangan ini konsisten dengan source code dan kebutuhan dokumen 01: 7 entitas domain, 40 rute web, 19 halaman/state, 32 kebutuhan fungsional, 10 non-fungsional, dan 15 aturan bisnis. Seluruh tabel, rute, dan halaman saling terhubung; deviasi utama (dua peran terautentikasi dan tiga font lokal) telah dicatat di dokumen 01 dan `DESIGN.md`.
+Rancangan ini mencerminkan implementasi EventRuangCoding per 23 Desember 2026. Seluruh rute, tabel, modul, alur, dan aturan bisnis di atas dapat ditelusuri langsung ke source code (`routes/web.php`, `app/`, `database/migrations/2026_12_23_000001_convert_to_event_domain.php`, `resources/`, `tests/Feature/`). Verifikasi nyata: `php artisan test --compact` menghasilkan **66 tes lulus, 339 assertion**; `vendor/bin/pint --dirty --format agent` bersih; `npm run build` sukses; `php artisan route:list --json` mencatat **46 rute** (43 rute web aplikasi + 3 rute framework).

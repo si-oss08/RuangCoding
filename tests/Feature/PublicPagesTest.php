@@ -2,66 +2,109 @@
 
 namespace Tests\Feature;
 
-use App\Models\Kelas;
-use App\Models\User;
+use App\Models\Score;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
+use Tests\Concerns\EventFixtures;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use EventFixtures, RefreshDatabase;
 
-    private function mahasiswa(): User
-    {
-        $dosen = User::create(['name' => 'Dosen', 'email' => 'dosen@test.id', 'password' => Hash::make('password123')]);
-        $dosen->forceFill(['role' => 'dosen'])->save();
-        $kelas = Kelas::create([
-            'dosen_id' => $dosen->id, 'name' => '5.2', 'subject' => 'Web', 'class_code' => 'KLSABC123',
-        ]);
-
-        $mhs = User::create([
-            'name' => 'Mahasiswa', 'npm' => '24105111099',
-            'password' => Hash::make('password123'), 'kelas_id' => $kelas->id,
-        ]);
-        $mhs->forceFill(['role' => 'mahasiswa'])->save();
-
-        return $mhs->fresh();
-    }
-
-    public function test_beranda_publik_tampil_dengan_informasi_ujian(): void
+    public function test_beranda_publik_tampil_dengan_branding_event(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('RUANG NGODING')
-            ->assertSee('EMPAT ASPEK')
-            ->assertSee('Masuk ke Portal');
+            ->assertSee('EVENT RUANGCODING')
+            ->assertSee('TEMUKAN')
+            ->assertSee('Jelajahi Katalog Event')
+            ->assertDontSee('RUANG NGODING')
+            ->assertDontSee('EMPAT ASPEK');
     }
 
     public function test_halaman_login_dan_register_dapat_diakses_guest(): void
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Masuk ke RUANG NGODING');
+            ->assertSee('Masuk ke EventRuangCoding');
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('DAFTAR MAHASISWA');
+            ->assertSee('DAFTAR PESERTA');
+    }
+
+    public function test_katalog_hanya_menampilkan_event_publik_dan_bisa_difilter(): void
+    {
+        $org = $this->makeUser('penyelenggara');
+        $seminar = $this->makeEvent($org, ['title' => 'Seminar Publik', 'slug' => 'seminar-publik', 'category' => 'Seminar', 'is_competition' => false]);
+        $draft = $this->makeEvent($org, ['title' => 'Event Draft', 'slug' => 'event-draft', 'status' => 'draft']);
+        $this->makeEvent($org, ['title' => 'Event Dibatalkan', 'slug' => 'event-batal', 'status' => 'cancelled']);
+
+        $this->get(route('events.index'))
+            ->assertOk()
+            ->assertSee($seminar->title)
+            ->assertDontSee($draft->title)
+            ->assertDontSee('Event Dibatalkan');
+
+        $this->get(route('events.index', ['q' => 'Seminar', 'category' => 'Seminar']))
+            ->assertOk()
+            ->assertSee('Seminar Publik')
+            ->assertDontSee('Event Dibatalkan');
+
+        $this->get(route('events.index', ['category' => 'Workshop']))
+            ->assertOk()
+            ->assertSee('Event tidak ditemukan');
+    }
+
+    public function test_detail_event_publik_dan_leaderboard_hanya_setelah_hasil_dipublikasikan(): void
+    {
+        $org = $this->makeUser('penyelenggara');
+        $event = $this->makeEvent($org, ['title' => 'Kompetisi Publik', 'slug' => 'kompetisi-publik']);
+        $peserta = $this->makeUser('peserta');
+        $reg = $this->makeRegistration($event, $peserta);
+        Score::create([
+            'event_registration_id' => $reg->id,
+            'innovation' => 80, 'functionality' => 80, 'code_quality' => 80, 'presentation' => 80,
+            'total' => 80, 'private_note' => 'RAHASIA_JURI', 'participant_feedback' => 'Bagus',
+            'scored_by' => $org->id,
+        ]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertSee('Kompetisi Publik')
+            ->assertDontSee('Papan Peringkat')
+            ->assertDontSee('80.00');
+
+        $event->update(['is_result_published' => true]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertSee('Papan Peringkat')
+            ->assertSee($peserta->name)
+            ->assertSee('80.00')
+            ->assertDontSee('RAHASIA_JURI');
+    }
+
+    public function test_event_draft_tidak_bisa_diakses_publik(): void
+    {
+        $event = $this->makeEvent($this->makeUser('penyelenggara'), ['status' => 'draft', 'slug' => 'rahasia-draft']);
+
+        $this->get(route('events.show', $event))->assertNotFound();
     }
 
     public function test_guest_diarahkan_ke_login_dari_area_terproteksi(): void
     {
-        $this->get('/dosen')->assertRedirect(route('login'));
-        $this->get('/mahasiswa')->assertRedirect(route('login'));
+        $this->get('/penyelenggara')->assertRedirect(route('login'));
+        $this->get('/peserta')->assertRedirect(route('login'));
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_pengguna_terautentikasi_dialihkan_dari_halaman_guest(): void
     {
-        $mhs = $this->mahasiswa();
+        $peserta = $this->makeUser('peserta');
 
-        $this->actingAs($mhs)->get(route('login'))->assertRedirect(route('dashboard'));
-        $this->actingAs($mhs)->get(route('register'))->assertRedirect(route('dashboard'));
+        $this->actingAs($peserta)->get(route('login'))->assertRedirect(route('dashboard'));
+        $this->actingAs($peserta)->get(route('register'))->assertRedirect(route('dashboard'));
     }
 
     public function test_halaman_tidak_dikenal_menampilkan_404(): void
@@ -73,9 +116,9 @@ class PublicPagesTest extends TestCase
 
     public function test_halaman_403_memiliki_tampilan_konsisten(): void
     {
-        $mhs = $this->mahasiswa();
+        $peserta = $this->makeUser('peserta');
 
-        $this->actingAs($mhs)->get('/dosen')
+        $this->actingAs($peserta)->get('/penyelenggara')
             ->assertForbidden()
             ->assertSee('AKSES DITOLAK');
     }
@@ -84,6 +127,7 @@ class PublicPagesTest extends TestCase
     {
         $this->view('errors.500')
             ->assertSee('GANGGUAN SERVER')
-            ->assertSee('Kembali ke Beranda');
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('dosen');
     }
 }

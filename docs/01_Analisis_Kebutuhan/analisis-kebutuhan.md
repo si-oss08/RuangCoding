@@ -1,72 +1,86 @@
-# Analisis Kebutuhan — RUANG NGODING
+# Analisis Kebutuhan — EventRuangCoding
 
 | Atribut | Keterangan |
 | --- | --- |
-| Proyek | RUANG NGODING |
-| Versi dokumen | `1.0` |
-| Tanggal | 22 Desember 2026 |
+| Proyek | EventRuangCoding |
+| Versi dokumen | `2.0` |
+| Tanggal | 23 Desember 2026 |
 | Status | `Final` |
 | Penyusun | Kelompok **ErrorWeb** |
 | Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
 | GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| Referensi | `README.md`, `routes/web.php`, `app/`, `database/migrations/`, `prompts/referensi/standar-proyek.md` |
+| Referensi | `README.md`, `AGENTS.md`, `routes/web.php`, `app/`, `database/migrations/2026_12_23_000001_convert_to_event_domain.php`, `DESIGN.md` |
 
-> Dokumen ini disusun berdasarkan audit source code yang sudah ada, bukan dari aplikasi hijau. Cakupan dan istilah mengikuti implementasi nyata di repository. Penyimpangan dari standar dicatat pada bagian 11.
+> Dokumen ini disusun berdasarkan source code domain event yang berjalan saat ini. Seluruh istilah, aktor, entitas, aturan, dan alur mengikuti implementasi **EventRuangCoding** (platform manajemen event dan kompetisi coding), bukan domain aplikasi sebelumnya.
 
 ## 1. Pendahuluan
 
 ### 1.1 Latar Belakang
 
-Ujian akhir praktik ngoding di kelas pemrograman membutuhkan pengawasan waktu, pencatatan kehadiran, pengumpulan tautan hasil kerja, dan penilaian yang konsisten. Proses manual — membagikan kode ujian lewat papan tulis, mencatat kehadiran di kertas, meminta tautan lewat pesan, lalu merekap nilai di spreadsheet — rawan salah catat, tidak tahan refresh, sulit membatasi akses, dan membuat dosen harus menyalin data berulang kali. Mahasiswa juga berisiko kehilangan sisa waktu bila timer hanya berjalan di browser, atau melihat catatan penilaian internal yang seharusnya privat.
+Penyelenggaraan event teknologi kampus (seminar, workshop, hackathon, kompetisi coding, bootcamp, dan meetup) membutuhkan satu kanal untuk menerbitkan informasi acara, membuka pendaftaran berkuota, mengelola kehadiran saat acara berlangsung, mengumpulkan karya peserta kompetisi, menilai karya secara seragam, serta memublikasikan hasil dan merekap datanya. Proses manual melalui pesan, spreadsheet, dan formulir terpisah rawan data ganda, tiket tidak terkontrol, kehadiran tidak sinkron, tautan karya tersebar, serta catatan internal penilai bocor ke peserta.
 
-**RUANG NGODING** adalah portal web ujian praktik per kelas. Dosen membuka sesi ujian dengan kode acak, menampilkan kode di mode proyektor, memantau kehadiran dan pengumpulan, memberi tambahan waktu, menilai empat aspek dengan rubrik resmi, lalu memublikasikan nilai. Mahasiswa mendaftar sekali dengan NPM dan Kode Kelas, masuk ke lobi ujian, mengerjakan sesuai timer server, dan mengirim judul, tautan hosting, tautan repository, serta ZIP kode opsional. Solusi web dipilih karena dapat diakses serentak dari banyak perangkat, mempercayakan waktu dan otorisasi ke server, serta menyimpan bukti audit dalam satu basis data.
+**EventRuangCoding** adalah platform web manajemen event dan kompetisi coding. Penyelenggara membuat event, menerbitkannya ke katalog publik, membuka pendaftaran dengan kuota dan batas waktu, membuka check-in memakai kode acak `CHK-XXXXXX`, memantau peserta, menilai karya kompetisi dengan komposisi **25% Inovasi, 35% Fungsionalitas, 20% Kualitas Kode, 20% Presentasi**, lalu memublikasikan hasil. Peserta mendaftar untuk memperoleh tiket digital `TIX-XXXXXXXX`, check-in saat acara, mengirim karya (judul, tautan demo, tautan repository, dan ZIP opsional privat), serta melihat skor dan papan peringkat setelah hasil dipublikasikan. Pengunjung publik dapat melihat katalog dan detail event tanpa login.
+
+Solusi web monolitik dipilih karena seluruh aturan waktu (batas pendaftaran, check-in, keterlambatan, batas karya) dan otorisasi kepemilikan data dapat ditegakkan di server, sementara antarmuka Blade + Tailwind CSS 4 + Alpine.js + Vite 8 cukup ringan untuk lokal maupun shared hosting.
 
 ### 1.2 Identifikasi Masalah
 
 | No | Masalah | Dampak | Kebutuhan terkait |
 | ---: | --- | --- | --- |
-| 1 | Waktu ujian dihitung di perangkat mahasiswa atau dicatat manual | Mahasiswa dapat memanipulasi waktu, sisa waktu berbeda antarperangkat, dan pengumpulan tetap diterima setelah batas | F-18, F-19, BR-07 |
-| 2 | Kode ujian dibagikan lisan atau ditulis di papan dan sulit dirotasi | Kode bocor ke pihak lain, dosen tidak punya kendali akses saat ujian berlangsung | F-14, F-15, F-16, BR-06 |
-| 3 | Kehadiran dicatat terpisah dari data ujian | Rekap kehadiran tidak sinkron dengan siapa yang benar-benar mulai atau terlambat | F-17, F-20, F-30, BR-08, BR-10 |
-| 4 | Tautan hosting, repository, dan ZIP dikirim lewat pesan | Dosen kesulitan menilai, bukti karya tercampur, dan file ZIP dapat diakses publik | F-22, F-23, F-24, F-25, BR-11, BR-12 |
-| 5 | Nilai dihitung manual dengan empat bobot berbeda | Total tidak konsisten, salah hitung, dan proses penilaian lambat | F-25, F-26, BR-13 |
-| 6 | Catatan internal dosen dan daftar nilai mudah terlihat sebelum dipublikasikan | Privasi penilaian bocor dan mahasiswa dapat membandingkan nilai sebelum waktunya | F-27, F-28, F-29, BR-14 |
-| 7 | Tidak ada pembatasan akses per peran dan kepemilikan data | Mahasiswa dapat membuka halaman dosen atau mengunduh file mahasiswa lain; dosen dapat mengubah kelas dosen lain | F-06, F-12, F-13, F-31, BR-02, BR-11 |
-| 8 | Akun dosen dan reset password mahasiswa dikelola manual tanpa jejak | Akun ganda, password sementara tidak terganti, dan tindakan penting tidak dapat ditelusuri | F-12, F-13, F-30, F-32, BR-01, BR-15 |
+| 1 | Informasi event tersebar dan pendaftaran manual | Peserta kesulitan menemukan event; panitia mencatat pendaftar berulang | F-01, F-02, F-03, F-13 |
+| 2 | Data pendaftar ganda dan kuota tidak terkontrol | Kapasitas acara terlampaui dan tiket tidak unik | F-13, F-14, BR-04 |
+| 3 | Kehadiran dicatat di kertas atau aplikasi terpisah | Rekap kehadiran tidak sinkron dengan tiket dan waktu acara | F-15, F-16, F-20, F-21, BR-06, BR-07 |
+| 4 | Kode check-in mudah bocor dan tidak dapat diganti saat acara | Peserta lain dapat memakai kode lama atau menyebarkannya | F-16, F-17, F-18, BR-06, BR-07 |
+| 5 | Karya kompetisi dikirim lewat pesan dan tautan tanpa validasi | Berkas ZIP terekspos publik, tautan tidak aman, versi karya ganda | F-26, F-27, BR-09, BR-10 |
+| 6 | Penilaian dihitung manual dengan empat komponen berbobot | Selisih hitung dan proses penilaian lambat | F-28, BR-11 |
+| 7 | Catatan internal penilai dan hasil kompetisi terlihat sebelum waktunya | Privasi penilaian bocor dan peserta membandingkan skor dini | F-29, F-30, F-31, BR-12, BR-13 |
+| 8 | Akses lintas peran atau lintas pemilik event tidak dibatasi | Pengguna dapat membuka atau mengubah data event/peserta lain | F-22, F-23, F-24, F-25, NF-01, BR-01, BR-14 |
+| 9 | Tindakan penting tidak tercatat | Pembukaan/rotasi check-in dan reset password sulit ditelusuri | F-32, BR-15 |
 
 ### 1.3 Tujuan
 
-1. Menyediakan satu portal ujian per kelas yang dapat diakses publik untuk informasi, lalu dibatasi untuk dosen dan mahasiswa.
-2. Memastikan seluruh perhitungan waktu ujian, status terlambat, perpanjangan waktu, dan penguncian pengumpulan ditegakkan di server.
-3. Menyediakan alur pengumpulan karya (judul, tautan hosting, tautan repository, ZIP privat opsional) yang konsisten dan dapat diperiksa dosen.
-4. Menghitung nilai akhir secara otomatis dengan rubrik **45% Fungsionalitas, 20% Kualitas Kode, 20% UI/UX & Responsif, 15% Kreativitas** dan menjaga privasi catatan dosen.
-5. Menyediakan rekap nilai Excel, audit tindakan penting, serta pembatasan akses berlapis yang dapat diuji secara otomatis.
+1. Menyediakan katalog event publik yang jelas untuk tiga aktor: Pengunjung Publik, Penyelenggara, dan Peserta.
+2. Membatasi pengelolaan event dan peserta hanya untuk penyelenggara pemilik event melalui middleware peran, Policy, dan Form Request.
+3. Menegakkan seluruh aturan waktu di server: batas pendaftaran, pembukaan/penutupan check-in, ambang terlambat, perpanjangan, dan batas pengumpulan karya.
+4. Menyediakan tiket digital `TIX-XXXXXXXX` dan check-in dengan kode `CHK-XXXXXX` yang dapat dirotasi, diperpanjang, dan ditutup.
+5. Menyimpan karya kompetisi beserta ZIP privat berukuran maksimal 10 MB dengan nama acak 40 karakter.
+6. Menghitung total skor kompetisi di server dengan bobot **25/35/20/20** dan menjaga catatan privat penilai (`scores.private_note`) tetap privat.
+7. Menyediakan publikasi hasil, papan peringkat, export rekap `.xlsx` tanpa catatan privat, audit log, serta verifikasi otomatis.
 
 ### 1.4 Manfaat
 
 | Aktor | Manfaat |
 | --- | --- |
-| Pengunjung publik | Mendapat informasi yang jelas tentang alur ujian, rubrik, aturan, dan tautan menuju login/registrasi |
-| Dosen | Mengelola kelas, sesi ujian, kode acak, kehadiran, tambahan waktu, penilaian, publikasi nilai, dan ekspor tanpa pencatatan manual |
-| Mahasiswa | Mendaftar dengan Kode Kelas, melihat sisa waktu server, mengirim karya, dan melihat nilai setelah dipublikasikan tanpa melihat catatan privat dosen |
-| Institusi / kelas | Memiliki arsip data ujian dan audit log yang dapat ditelusuri serta alur penilaian yang seragam |
+| Pengunjung Publik | Melihat beranda, katalog event dengan filter, detail event, dan papan peringkat kompetisi yang sudah dipublikasikan tanpa akun |
+| Penyelenggara | Membuat dan menerbitkan event, mengelola kuota dan pendaftar, membuka/mengatur check-in, menilai karya, memublikasikan hasil, mereset password peserta, dan mengekspor rekap |
+| Peserta | Mendaftar event, memperoleh tiket digital, check-in dengan kode acara, mengirim karya kompetisi, dan melihat skor pribadi serta peringkat setelah hasil dipublikasikan |
+| Penyelenggara event | Memiliki arsip data event, audit tindakan penting, dan rekap Excel yang konsisten |
 
 ### 1.5 Ruang Lingkup
 
 | Termasuk | Tidak termasuk |
 | --- | --- |
-| Beranda publik, login, registrasi mahasiswa, logout, ganti password | Pembayaran, invoice, atau gateway pembayaran |
-| Manajemen kelas dan akun mahasiswa oleh dosen | Email transaksional, verifikasi email, reset password lewat email |
-| Sesi ujian dengan kode acak, mode proyektor, timer server, rotasi kode, perpanjangan, penutupan | Aplikasi mobile native atau API publik terpisah |
-| Kehadiran (`belum_mulai`, `hadir`, `terlambat`, `tidak_hadir`, `izin_sakit`), verifikasi, extra time | Presensi biometrik, wajah, atau verifikasi KTP |
-| Pengumpulan tautan dan ZIP privat maksimal 10 MB | Penyimpanan objek cloud, antivirus, atau pemindaian malware eksternal |
-| Penilaian rubrik, catatan privat, komentar mahasiswa, publikasi nilai | Forum diskusi, chat, atau sesi tanya jawab real-time |
-| Export Excel per sesi dan audit log tindakan penting | Analitik pembelajaran lanjutan, rapor kampus, atau integrasi SIAKAD |
-| Halaman error 403/404/500 dan header keamanan | Manajemen peran admin melalui antarmuka web |
+| Beranda publik, katalog event (`/events`), detail event per slug, papan peringkat kompetisi terpublikasi | API publik terpisah, aplikasi mobile native, dan integrasi pihak ketiga |
+| Registrasi peserta publik (role dipaksa `peserta`), login NPM/email, logout, ganti password wajib | Administrator web, manajemen pengguna lintas peran melalui antarmuka, dan login sosial |
+| Manajemen event oleh penyelenggara: buat, ubah, hapus, terbitkan/tarik, atur kompetisi | Pembayaran, invoice, dan gateway pembayaran |
+| Tiket digital `TIX-XXXXXXXX`, pembatalan sebelum event mulai, pendaftaran ulang | Email transaksional, verifikasi email, dan pemulihan password lewat email |
+| Check-in `CHK-XXXXXX` dengan pembukaan, mode proyektor, rotasi, perpanjangan, penutupan, dan polling 12 detik | Alat pemindai QR/NFC dan perangkat keras absensi |
+| Pemantauan peserta, perubahan status kehadiran, verifikasi kehadiran, pembatalan oleh penyelenggara | Forum diskusi, chat, dan siaran langsung |
+| Pengumpulan karya kompetisi dan unduhan ZIP privat | Pemindaian antivirus eksternal, transcoding, dan object storage cloud |
+| Penilaian 25/35/20/20, publikasi hasil, papan peringkat, export `.xlsx`, audit log | Analitik lanjutan dan integrasi sistem akademik |
+| Halaman error 403/404/500 dan header keamanan | Antarmuka administrasi teknis berbasis web |
 
 ### 1.6 Gambaran Umum Sistem
 
-RUANG NGODING adalah aplikasi web monolitik berbasis **Laravel 13**, dirender dengan **Blade** dan **Tailwind CSS 4**, memakai **MySQL/MariaDB** sebagai basis data aplikasi, **Alpine.js** untuk interaksi ringan, dan **Vite 8** untuk build aset. Antarmuka menggunakan Bahasa Indonesia, zona waktu `Asia/Jakarta`, locale `id`, serta format tanggal Indonesia. Sistem memiliki **tiga aktor pengguna**: Pengunjung Publik (belum masuk), Dosen, dan Mahasiswa. Hanya Dosen dan Mahasiswa yang merupakan peran terautentikasi. Tidak ada peran administrator web; akun dosen dibuat melalui perintah Artisan `app:make-dosen`.
+EventRuangCoding adalah aplikasi web monolitik **Laravel 13** (PHP 8.3+) dengan **Blade + Tailwind CSS 4 + Alpine.js + Vite 8**, basis data **MySQL/MariaDB** (lokal `ruang_ngoding`) dan **SQLite in-memory** untuk tes otomatis. UI berbahasa Indonesia, zona waktu `Asia/Jakarta`, locale `id`, fallback `en`, faker `id_ID`. Tema visual **Kraft Editorial** (token `kraft`, `kraftdark`, `paper`, `ink`, `volt`; font lokal Anton, Plus Jakarta Sans, JetBrains Mono).
+
+Tiga aktor:
+
+1. **Pengunjung Publik** — tanpa login; mengakses beranda, katalog, detail event, dan papan peringkat yang dipublikasikan.
+2. **Penyelenggara** — akun dengan `role = penyelenggara`; dibuat hanya melalui perintah Artisan `php artisan app:make-penyelenggara <email> "<nama>"`, tidak melalui registrasi publik.
+3. **Peserta** — akun dengan `role = peserta`; registrasi publik selalu memaksa peran ini dan kolom `role` sengaja tidak mass-assignable.
+
+Tidak ada peran administrator web. Akun demo lokal (`DemoLocalSeeder`, menolak `production`): penyelenggara `penyelenggara@eventruangcoding.test` / `penyelenggara123` (Hendra Wijaya), peserta NPM `24105111001` / `peserta123` (Peserta Demo) atau `peserta@eventruangcoding.test`, serta peserta kedua NPM `24105111002` / `peserta123` (Rani Pratama).
 
 ### 1.7 Pernyataan Kebutuhan (SRS)
 
@@ -76,207 +90,222 @@ RUANG NGODING adalah aplikasi web monolitik berbasis **Laravel 13**, dirender de
 | Kebutuhan non-fungsional (NF) | 10 | `NF-01`–`NF-10` |
 | Aturan bisnis (BR) | 15 | `BR-01`–`BR-15` |
 
-Rincian setiap kebutuhan terdapat pada bagian 3–5. Penomoran ini tidak berubah pada dokumen rancangan, pengujian, dan laporan akhir.
+Rincian setiap kebutuhan ada pada bagian 3–5 dan digunakan secara konsisten di `rancangan-sistem.md` serta `diagram-mermaid.md`.
 
 ## 2. Aktor dan Hak Akses
 
-| Aktor | Deskripsi | Hak akses utama |
-| --- | --- | --- |
-| Pengunjung Publik | Belum login; membuka beranda, login, dan registrasi | Melihat informasi ujian, mendaftar sebagai mahasiswa dengan Kode Kelas, login |
-| Dosen | Pengguna terautentikasi dengan `role=dosen`; dibuat lewat Artisan | Mengelola kelas miliknya, sesi ujian, kehadiran, extra time, penilaian, publikasi nilai, export, reset/hapus akun mahasiswa di kelasnya |
-| Mahasiswa | Pengguna terautentikasi dengan `role=mahasiswa`; terdaftar pada satu kelas | Melihat sesi ujian kelasnya, mulai ujian, mengumpulkan karya, mengunduh ZIP miliknya, melihat nilai setelah publikasi |
+| Aktor | Autentikasi | Peran (`role`) | Hak Akses Utama |
+| --- | --- | --- | --- |
+| Pengunjung Publik | Tidak | — | Beranda, katalog event, detail event berstatus `published`/`ongoing`/`completed`, papan peringkat kompetisi terpublikasi, halaman login/registrasi |
+| Penyelenggara | Ya | `penyelenggara` | Dasbor event miliknya; buat/ubah/hapus event miliknya; terbitkan/tarik event; atur kompetisi dan publikasi hasil; buka/proyektor/rotasi/perpanjang/tutup check-in; monitoring, ubah kehadiran, verifikasi, batalkan pendaftaran; nilai karya; reset password peserta terkait event miliknya; export `.xlsx` event miliknya |
+| Peserta | Ya | `peserta` | Dasbor peserta; daftar event dan membatalkan pendaftaran sebelum event mulai; tiket digital dan check-in; kirim/perbarui karya pada event kompetisi; unduh ZIP karya sendiri; lihat hasil dan papan peringkat setelah dipublikasikan |
 
-Pembatasan akses diterapkan berlapis: middleware `auth` melindungi area terautentikasi, middleware `role:*` membatasi area per peran, Policy memeriksa kepemilikan/bahkan kelas yang sama, dan Form Request memvalidasi input. Pelanggaran peran atau kepemilikan menghasilkan respons **403** dengan halaman error konsisten; pengunjung yang belum login diarahkan ke halaman login.
+Pembatasan lintas peran:
+
+- Middleware `auth` melindungi area login; `role:penyelenggara` dan `role:peserta` menolak peran lain dengan **403**.
+- `EventPolicy` membatasi lihat/ubah/hapus/kelola/publikasi hasil/export hanya untuk penyelenggara pemilik `events.penyelenggara_id`.
+- `EventRegistrationPolicy` membatasi kepemilikan pendaftaran peserta dan pengelolaan oleh penyelenggara event terkait.
+- `SubmissionPolicy` membatasi unduhan ZIP dan perubahan karya sesuai pemilik pendaftaran dan penyelenggara event terkait.
+- `ScorePolicy` membatasi pembuatan/pengelolaan skor dan akses catatan privat hanya oleh penyelenggara event terkait.
+- Reset password peserta oleh penyelenggara hanya berlaku untuk akun `peserta` yang memiliki pendaftaran pada event milik penyelenggara tersebut (`AkunController::authorizePeserta`).
 
 ## 3. Kebutuhan Fungsional
 
-### 3.1 Modul Autentikasi, Akses, dan Halaman Publik
+### 3.1 Modul Publik dan Akun
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-01 | Beranda publik | Pengunjung Publik | Menampilkan hero, rubrik empat aspek (45/20/20/15), tiga langkah ujian, aturan ujian, dan CTA masuk/daftar | `GET /` merespons 200 dan menampilkan teks `RUANG NGODING`, `EMPAT ASPEK`, dan `Masuk ke Portal` bagi guest |
-| F-02 | Registrasi mahasiswa dengan Kode Kelas | Pengunjung Publik | Mendaftarkan akun mahasiswa dengan nama, NPM, Kode Kelas, password minimal 8 karakter dan konfirmasi | Data valid tersimpan dengan `role=mahasiswa` dan `kelas_id` sesuai Kode Kelas; NPM duplikat, Kode Kelas salah, atau input peran `dosen` ditolak/diabaikan |
-| F-03 | Login NPM/email | Pengunjung Publik | Login memakai NPM (mahasiswa) atau email (dosen), password, dan opsi "Ingat saya" | Kredensial benar mengarah ke `/dashboard`; sesi diregenerasi; kredensial salah menampilkan "Kredensial tidak valid."; lebih dari 5 percobaan/menit dibatasi |
-| F-04 | Logout | Dosen, Mahasiswa | Keluar dari akun setelah konfirmasi modal | Sesi diinvalidasi, token CSRF diregenerasi, pengguna dialihkan ke `/login` dan tidak dapat membuka area terproteksi |
-| F-05 | Wajib ganti password sementara | Dosen, Mahasiswa | Pengguna dengan `must_change_password=true` diarahkan ke halaman ganti password sebelum mengakses halaman lain | Semua rute selain ganti password/logout dialihkan ke `/password/ganti`; password saat ini harus benar; password baru minimal 8 dan terkonfirmasi; setelah sukses flag menjadi false |
-| F-06 | Pembatasan akses berbasis peran | Dosen, Mahasiswa | Middleware peran dan Policy menolak akses lintas peran atau lintas kepemilikan | Mahasiswa ke `/dosen` mendapat 403; dosen lain mengakses kelas/sesi dosen pemilik mendapat 403; guest ke area terproteksi diarahkan ke login |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-01 | Beranda publik menampilkan branding **EVENT RuangCoding**, ringkasan statistik (jumlah event publik, peserta terkonfirmasi, event kompetisi publik), maksimal 3 event unggulan berstatus publik, dan ajakan masuk/daftar | Pengunjung Publik | Tinggi |
+| F-02 | Katalog `/events` menampilkan hanya event berstatus `published`, `ongoing`, atau `completed`, dengan filter pencarian `q` (judul/lokasi/kategori), filter kategori (`Seminar`, `Workshop`, `Hackathon`, `Kompetisi`, `Bootcamp`, `Meetup`), dan urutan `ongoing` → `published` → `completed` lalu waktu mulai | Pengunjung Publik | Tinggi |
+| F-03 | Detail event `/events/{slug}` hanya dapat diakses untuk event publik; event `draft`/`cancelled` mengembalikan 404; menampilkan data event, penyelenggara, jumlah peserta aktif, tiket/status pendaftaran peserta yang login, dan papan peringkat kompetisi hanya bila `is_result_published = true` | Pengunjung Publik, Peserta | Tinggi |
+| F-04 | Registrasi publik membuat akun peserta dengan validasi nama, email unik, NPM/ID opsional unik (6–20 digit angka), password minimal 8 karakter dan konfirmasi; kolom `role` dipaksa `peserta` di server. Akun penyelenggara hanya dibuat melalui perintah Artisan `app:make-penyelenggara` | Pengunjung Publik, Operator teknis | Tinggi |
+| F-05 | Login memakai NPM (peserta) atau email (penyelenggara), mendukung `remember`, meregenerasi sesi, menolak kredensial salah dengan pesan Bahasa Indonesia, dan logout menginvalidasi sesi serta token CSRF | Pengunjung Publik, Penyelenggara, Peserta | Tinggi |
+| F-06 | Akun dengan `must_change_password = true` wajib diarahkan ke halaman ganti password setelah login; pengguna terautentikasi dapat mengganti password dengan verifikasi password saat ini dan password baru minimal 8 karakter | Penyelenggara, Peserta | Tinggi |
+| F-07 | Halaman error 403, 404, dan 500 ditampilkan konsisten berbahasa Indonesia dengan tombol kembali ke beranda | Semua aktor | Sedang |
 
-### 3.2 Modul Manajemen Kelas oleh Dosen
+### 3.2 Modul Manajemen Event oleh Penyelenggara
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-07 | Dasbor kelas dosen | Dosen | Menampilkan daftar kelas milik dosen dengan status sesi open/tutup, Kode Kelas, jumlah mahasiswa, dan jumlah sesi | `GET /dosen` hanya menampilkan kelas milik dosen; state kosong menampilkan "Belum ada kelas." dan tombol "Buat Kelas Baru" |
-| F-08 | Buat kelas | Dosen | Membuat kelas dengan nama dan mata kuliah; Kode Kelas dibuat otomatis berformat `KLS-XXXXXX` | Kelas tersimpan dengan `dosen_id` dari pengguna login, kode unik, dan redirect ke detail kelas dengan pesan kode kelas |
-| F-09 | Detail kelas | Dosen pemilik | Menampilkan statistik kelas, aksi publikasi, panel buka ujian, riwayat sesi, dan tabel akun mahasiswa | Hanya dosen pemilik yang mendapat 200; statistik dan tabel menampilkan data kelas; kelas kosong menampilkan state kosong |
-| F-10 | Ubah kelas | Dosen pemilik | Mengubah nama dan mata kuliah kelas tanpa mengubah Kode Kelas | `PUT /dosen/kelas/{kelas}` menyimpan perubahan; `class_code` tetap; dosen lain mendapat 403 |
-| F-11 | Hapus kelas | Dosen pemilik | Menghapus kelas beserta sesi, attempt, submission, dan grade terkait setelah konfirmasi browser | `DELETE /dosen/kelas/{kelas}` menghapus kelas; redirect ke dasbor dosen dengan pesan "Kelas dihapus."; dosen lain mendapat 403 |
-| F-12 | Reset password mahasiswa | Dosen pemilik kelas | Menghasilkan password sementara acak untuk mahasiswa di kelasnya dan memaksa ganti saat login | Password berubah, `must_change_password=true`, password sementara ditampilkan sekali di flash, dan audit `account.password_reset` tercatat; mahasiswa kelas lain ditolak 403 |
-| F-13 | Hapus akun mahasiswa | Dosen pemilik kelas | Menghapus akun mahasiswa di kelasnya setelah konfirmasi | Akun hilang, audit `account.deleted` tercatat; dosen tidak dapat menghapus dosen lain atau mahasiswa kelas lain |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-08 | Dasbor penyelenggara menampilkan daftar event miliknya beserta jumlah peserta aktif, jumlah check-in, dan jumlah karya, diurutkan dari waktu mulai terbaru | Penyelenggara | Tinggi |
+| F-09 | Penyelenggara membuat event dengan judul, kategori, mode (`offline|online|hybrid`), lokasi/platform, deskripsi, waktu mulai, waktu selesai, batas pendaftaran, kuota opsional, status awal (`draft`/`published`), penanda kompetisi, dan batas pengumpulan karya untuk kompetisi; server membuat `slug` unik dan `event_code` `EVT-XXXXXX` unik | Penyelenggara | Tinggi |
+| F-10 | Penyelenggara mengubah atau menghapus event miliknya; `slug` dan `event_code` tidak berubah saat event diubah; menghapus event menghapus data terkait melalui cascade | Penyelenggara | Tinggi |
+| F-11 | Penyelenggara menerbitkan event `draft` ke `published` atau menariknya kembali ke `draft`; event berstatus `ongoing`/`completed`/`cancelled` tidak dapat dikembalikan ke `draft` | Penyelenggara | Tinggi |
+| F-12 | Untuk event kompetisi, penyelenggara mengatur `submission_deadline` dan memublikasikan/menarik `is_result_published`; event nonkompetisi tidak dapat memublikasikan hasil | Penyelenggara | Tinggi |
 
-### 3.3 Modul Sesi Ujian
+### 3.3 Modul Pendaftaran dan Tiket Digital
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-14 | Buka sesi ujian | Dosen pemilik | Membuka sesi dengan durasi 60/90/120/150 menit, menghasilkan kode `UAS-XXXXXX` acak, `opened_at`, `ends_at`, dan ambang terlambat 10 menit | Sesi status `open` tersimpan; `ends_at = opened_at + durasi`; membuka sesi kedua saat masih ada sesi open di kelas yang sama ditolak dengan pesan error |
-| F-15 | Mode proyektor | Dosen pemilik | Menampilkan kode ujian besar, sisa waktu serentak kelas, dan tombol ganti kode, tambah 15 menit, serta tutup ujian | `GET /dosen/sesi/{session}/projector` menampilkan kode dan timer; hanya dosen pemilik yang mendapat 200 |
-| F-16 | Rotasi kode, perpanjangan, dan penutupan sesi | Dosen pemilik | Merotasi kode ujian, menambah durasi/`ends_at`, dan menutup sesi | Rotasi mengganti kode dan mencatat audit `session.code_rotated`; perpanjangan menambah durasi dan `ends_at` serta audit `session.extended`; penutupan mengubah status `closed` dan audit `session.closed` |
-| F-17 | Pemantauan ujian | Dosen pemilik | Menampilkan tabel mahasiswa kelas dengan kehadiran, jam mulai, status pengumpulan, extra time, nilai akhir, dan aksi penilaian; polling status setiap 12 detik | `GET /dosen/sesi/{session}/monitoring` menampilkan seluruh mahasiswa kelas; endpoint status JSON mengembalikan `status`, `remaining_seconds`, `counts.started/submitted/graded` dengan `Cache-Control: no-store`; hanya dosen pemilik |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-13 | Peserta mendaftar event yang berstatus `published` dan belum melewati `registration_deadline`, selama kuota belum penuh; server membuat `ticket_code` `TIX-XXXXXXXX` unik dan status `confirmed`; pendaftaran ganda aktif ditolak | Peserta | Tinggi |
+| F-14 | Peserta dapat membatalkan pendaftaran sebelum `events.starts_at`, sebelum check-in, dan selama event belum `ongoing`/`completed`/`cancelled`; pendaftaran batal dapat diaktifkan ulang dengan tiket baru selama syarat pendaftaran terpenuhi | Peserta | Tinggi |
+| F-15 | Halaman tiket peserta menampilkan kode tiket, status pendaftaran/kehadiran, data event, aksi check-in (bila terbuka), form karya (bila kompetisi dan terbuka), serta hasil pribadi bila sudah dipublikasikan; endpoint status JSON dipolling 12 detik | Peserta | Tinggi |
 
-### 3.4 Modul Ujian dan Kehadiran Mahasiswa
+### 3.4 Modul Check-in Kehadiran
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-18 | Mulai ujian dengan kode | Mahasiswa | Mahasiswa kelas memasukkan kode ujian untuk memulai attempt; kode salah, sesi tutup, atau waktu habis ditolak | Kode benar membuat/menggunakan attempt, mengisi `started_at`, status `hadir` atau `terlambat`; kode salah atau waktu habis menghasilkan error 422; percobaan kode dibatasi 5 kali/menit |
-| F-19 | Lobby dan timer server | Mahasiswa | Halaman ruang ujian menampilkan state belum mulai, aktif, atau terkunci; timer mengikuti sisa waktu server dan polling 12 detik | Mahasiswa hanya dapat membuka sesi kelasnya; timer tampil `HH:MM:SS`; saat sesi tutup/waktu habis form pengumpulan dinonaktifkan |
-| F-20 | Kelola kehadiran | Dosen pemilik | Dosen dapat mengubah status kehadiran secara eksplisit dan menandai verifikasi tanpa mengubah status | Status tersimpan sesuai pilihan (`hadir`, `terlambat`, `tidak_hadir`, `izin_sakit`); tombol verifikasi hanya mengubah `attendance_verified_at` |
-| F-21 | Tambah extra time | Dosen pemilik | Memberi tambahan menit per mahasiswa atau seluruh kelas pada sesi, termasuk mahasiswa yang belum mulai | Extra menit bertambah (1–240); tidak hilang saat mahasiswa mulai; sisa waktu efektif bertambah sesuai extra; hanya dosen pemilik |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-16 | Penyelenggara membuka check-in untuk event `published`/`ongoing` dengan durasi 5–1440 menit dan ambang terlambat 1–240 menit (default 15); server membuat kode `CHK-XXXXXX` unik, mengisi `checkin_opened_at` dan `checkin_closes_at`, serta mengubah status event menjadi `ongoing`; membuka ulang saat masih terbuka ditolak | Penyelenggara | Tinggi |
+| F-17 | Layar proyektor penyelenggara menampilkan kode check-in aktif, sisa waktu dari server, jumlah peserta aktif, dan jumlah yang sudah check-in | Penyelenggara | Tinggi |
+| F-18 | Penyelenggara dapat merotasi kode check-in saat masih terbuka; kode lama langsung tidak berlaku dan percobaan memakainya ditolak | Penyelenggara | Tinggi |
+| F-19 | Penyelenggara dapat memperpanjang waktu check-in (1–240 menit per aksi) dan menutup check-in; penutupan mengosongkan kode dan mengisi `checkin_closes_at = now()` | Penyelenggara | Tinggi |
+| F-20 | Peserta check-in pada tiketnya dengan kode `CHK-XXXXXX`; server membandingkan kode secara aman, menolak bila pendaftaran tidak aktif atau check-in tidak terbuka, menetapkan `hadir` atau `terlambat` berdasarkan `checkin_opened_at + late_threshold_minutes`, dan bersifat idempoten untuk peserta yang sudah check-in | Peserta | Tinggi |
 
-### 3.5 Modul Pengumpulan Karya
+### 3.5 Modul Pemantauan, Kehadiran, dan Akun Peserta
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-22 | Kirim/perbarui tautan karya | Mahasiswa pemilik attempt | Mengirim judul web, link hosting, dan link repository selama sesi open dan waktu tersisa | Data tersimpan; pengguna lain mendapat 403; setelah waktu habis atau sesi tutup pengiriman ditolak 422; tautan harus diawali `http://` atau `https://` |
-| F-23 | Unggah ZIP opsional privat | Mahasiswa pemilik attempt | Mengunggah file `.zip` maksimal 10 MB sebagai bukti kode; file disimpan di disk privat `local` dengan nama acak | File non-ZIP atau >10 MB ditolak; file valid tersimpan di `submissions/zip/` dengan nama acak; metadata nama asli dan ukuran tersimpan |
-| F-24 | Unduh ZIP privat | Mahasiswa pemilik, Dosen pemilik kelas | Mengunduh ZIP melalui route ber-Policy | Pemilik dan dosen kelas mendapat file; mahasiswa lain mendapat 403; file hilang menghasilkan 404 |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-21 | Halaman monitoring penyelenggara menampilkan daftar peserta `confirmed` beserta status kehadiran, verifikasi, karya, skor, dan tautan ZIP; endpoint status JSON menyediakan status event, status check-in, sisa detik, dan ringkasan jumlah untuk polling 12 detik | Penyelenggara | Tinggi |
+| F-22 | Penyelenggara dapat menetapkan `attendance_status` (`belum_hadir`, `hadir`, `terlambat`, `tidak_hadir`, `izin`); status `hadir`/`terlambat` mengisi `checked_in_at` bila kosong, status lain mengosongkan `checked_in_at` | Penyelenggara | Tinggi |
+| F-23 | Verifikasi kehadiran hanya mengubah `attendance_verified_at` (toggle terisi/kosong) dan tidak pernah mengubah `attendance_status` | Penyelenggara | Tinggi |
+| F-24 | Penyelenggara dapat membatalkan pendaftaran peserta pada event miliknya dengan mengisi `status = cancelled` dan `cancelled_at = now()` | Penyelenggara | Sedang |
+| F-25 | Penyelenggara dapat mereset password peserta yang terdaftar pada event miliknya; server menghasilkan password sementara acak, menyimpan hash, mengisi `must_change_password = true`, mencatat audit, dan menampilkan password sementara kepada penyelenggara | Penyelenggara | Tinggi |
 
-### 3.6 Modul Penilaian, Publikasi, dan Nilai
+### 3.6 Modul Karya Kompetisi
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-25 | Form penilaian rubrik | Dosen pemilik kelas | Menampilkan data mahasiswa, tautan kiriman, empat input aspek 0–100, preview total, catatan privat, dan komentar mahasiswa | Halaman hanya untuk dosen pemilik; nilai kosong/di luar 0–100 ditolak validasi; preview dihitung di browser untuk tampilan |
-| F-26 | Simpan/perbarui nilai | Dosen pemilik kelas | Server menghitung total berbobot 45/20/20/15 dan menyimpan satu nilai per attempt | Total `(0.45×fungsi)+(0.20×kode)+(0.20×uiux)+(0.15×kreatif)` dibulatkan 2 desimal; input ulang menimpa nilai lama; `dosen_note` tersimpan untuk dosen |
-| F-27 | Publikasi nilai kelas | Dosen pemilik kelas | Menyalakan/menarik publikasi nilai kelas | Sebelum publikasi mahasiswa melihat halaman terkunci; setelah publikasi mahasiswa melihat nilai pribadi dan daftar kelas; status dapat ditarik kembali |
-| F-28 | Lihat nilai mahasiswa | Mahasiswa | Menampilkan nilai pribadi, empat komponen, komentar dosen untuk mahasiswa, dan daftar nilai teman sekelas | Halaman terkunci bila kelas belum dipublikasikan; setelah publikasi nilai pribadi dan teman sekelas tampil; `dosen_note` tidak pernah muncul; hanya data kelas sendiri |
-| F-29 | Export rekap Excel | Dosen pemilik kelas | Mengunduh rekap `.xlsx` per sesi berisi mahasiswa, kehadiran, jam, komponen nilai, total, tautan, dan komentar mahasiswa | Respons 200 dengan tipe spreadsheet dan nama file `.xlsx`; dosen lain mendapat 403; kolom catatan privat dosen tidak diekspor |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-26 | Peserta mengirim atau memperbarui satu karya per pendaftaran pada event kompetisi selama pendaftaran `confirmed`, status event `published`/`ongoing`, dan `submission_deadline` belum lewat; data: judul (maks. 150), deskripsi opsional (maks. 1000), `live_url` dan `repo_url` wajib `http://`/`https://` (maks. 500), ZIP opsional `.zip` maksimal 10 MB | Peserta | Tinggi |
+| F-27 | ZIP disimpan privat di disk `local` (`storage/app/submissions/zip`) dengan nama acak 40 karakter + `.zip`; unduhan hanya melalui route `/peserta/zip/{submission}` yang diotorisasi `SubmissionPolicy::downloadZip` bagi pemilik atau penyelenggara event terkait | Peserta, Penyelenggara | Tinggi |
 
-### 3.7 Modul Audit, Error, dan Administrasi Teknis
+### 3.7 Modul Penilaian, Hasil, Export, dan Audit
 
-| ID | Kebutuhan | Aktor | Deskripsi | Kriteria penerimaan |
-| --- | --- | --- | --- | --- |
-| F-30 | Audit log tindakan penting | Sistem, Dosen | Mencatat pembukaan sesi, rotasi kode, perpanjangan, penutupan, reset password, dan penghapusan akun | Tabel `audit_logs` berisi `actor_id`, `action`, `auditable_type`, `auditable_id`, dan `meta` untuk setiap tindakan tersebut |
-| F-31 | Halaman error konsisten | Semua | Halaman 403, 404, dan 500 memakai layout aplikasi yang sama, Bahasa Indonesia, dan tautan kembali ke beranda | Akses lintas peran menampilkan 403 dengan teks "AKSES DITOLAK"; URL tidak dikenal menampilkan 404 "TIDAK DITEMUKAN"; error server menampilkan 500 "GANGGUAN SERVER" |
-| F-32 | Buat akun dosen via Artisan | Dosen/operator teknis | Akun dosen hanya dibuat lewat perintah `app:make-dosen`, bukan form publik | Perintah membuat pengguna `role=dosen`; email duplikat atau password <8 ditolak; tidak ada rute publik untuk membuat dosen |
+| ID | Kebutuhan | Aktor | Prioritas |
+| --- | --- | --- | --- |
+| F-28 | Penyelenggara membuka form penilaian untuk pendaftaran event kompetisi miliknya dan menyimpan atau memperbarui satu skor per pendaftaran: Inovasi, Fungsionalitas, Kualitas Kode, Presentasi (masing-masing 0–100), total dihitung server, `private_note` dan `participant_feedback` opsional, serta `scored_by` diisi dari pengguna yang login | Penyelenggara | Tinggi |
+| F-29 | Halaman hasil peserta hanya memuat event kompetisi `confirmed` dengan `is_result_published = true`; skor yang dimuat memakai pemilihan kolom eksplisit tanpa `private_note`; sebelum publikasi, hasil terkunci | Peserta | Tinggi |
+| F-30 | Papan peringkat kompetisi terpublikasi ditampilkan di detail event publik dan halaman hasil peserta, diurutkan menurun berdasarkan `total`, memuat nama/NPM peserta dan total skor tanpa catatan privat | Pengunjung Publik, Peserta | Tinggi |
+| F-31 | Penyelenggara mengunduh rekap `.xlsx` per event miliknya berisi data peserta `confirmed`, tiket, status pendaftaran/kehadiran, waktu check-in, verifikasi, karya, empat komponen skor, total skor, dan umpan balik peserta **tanpa** `private_note` | Penyelenggara | Tinggi |
+| F-32 | Sistem mencatat `audit_logs` untuk tindakan penting: check-in dibuka, kode dirotasi, check-in diperpanjang, check-in ditutup, dan reset password peserta | Sistem | Sedang |
 
 ## 4. Kebutuhan Non-Fungsional
 
-| ID | Kategori | Kebutuhan | Cara verifikasi |
-| --- | --- | --- | --- |
-| NF-01 | Performa | Halaman utama dan halaman daftar merespons wajar (<2 detik pada data demo lokal); polling status ringan setiap 12 detik; relasi dimuat eager untuk menghindari N+1 | Ukur waktu respons halaman utama/daftar di lokal; periksa query pada dasbor/monitoring |
-| NF-02 | Keamanan autentikasi | Password di-hash (bcrypt), sesi diregenerasi saat login, diinvalidasi saat logout, CSRF aktif, percobaan login dan kode ujian dibatasi 5 kali/menit | Test `AuthTest`, `SecurityTest`; periksa hash di database |
-| NF-03 | Otorisasi & privasi | Middleware `auth` + `role:*`, Policy kepemilikan, pemilihan kolom eksplisit agar `dosen_note` tidak keluar ke mahasiswa/export | Test 403 lintas peran/IDOR; `assertDontSee('RAHASIA_DOSEN')`; periksa query `Mahasiswa\NilaiController` |
-| NF-04 | Validasi & upload | Semua input tulis divalidasi Form Request; URL hanya `http`/`https`; ZIP hanya `.zip` maks 10 MB, disimpan privat dengan nama acak | Test validasi; pemeriksaan file di disk `local`; coba unggah file non-ZIP |
-| NF-05 | Header keamanan | Respons memuat `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, CSP, dan HSTS saat HTTPS; CSP produksi tidak memberi origin lokal | Test `SecurityTest`; periksa header via curl/browser |
-| NF-06 | Usability | Alur utama maksimal 5 langkah (daftar/login → masukkan kode → kirim karya); pesan error Bahasa Indonesia jelas; aksi destruktif meminta konfirmasi; flash sukses tampil | UAT black-box tiap peran; pemeriksaan label UI |
-| NF-07 | Kompatibilitas & responsif | Didukung Chrome/Firefox/Edge versi terbaru; tata letak rapi pada 375, 768, dan 1280 px; tabel lebar dapat discroll horizontal | Screenshot 375/768/1280; cek `overflow-x-auto` pada tabel |
-| NF-08 | Reliabilitas & konsistensi | Operasi multi-tabel (mulai ujian, pengumpulan) memakai transaksi database; unique index mencegah duplikasi; waktu mengacu jam server; seeder demo menolak production | Test duplikasi, transaksi, dan seeder; periksa constraint migrasi |
-| NF-09 | Maintainability & testability | Struktur MVC + service + policy + Form Request; named route; test PHPUnit 12 dan Laravel Pint; build aset Vite | `php artisan test --compact`; `vendor/bin/pint`; `npm run build` |
-| NF-10 | Aksesibilitas & lokalisasi | Bahasa Indonesia, `lang="id"`, `Asia/Jakarta`, format tanggal Indonesia; kontras AA; fokus keyboard terlihat; label form dan tombol memiliki teks jelas | Pemeriksaan manual keyboard/screen reader; screenshot; cek locale/timezone |
+| ID | Kategori | Kebutuhan |
+| --- | --- | --- |
+| NF-01 | Keamanan otorisasi | Semua area terlindungi memakai kombinasi `auth`, middleware peran (`role:penyelenggara` / `role:peserta`), Policy kepemilikan (`EventPolicy`, `EventRegistrationPolicy`, `SubmissionPolicy`, `ScorePolicy`), Form Request, dan CSRF; akses lintas peran/pemilik ditolak 403 |
+| NF-02 | Autentikasi dan sesi | Login dibatasi 5 percobaan per 60 detik per identifier+IP; check-in dibatasi 5 percobaan per 60 detik per pengguna+IP; sesi diregenerasi saat login, diinvalidasi saat logout, password minimal 8 karakter, password sementara memaksa pergantian; `role` tidak mass-assignable |
+| NF-03 | Integritas waktu server | Seluruh perhitungan waktu (`registrationOpen`, `isCheckinOpen`, `remainingCheckinSeconds`, `isLateNow`, `canAcceptSubmission`, `canBeCancelled`) dihitung di server dengan zona waktu `Asia/Jakarta`; browser hanya menampilkan hitung mundur lokal dan polling status 12 detik |
+| NF-04 | Privasi data | `scores.private_note` hanya dapat diakses/dikelola penyelenggara terkait; tidak pernah dikirim ke halaman peserta, endpoint publik, maupun rekap `.xlsx`; unduhan ZIP hanya lewat route ber-Policy; kolom skor peserta dipilih eksplisit |
+| NF-05 | Header keamanan | Middleware `SecurityHeaders` menambahkan CSP (`default-src 'self'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'`, pengecualian aset lokal/Vite saat environment `local`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Strict-Transport-Security` saat HTTPS |
+| NF-06 | Validasi dan escaping | Semua input divalidasi Form Request dengan pesan Bahasa Indonesia; output Blade di-escape; URL karya hanya `http`/`https` dan dirender dengan `rel="noopener noreferrer"`; tidak memakai `{!! !!}` untuk input pengguna |
+| NF-07 | Kinerja | Query daftar memakai eager loading dan `withCount`; polling JSON ringan memakai `Cache-Control: no-store`; aplikasi dapat berjalan pada shared hosting tanpa worker berat |
+| NF-08 | Kompatibilitas | Laravel 13, PHP 8.3+, MySQL/MariaDB untuk aplikasi, SQLite in-memory untuk tes, Vite 8 untuk aset, `maatwebsite/excel` untuk `.xlsx`; font Anton, Plus Jakarta Sans, JetBrains Mono dibundel lokal tanpa CDN |
+| NF-09 | Responsif dan aksesibilitas | Tampilan diuji untuk lebar 375, 768, dan 1280 px; tema **Kraft Editorial**; status selalu disertai teks (tidak hanya warna); fokus keyboard terlihat; modal logout `role="dialog"` dan dapat ditutup `Escape`; label Bahasa Indonesia |
+| NF-10 | Pemeliharaan dan verifikasi | 66 tes feature lulus dengan 339 assertion (`php artisan test --compact`), format bersih dengan `vendor/bin/pint --dirty --format agent`, aset sukses dibangun dengan `npm run build`, serta 46 rute terdaftar (43 rute web aplikasi + 3 rute framework) |
 
 ## 5. Aturan Bisnis
 
-| ID | Aturan | Alasan | Modul penegak | Kebutuhan terkait |
-| --- | --- | --- | --- | --- |
-| BR-01 | Satu NPM hanya boleh memiliki satu akun mahasiswa | Mencegah akun ganda dan menjaga integritas nilai | Unique index `users.npm` + `RegisterRequest` | F-02 |
-| BR-02 | Registrasi publik selalu menghasilkan peran `mahasiswa`; `role` tidak dapat diisi lewat mass assignment; akun dosen hanya dibuat lewat Artisan | Mencegah eskalasi hak akses | `$fillable` model `User`, `RegisterRequest::registerUser`, `MakeDosen` | F-02, F-06, F-32 |
-| BR-03 | Mahasiswa hanya dapat mendaftar dengan Kode Kelas yang benar-benar ada; Kode Kelas dibuat acak dan unik | Memastikan mahasiswa masuk kelas yang tepat | `RegisterRequest::withValidator`, unique `kelas.class_code`, `ExamCodeService` | F-02, F-08 |
-| BR-04 | Kode Kelas tidak berubah saat kelas diubah | Menjaga kode yang sudah dibagikan tetap valid | `KelasController::update` hanya mengubah `name` dan `subject` | F-10 |
-| BR-05 | Satu kelas hanya boleh memiliki satu sesi ujian berstatus `open` pada satu waktu | Mencegah kebingungan kode/waktu dan duplikasi sesi | `SessionController::open` + pengecekan sesi open | F-14 |
-| BR-06 | Kode ujian harus cocok dengan kode sesi (tidak peka huruf besar/kecil), berformat acak `UAS-XXXXXX`, dan kode lama langsung tidak berlaku setelah rotasi | Mengendalikan akses mulai ujian | `ExamTimerService::start`, `ExamSessionPolicy`, `SessionController::rotate` | F-14, F-15, F-16, F-18 |
-| BR-07 | Semua batas waktu dihitung server; `ends_at` ditambah extra time per attempt; mulai ditolak bila sisa waktu ≤ 0; pengumpulan ditolak bila waktu habis atau sesi ditutup | Mencegah manipulasi waktu dan menjaga keadilan | `ExamSession::remainingSecondsFor`, `ExamTimerService`, `ExamAttemptPolicy` | F-18, F-19, F-21, F-22 |
-| BR-08 | Mahasiswa yang mulai lebih dari 10 menit setelah `opened_at` ditandai `terlambat`, tetap mendapat sisa waktu bila masih ada | Mencatat kehadiran secara objektif | `ExamSession::isLateNow`, `ExamTimerService::start` | F-18, F-20 |
-| BR-09 | Extra time dapat diberikan per mahasiswa atau seluruh kelas, termasuk sebelum mahasiswa mulai, dan tidak hilang saat mulai | Menangani kendala teknis atau izin khusus secara adil | `MonitoringController::extraTime`, `extraTimeClass`, `ExamTimerService::start` | F-21 |
-| BR-10 | Verifikasi kehadiran hanya mengubah penanda `attendance_verified_at`; status kehadiran hanya berubah lewat aksi eksplisit dosen | Menghindari status "Hadir" palsu akibat verifikasi | `MonitoringController::verify`, `setAttendance` | F-20 |
-| BR-11 | Dosen hanya mengakses kelas/sesi/attempt miliknya; mahasiswa hanya mengakses sesi/attempt kelasnya sendiri; unduhan ZIP hanya untuk pemilik atau dosen kelas | Mencegah IDOR dan kebocoran data | `KelasPolicy`, `ExamSessionPolicy`, `ExamAttemptPolicy`, `SubmissionPolicy` | F-06, F-09–F-13, F-17, F-24, F-28 |
-| BR-12 | Pengumpulan hanya oleh pemilik attempt saat sesi open dan waktu tersisa; URL wajib `http`/`https`; ZIP hanya `.zip` maks 10 MB dan disimpan privat | Mencegah penyalahgunaan tautan dan file | `SubmissionRequest`, `PengumpulanController`, `ExamTimerService::submit` | F-22, F-23, F-24 |
-| BR-13 | Nilai akhir selalu dihitung server dengan bobot 45/20/20/15, setiap komponen 0–100; satu attempt hanya punya satu nilai dan nilai dapat diperbarui | Menjamin konsistensi dan keadilan penilaian | `GradeRequest`, `GradingService`, unique `grades.exam_attempt_id` | F-25, F-26 |
-| BR-14 | Nilai kelas hanya terlihat setelah dosen memublikasikan; `dosen_note` selalu privat dan tidak pernah dikirim ke tampilan mahasiswa maupun export; mahasiswa hanya melihat daftar teman sekelas | Melindungi privasi dan mencegah perbandingan dini | `Kelas::is_published`, `Mahasiswa\NilaiController`, `RekapKelasExport` | F-27, F-28, F-29 |
-| BR-15 | Reset password mahasiswa menghasilkan password sementara acak dan memaksa ganti saat login; penghapusan kelas/akun berdampak pada data terkait dan seluruh aksi penting dicatat di audit log; dosen tidak dapat menghapus sesama dosen | Menjaga keamanan akun dan akuntabilitas | `AkunController`, `EnsurePasswordChanged`, `AuditLog`, foreign key constraint | F-04, F-05, F-11, F-12, F-13, F-30 |
+| ID | Aturan Bisnis |
+| --- | --- |
+| BR-01 | Hanya ada tiga aktor: Pengunjung Publik, Penyelenggara, Peserta. Tidak ada administrator web. Registrasi publik selalu memaksa `role = peserta`; `role` bukan atribut mass-assignable. Akun penyelenggara hanya dibuat lewat `php artisan app:make-penyelenggara <email> "<nama>"`. |
+| BR-02 | Event hanya terlihat publik bila `status` bernilai `published`, `ongoing`, atau `completed`; event `draft`/`cancelled` mengembalikan 404 pada detail publik dan tidak muncul di katalog/beranda. |
+| BR-03 | Status event: `draft`, `published`, `ongoing`, `completed`, `cancelled`. `events.slug` dan `events.event_code` (`EVT-XXXXXX`) unik dan tidak berubah saat event diubah. `event_code` dan `ticket_code`/`checkin_code` memakai alfabet tanpa karakter ambigu (`ABCDEFGHJKLMNPQRSTUVWXYZ23456789`). |
+| BR-04 | Pendaftaran hanya bila event berstatus `published`, `registration_deadline` belum lewat, kuota null atau jumlah pendaftaran `confirmed` masih di bawah kuota, dan peserta belum memiliki pendaftaran aktif pada event tersebut. Satu pengguna hanya satu baris pendaftaran per event (unik `event_id + user_id`). |
+| BR-05 | Pembatalan pendaftaran oleh peserta hanya sebelum `events.starts_at`, belum check-in, pendaftaran masih `confirmed`, dan event belum `ongoing`/`completed`/`cancelled`. Pendaftaran ulang atas baris yang sama menghasilkan `ticket_code` baru dan mereset data check-in/kehadiran. |
+| BR-06 | Check-in hanya dapat dibuka untuk event `published`/`ongoing` ketika tidak sedang terbuka. Durasi 5–1440 menit; ambang terlambat 1–240 menit (default 15). Check-in dianggap terbuka bila `checkin_code` ada, `checkin_closes_at` belum lewat, dan status event bukan `draft`/`cancelled`/`completed`. |
+| BR-07 | Check-in peserta mensyaratkan pendaftaran `confirmed`, check-in terbuka, dan kode cocok (`hash_equals` case-insensitive). Status kehadiran ditetapkan server: `terlambat` bila waktu check-in melewati `checkin_opened_at + late_threshold_minutes`, selain itu `hadir`. Check-in berulang mengembalikan data tanpa mengubah status. Rotasi kode langsung membatalkan kode lama. |
+| BR-08 | Penyelenggara boleh menetapkan `attendance_status` secara eksplisit (`belum_hadir`, `hadir`, `terlambat`, `tidak_hadir`, `izin`) dengan sinkronisasi `checked_in_at`; endpoint verifikasi hanya membalik `attendance_verified_at` dan tidak mengubah status kehadiran. |
+| BR-09 | Pengumpulan karya hanya untuk event `is_competition = true`, pendaftaran `confirmed`, status event `published`/`ongoing`, dan `submission_deadline` belum lewat. Satu pendaftaran hanya punya satu karya (unik `event_registration_id`); pengiriman ulang memperbarui karya. ZIP maksimal 10 MB, hanya `.zip`, disimpan privat di disk `local` dengan nama acak 40 karakter. |
+| BR-10 | `title` karya wajib maksimal 150 karakter; `description` opsional maksimal 1000 karakter; `live_url` dan `repo_url` wajib maksimal 500 karakter dan diawali `http://` atau `https://`. |
+| BR-11 | Skor memiliki empat komponen bulat 0–100: `innovation` 25%, `functionality` 35%, `code_quality` 20%, `presentation` 20%. Total dihitung server dengan pembulatan 2 desimal, tidak pernah diambil dari input browser. Satu pendaftaran hanya punya satu skor yang dapat diperbarui. |
+| BR-12 | Hasil kompetisi terkunci sampai `events.is_result_published = true`. Publikasi hasil hanya untuk event kompetisi dan dapat ditarik kembali. `scores.private_note` tidak boleh tampil di halaman peserta, papan peringkat, maupun rekap `.xlsx`; `participant_feedback` boleh tampil setelah publikasi. |
+| BR-13 | Export `.xlsx` hanya dapat diunduh penyelenggara pemilik event; isi rekap memuat pendaftaran `confirmed` dan tidak pernah memuat `private_note`. |
+| BR-14 | Reset password peserta oleh penyelenggara hanya untuk akun `peserta` yang memiliki pendaftaran pada minimal satu event milik penyelenggara tersebut. Password sementara dibuat acak, `must_change_password` diset `true`, dan tindakan dicatat di audit log. |
+| BR-15 | Audit log mencatat pembukaan check-in, rotasi kode, perpanjangan, penutupan, dan reset password (aktor, aksi, objek, metadata). Endpoint polling status bersifat baca saja dan mengembalikan `Cache-Control: no-store`. |
 
 ## 6. Entitas Data dan Relasi
 
-| Entitas | Fungsi | Atribut kunci | Relasi dan kardinalitas | Kunci bisnis unik |
-| --- | --- | --- | --- | --- |
-| User | Akun pengguna (dosen/mahasiswa) | `id`, `name`, `email` (nullable), `npm` (nullable), `role`, `kelas_id`, `password`, `must_change_password` | User (dosen) 1—N Kelas; User (mahasiswa) N—1 Kelas; User 1—N ExamAttempt; User 1—N Grade sebagai `graded_by`; User 1—N AuditLog sebagai aktor | `email` unik (bila diisi), `npm` unik (bila diisi) |
-| Kelas | Kelas mata kuliah yang diampu dosen | `id`, `dosen_id`, `name`, `subject`, `class_code`, `is_published` | Kelas N—1 User(dosen); Kelas 1—N User(mahasiswa); Kelas 1—N ExamSession | `class_code` unik |
-| ExamSession | Sesi ujian pada kelas | `id`, `kelas_id`, `exam_code`, `duration_minutes`, `status`, `opened_at`, `ends_at`, `late_threshold_minutes` | ExamSession N—1 Kelas; ExamSession 1—N ExamAttempt | Tidak ada unique kode ujian; aturan satu sesi open per kelas ditegakkan aplikasi |
-| ExamAttempt | Keikutsertaan mahasiswa pada sesi | `id`, `exam_session_id`, `user_id`, `started_at`, `attendance_status`, `attendance_verified_at`, `extra_minutes` | ExamAttempt N—1 ExamSession; N—1 User; 1—1 Submission; 1—1 Grade | Pasangan `(exam_session_id, user_id)` unik |
-| Submission | Karya yang dikumpulkan mahasiswa | `id`, `exam_attempt_id`, `title`, `live_url`, `repo_url`, `zip_path`, `zip_original_name`, `zip_size`, `submitted_at` | Submission N—1 ExamAttempt | `exam_attempt_id` unik |
-| Grade | Nilai rubrik satu attempt | `id`, `exam_attempt_id`, `fungsi`, `kode`, `uiux`, `kreatif`, `total`, `dosen_note`, `student_comment`, `graded_by` | Grade N—1 ExamAttempt; N—1 User(dosen) | `exam_attempt_id` unik |
-| AuditLog | Jejak tindakan penting | `id`, `actor_id`, `action`, `auditable_type`, `auditable_id`, `meta` | AuditLog N—1 User (aktor, nullable) | Tidak ada; index `(auditable_type, auditable_id)` |
+| Entitas | Tabel | Atribut Kunci | Relasi |
+| --- | --- | --- | --- |
+| Pengguna | `users` | `id`, `name`, `email` unik, `npm` unik opsional, `role` (`penyelenggara`/`peserta`, default `peserta`), `password`, `must_change_password` | HasMany `events` (sebagai penyelenggara), HasMany `event_registrations`, HasMany `scores` (`scored_by`), HasMany `audit_logs` (`actor_id`) |
+| Event | `events` | `id`, `penyelenggara_id`, `title`, `slug` unik, `category`, `description`, `venue`, `mode`, `starts_at`, `ends_at`, `registration_deadline`, `quota`, `status`, `event_code` unik, `is_competition`, `submission_deadline`, `is_result_published`, `checkin_code`, `checkin_opened_at`, `checkin_closes_at`, `late_threshold_minutes` | BelongsTo `users`; HasMany `event_registrations`; HasMany `activeRegistrations` (`status = confirmed`) |
+| Pendaftaran Event | `event_registrations` | `id`, `event_id`, `user_id`, `ticket_code` unik, `status`, `registered_at`, `cancelled_at`, `checked_in_at`, `attendance_status`, `attendance_verified_at`; unik `event_id + user_id` | BelongsTo `events`; BelongsTo `users`; HasOne `submissions`; HasOne `scores` |
+| Karya | `submissions` | `id`, `event_registration_id` unik, `title`, `description`, `live_url`, `repo_url`, `zip_path`, `zip_original_name`, `zip_size`, `submitted_at` | BelongsTo `event_registrations` |
+| Skor | `scores` | `id`, `event_registration_id` unik, `innovation`, `functionality`, `code_quality`, `presentation`, `total` decimal(5,2), `private_note`, `participant_feedback`, `scored_by` | BelongsTo `event_registrations`; BelongsTo `users` (penilai) |
+| Audit Log | `audit_logs` | `id`, `actor_id`, `action`, `auditable_type`, `auditable_id`, `meta` JSON, timestamps | BelongsTo `users` (aktor) |
 
-Relasi utama: satu dosen memiliki banyak kelas; satu kelas memiliki banyak mahasiswa dan banyak sesi; satu sesi memiliki banyak attempt; satu attempt memiliki paling banyak satu submission dan satu grade; satu pengguna menghasilkan banyak audit log. Detail kolom dan constraint ada di dokumen 02.
+Tabel framework Laravel yang menyertai: `sessions`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`. Migrasi konversi domain event (`2026_12_23_000001_convert_to_event_domain.php`) menghapus skema domain lama, memetakan peran lama ke `penyelenggara`/`peserta`, lalu membuat tabel `events`, `event_registrations`, `submissions`, dan `scores`.
 
 ## 7. Alur Proses Utama
 
-### 7.1 Registrasi dan Login
+### 7.1 Registrasi, Login, dan Pengalihan
 
-1. Pengunjung membuka beranda dan memilih **Daftar Mahasiswa**.
-2. Pengunjung mengisi nama, NPM, Kode Kelas dari dosen, password, dan konfirmasi password.
-3. Sistem memvalidasi NPM unik, format NPM, Kode Kelas ada, dan password minimal 8 karakter. Jika gagal, error tampil di dekat field. *(Gagal: NPM ganda, Kode Kelas salah, password tidak cocok)*
-4. Sistem membuat pengguna dengan `role=mahasiswa` dan langsung login, lalu mengalihkan ke dasbor mahasiswa.
-5. Pengguna yang sudah punya akun masuk lewat halaman login memakai NPM (mahasiswa) atau email (dosen).
-6. Sistem memeriksa kredensial dan batas percobaan. Jika salah, pesan umum "Kredensial tidak valid." ditampilkan tanpa membocorkan akun. *(Gagal: kredensial salah, terlalu banyak percobaan)*
-7. Jika `must_change_password=true`, sistem mengalihkan ke halaman ganti password; setelah berhasil, pengguna diarahkan ke dasbor sesuai peran.
+1. Pengunjung membuka `/register`, mengisi nama, email, NPM opsional, dan password.
+2. Server memvalidasi keunikan email/NPM dan panjang password, membuat pengguna, memaksa `role = peserta`, lalu login otomatis dan meregenerasi sesi.
+3. Login berikutnya memakai identifier email atau NPM. Setelah berhasil, bila `must_change_password = true`, pengguna diarahkan ke `/password/ganti`; selain itu ke `/dashboard` yang mengarahkan penyelenggara ke `/penyelenggara` dan peserta ke `/peserta`.
 
-### 7.2 Alur Transaksi Inti Ujian Mahasiswa
+### 7.2 Pendaftaran Event, Tiket, dan Check-in
 
-1. Dosen membuka sesi ujian pada kelas sehingga kode `UAS-XXXXXX` tampil di mode proyektor.
-2. Mahasiswa login dan diarahkan ke ruang ujian kelasnya. Bila sesi open, tampil lobi **MASUKKAN KODE UJIAN**.
-3. Mahasiswa memasukkan kode dari proyektor, lalu menekan **Mulai Ujian Sekarang**.
-4. Server memeriksa sesi open, kecocokan kode, dan sisa waktu; sistem membuat attempt dengan `started_at` dan status `hadir` atau `terlambat`. *(Gagal: kode salah, waktu habis, sesi tutup, percobaan berlebih)*
-5. Mahasiswa melihat timer server dan mengisi **Judul Web**, **Link Web Hosting**, **Link Repository**, serta **File ZIP Kode** opsional (maks. 10 MB), lalu menekan **Kumpulkan / Perbarui**.
-6. Server memeriksa kepemilikan attempt, status sesi, sisa waktu, URL `http`/`https`, dan file ZIP sebelum menyimpan. *(Gagal: waktu habis, sesi ditutup, URL tidak aman, file bukan ZIP/terlalu besar)*
-7. Mahasiswa dapat memperbarui tautan selama waktu tersisa; setelah waktu habis form terkunci dan data terakhir tetap tersimpan.
+1. Penyelenggara membuat event (status `draft`/`published`), lalu menerbitkannya ke katalog publik.
+2. Peserta membuka detail event dan menekan daftar; server memeriksa status event, batas pendaftaran, kuota, dan duplikasi, lalu membuat `event_registrations` `confirmed` dengan `ticket_code` `TIX-XXXXXXXX`.
+3. Peserta membuka tiket `/peserta/tiket/{registration}`; halaman melakukan polling status setiap 12 detik.
+4. Saat acara, penyelenggara membuka check-in; server membuat `checkin_code` `CHK-XXXXXX`, mengubah status event menjadi `ongoing`, dan menampilkan layar proyektor.
+5. Peserta memasukkan kode check-in; server memeriksa kode, waktu, dan status lalu menetapkan `hadir` atau `terlambat`. Penyelenggara dapat merotasi kode, memperpanjang, atau menutup check-in; setiap tindakan tercatat di audit log.
+6. Penyelenggara dapat mengubah status kehadiran, memverifikasi kehadiran (tanpa mengubah status), atau membatalkan pendaftaran.
 
-### 7.3 Alur Pengelolaan, Penilaian, dan Verifikasi oleh Dosen
+### 7.3 Pengumpulan Karya, Penilaian, dan Publikasi Hasil
 
-1. Dosen membuat kelas, menyalin Kode Kelas, lalu membagikannya kepada mahasiswa. *(Gagal: field kosong)*
-2. Dosen membuka sesi ujian, memantau tabel mahasiswa, mengubah status kehadiran secara eksplisit, serta menandai verifikasi atau memberi extra time. *(Gagal: dosen lain mencoba mengakses → 403)*
-3. Setelah mahasiswa mengumpulkan, dosen membuka form penilaian, mengisi empat aspek 0–100, catatan privat, dan komentar mahasiswa, lalu menekan **Simpan Nilai**. Total dihitung ulang di server.
-4. Dosen menekan **Publikasikan Nilai Kelas** di detail kelas agar mahasiswa dapat melihat nilai pribadi dan daftar nilai kelas; tombol yang sama menarik publikasi.
-5. Dosen dapat mengunduh **Export Excel (.xlsx)** per sesi untuk rekap di luar aplikasi.
+1. Untuk event kompetisi, peserta mengirim karya sebelum `submission_deadline`. Validasi memeriksa URL `http`/`https` dan ZIP `.zip` maksimal 10 MB; ZIP disimpan privat dengan nama acak 40 karakter.
+2. Penyelenggara membuka form skor per pendaftaran, mengisi empat komponen 0–100, catatan privat, dan umpan balik; server menghitung total berbobot 25/35/20/20 dan menyimpan/memperbarui skor.
+3. Penyelenggara memublikasikan hasil (`is_result_published = true`); papan peringkat tampil di detail event publik dan halaman hasil peserta.
+4. Peserta melihat skor pribadi dan umpan balik tanpa `private_note`; penyelenggara dapat mengunduh rekap `.xlsx` tanpa `private_note`.
+
+### 7.4 Reset Password Peserta dan Audit
+
+Penyelenggara memicu reset password untuk peserta yang terdaftar pada event miliknya. Server membuat password sementara acak, memperbarui hash, menandai `must_change_password = true`, mencatat audit `account.password_reset`, dan menampilkan password sementara. Peserta wajib menggantinya saat login berikutnya.
 
 ## 8. Matriks Aktor terhadap Fitur
 
-| Modul / Fitur | Pengunjung Publik | Dosen | Mahasiswa |
+| Fitur | Pengunjung Publik | Penyelenggara | Peserta |
 | --- | :---: | :---: | :---: |
-| Beranda publik dan informasi rubrik | ✓ | ✓ | ✓ |
-| Registrasi mahasiswa dengan Kode Kelas | ✓ | — | — |
-| Login / logout / ganti password | ✓ (login) | ✓ | ✓ |
-| Dasbor dan manajemen kelas | — | ✓ | — |
-| Buka sesi, mode proyektor, rotasi kode, perpanjangan, tutup sesi | — | ✓ | — |
-| Pemantauan, kehadiran, verifikasi, extra time | — | ✓ | — |
-| Mulai ujian dan melihat timer server | — | — | ✓ |
-| Pengumpulan tautan dan ZIP privat | — | — (unduh bila pemilik kelas) | ✓ |
-| Penilaian rubrik dan publikasi nilai | — | ✓ | — |
-| Melihat nilai pribadi dan daftar kelas | — | — | ✓ (setelah publikasi) |
-| Export Excel per sesi | — | ✓ | — |
-| Audit log | — | ✓ (tidak ada UI khusus) | — |
+| Beranda, katalog, detail event publik | ✅ | ✅ | ✅ |
+| Papan peringkat kompetisi terpublikasi | ✅ | ✅ | ✅ |
+| Registrasi akun peserta | ✅ | — | — |
+| Login, logout, ganti password | — | ✅ | ✅ |
+| Buat/ubah/hapus event miliknya | — | ✅ | — |
+| Terbitkan/tarik event dan publikasi hasil | — | ✅ | — |
+| Daftar event, tiket digital, batalkan pendaftaran | — | — | ✅ |
+| Buka, proyektor, rotasi, perpanjang, tutup check-in | — | ✅ | — |
+| Check-in dengan kode acara | — | — | ✅ |
+| Monitoring, ubah kehadiran, verifikasi | — | ✅ | — |
+| Kirim/perbarui karya kompetisi | — | — | ✅ |
+| Unduh ZIP karya | — | ✅ (event miliknya) | ✅ (karya sendiri) |
+| Form dan simpan skor | — | ✅ (event miliknya) | — |
+| Lihat hasil dan umpan balik pribadi | — | ✅ (monitoring) | ✅ (setelah publikasi) |
+| Export rekap `.xlsx` | — | ✅ (event miliknya) | — |
+| Reset password peserta terkait | — | ✅ | — |
 
-## 9. Kesenjangan dan Rekomendasi
+## 9. Asumsi, Batasan, dan Rekomendasi
 
-Kesenjangan antara kondisi ideal dan cakupan saat ini: belum ada antarmuka khusus untuk membaca audit log, belum ada pemulihan password mandiri lewat email, belum ada pagination karena data kelas masih kecil, belum ada modal konfirmasi untuk semua aksi destruktif selain kelas/akun/logout, dan belum ada antrean/notifikasi real-time selain polling 12 detik. Rekomendasi pengembangan berikutnya (di luar cakupan saat ini):
+### 9.1 Asumsi
 
-1. Menambahkan halaman rekap audit log untuk dosen/operator.
-2. Menambahkan fitur unduh arsip ZIP seluruh kelas dan pemindaian malware.
-3. Menambahkan impor daftar mahasiswa atau sinkronisasi SIAKAD.
-4. Menambahkan pagination dan filter pada daftar kelas/sesi jika data membesar.
-5. Menambahkan dukungan pengumuman nilai lewat email atau notifikasi dalam aplikasi.
+- Setiap event diselenggarakan oleh tepat satu akun penyelenggara.
+- Satu peserta hanya memiliki satu pendaftaran aktif per event, dan satu karya/skor per pendaftaran.
+- Waktu server dianggap benar dan konsisten dengan zona `Asia/Jakarta`.
+- Akun penyelenggara dibuat oleh operator teknis melalui Artisan; tidak ada pendaftaran penyelenggara dari web publik.
+- Demo lokal memakai `DemoLocalSeeder` yang menolak berjalan di `production`.
+
+### 9.2 Batasan yang Diketahui
+
+- Belum ada pagination pada katalog, monitoring, dan daftar event; skala data saat ini masih kecil.
+- Beberapa target sentuh tombol tabel dan label form belum memenuhi 44 px/atribut `for`/`id` (dicatat di `DESIGN.md`).
+- `public/hot` tidak boleh diunggah; aset produksi harus dibangun dengan `npm run build`.
+- URL deployment sebelumnya <https://ruang-coding.infinityfreeapp.com/> masih menampilkan versi lama; versi EventRuangCoding perlu diunggah ulang mengikuti checklist deployment.
+- Shared hosting tanpa SSH/Composer/Node.js memerlukan persiapan build dan dependensi dari lokal.
+
+### 9.3 Rekomendasi Lanjutan
+
+1. Tambahkan pagination dan pencarian pada monitoring bila jumlah peserta per event membesar.
+2. Tambahkan notifikasi email opsional (misalnya tiket dan pengingat check-in) sebagai modul terpisah.
+3. Tingkatkan aksesibilitas target sentuh dan asosiasi label form.
+4. Siapkan jadwal backup basis data dan folder `storage/app/submissions/zip`.
 
 ## 10. Ringkasan Prioritas
 
-| Prioritas | Kebutuhan | Keterangan |
-| --- | --- | --- |
-| Wajib (Must) | F-01–F-06, F-08–F-09, F-11, F-14–F-29, F-31–F-32 | Inti autentikasi, ujian, pengumpulan, penilaian, privasi, dan keamanan |
-| Sebaiknya (Should) | F-07, F-10, F-12, F-13, F-30 | Manajemen kelas/akun yang mendukung operasional dan akuntabilitas |
-| Bisa nanti (Could) | Rekomendasi bagian 9 (audit UI, arsip ZIP kelas, SIAKAD, pagination, notifikasi) | Ditinggalkan di luar ruang lingkup versi ini |
+| Prioritas | Cakupan |
+| --- | --- |
+| Tinggi (inti MVP) | F-01–F-06, F-08–F-14, F-16–F-23, F-25–F-31, seluruh NF-01–NF-06, BR-01–BR-13 |
+| Sedang | F-07, F-15 (polling sudah tersedia), F-24, F-32, NF-07–NF-10, BR-14–BR-15 |
+| Lanjutan | Pagination, notifikasi email, perbaikan aksesibilitas, backup terjadwal, redeploy hosting |
 
-## 11. Asumsi dan Penyimpangan
-
-1. **Domain dan nama proyek** diturunkan dari source code: **RUANG NGODING**, portal ujian akhir praktik ngoding per kelas. URL lokal efektif yang digunakan adalah `http://ruangcoding.test` (konteks Herd); `.env.example` diselaraskan ke URL tersebut. Email demo dosen tetap `dosen@ruangngoding.test` agar cocok dengan seeder.
-2. **Jumlah peran**: standar proyek menyarankan tiga peran terautentikasi, tetapi source code yang sudah ada hanya memiliki dua peran terautentikasi (`dosen`, `mahasiswa`) plus pengunjung publik. Keputusan: mempertahankan source code dan mencatat peran teknis Artisan (`app:make-dosen`) sebagai jalur administrasi, bukan peran web baru.
-3. **Tidak ada transaksi uang, email transaksional, atau aplikasi mobile** karena tidak ada di source code dan tidak diminta.
-4. **ZIP opsional** tetap termasuk karena sudah diimplementasikan sebagai bukti kode privat; batas 10 MB dan format `.zip` mengikuti validasi yang ada.
-5. **Skala data** diasumsikan satu kelas berisi puluhan mahasiswa; karena itu pagination belum diperlukan, tetapi query utama tetap memakai eager loading.
-6. **Peran dosen** dibuat dengan `app:make-dosen` atau seeder lokal (`DemoLocalSeeder`, ditolak di production). Tidak ada antarmuka publik untuk membuat dosen.
-7. **Format tampilan** mengikuti tema visual yang sudah ada (kraft/paper/ink/volt); detail desain dicatat di `DESIGN.md`, bukan di dokumen kebutuhan ini.
+> Catatan verifikasi: per 23 Desember 2026, `php artisan test --compact` menghasilkan **66 tes lulus, 339 assertion**; `vendor/bin/pint --dirty --format agent` bersih; `npm run build` sukses; `php artisan route:list --json` mencatat **46 rute** (43 rute web aplikasi + 3 rute framework).

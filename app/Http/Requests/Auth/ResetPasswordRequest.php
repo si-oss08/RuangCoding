@@ -7,7 +7,10 @@ use Illuminate\Support\Str;
 
 class ResetPasswordRequest extends FormRequest
 {
-    public function authorize(): bool { return $this->user()?->isDosen() ?? false; }
+    public function authorize(): bool
+    {
+        return $this->user()?->isPenyelenggara() ?? false;
+    }
 
     public function rules(): array
     {
