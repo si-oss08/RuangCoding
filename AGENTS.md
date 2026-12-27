@@ -87,7 +87,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Indeks: `docs/README.md`
 - Kebutuhan (32 F, 10 NF, 15 BR): `docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`
 - Rancangan & diagram: `docs/02_Rancangan_Sistem/rancangan-sistem.md`, `diagram-mermaid.md`
-- Desain: `DESIGN.md`, `docs/03_Desain_UI_UX/README.md`, wireframe 17 SVG di `docs/03_Desain_UI_UX/Wireframe/`, 23 screenshot asli di `docs/03_Desain_UI_UX/Screenshot/`
+- Desain: `DESIGN.md`, `docs/03_Desain_UI_UX/README.md`
 - Implementasi: `docs/04_Pengembangan_Aplikasi/README.md`
 - Pengujian: `docs/05_Pengujian_Sistem/laporan-pengujian.md`
 - Aplikasi final/deployment: `docs/06_Aplikasi_Final/README.md` (URL deployment sebelumnya `https://ruang-coding.infinityfreeapp.com/`; versi event perlu redeploy)

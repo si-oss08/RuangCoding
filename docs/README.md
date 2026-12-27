@@ -22,7 +22,7 @@ Dokumentasi proyek mengikuti alur tujuh tahap pada folder `prompts/`. Proyek dik
 | 00 | Root proyek | Audit source code, konfigurasi `.env.example`, `config/app.php`, README, dan konteks proyek di `AGENTS.md` | Selesai | [`../README.md`](../README.md) · [`../AGENTS.md`](../AGENTS.md) |
 | 01 | `01_Analisis_Kebutuhan` | Analisis kebutuhan: aktor, kebutuhan fungsional/non-fungsional, aturan bisnis, entitas data, alur, asumsi | Selesai | [`01_Analisis_Kebutuhan/analisis-kebutuhan.md`](01_Analisis_Kebutuhan/analisis-kebutuhan.md) |
 | 02 | `02_Rancangan_Sistem` | Rancangan arsitektur, modul, 46 rute (43 rute aplikasi + 3 framework), tabel domain event, proses, antarmuka, keamanan, deployment, diagram Mermaid | Selesai | [`02_Rancangan_Sistem/rancangan-sistem.md`](02_Rancangan_Sistem/rancangan-sistem.md) · [`diagram-mermaid.md`](02_Rancangan_Sistem/diagram-mermaid.md) |
-| 03 | `03_Desain_UI_UX` | Design system **Kraft Editorial** di `DESIGN.md`, dokumentasi UI/UX, wireframe, dan screenshot | Selesai | [`03_Desain_UI_UX/README.md`](03_Desain_UI_UX/README.md) · [`../DESIGN.md`](../DESIGN.md) · [`Wireframe/index.md`](03_Desain_UI_UX/Wireframe/index.md) |
+| 03 | `03_Desain_UI_UX` | Design system **Kraft Editorial** di `DESIGN.md` dan dokumentasi UI/UX | Selesai | [`03_Desain_UI_UX/README.md`](03_Desain_UI_UX/README.md) · [`../DESIGN.md`](../DESIGN.md) |
 | 04 | `04_Pengembangan_Aplikasi` | Ringkasan implementasi aplikasi, struktur modul, inventaris halaman, aturan bisnis, keamanan, dan batasan | Selesai | [`04_Pengembangan_Aplikasi/README.md`](04_Pengembangan_Aplikasi/README.md) |
 | 05 | `05_Pengujian_Sistem` | Laporan pengujian: 66 test otomatis lulus (339 assertion), pemetaan kebutuhan, checklist verifikasi manual, batasan | Selesai | [`05_Pengujian_Sistem/laporan-pengujian.md`](05_Pengujian_Sistem/laporan-pengujian.md) |
 | 06 | `06_Aplikasi_Final` | Status deployment sebelumnya, verifikasi lokal, checklist hosting, panduan deployment, batasan produksi | Selesai | [`06_Aplikasi_Final/README.md`](06_Aplikasi_Final/README.md) |
@@ -36,7 +36,6 @@ Dokumentasi proyek mengikuti alur tujuh tahap pada folder `prompts/`. Proyek dik
 | `README.md` root | Ringkasan aplikasi, teknologi, instalasi, akun demo, fitur, keamanan, deployment, tautan dokumen | [`../README.md`](../README.md) |
 | `DESIGN.md` | Sistem desain **Kraft Editorial**: token warna, tipografi, bentuk, komponen, layout, responsif, aksesibilitas, checklist | [`../DESIGN.md`](../DESIGN.md) |
 | `AGENTS.md` | Panduan konteks proyek untuk agen pengembang | [`../AGENTS.md`](../AGENTS.md) |
-| `panduan-favicon-splash.md` | Panduan aset favicon dan animasi splash | [`panduan-favicon-splash.md`](panduan-favicon-splash.md) |
 
 ## Ringkasan Konsistensi
 

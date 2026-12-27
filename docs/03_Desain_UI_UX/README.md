@@ -9,7 +9,7 @@
 | Penyusun | Kelompok **ErrorWeb** |
 | Anggota | Ozra Ferdian (`24105111054`), Muhammed Ferdy (`24105111058`) |
 | GitHub | [Ozra Ferdian](https://github.com/si-oss08/RuangCoding) · [Muhammed Ferdy](https://github.com/ferdimuhammed777-ux/RuangCoding) |
-| Referensi utama | `resources/views/**`, `resources/css/app.css`, `resources/js/app.js`, `DESIGN.md`, `docs/03_Desain_UI_UX/Wireframe/index.md` |
+| Referensi utama | `resources/views/**`, `resources/css/app.css`, `resources/js/app.js`, `DESIGN.md` |
 | URL lokal | `http://ruangcoding.test` |
 
 Dokumen ini menjelaskan desain antarmuka **versi event** yang benar-benar diterapkan pada source code. Acuan kebenaran tampilan adalah Blade view di `resources/views/`, token di `resources/css/app.css`, dan perilaku interaksi di `resources/js/app.js`.
@@ -39,8 +39,6 @@ Arah desain dipertahankan dari tema Kraft Editorial: kontras tinggi agar kode ch
 | Perilaku interaksi | [`resources/js/app.js`](../../resources/js/app.js) | Alpine.js, polling 12 detik `[data-poll-url]`, timer `[data-server-timer]`, tombol salin `[data-copy]` |
 | Layout global | [`resources/views/layouts/app.blade.php`](../../resources/views/layouts/app.blade.php) | Header sticky, flash, footer, skip link, modal logout, splash |
 | Splash | [`resources/views/partials/splash.blade.php`](../../resources/views/partials/splash.blade.php) | Animasi pembuka sekali per sesi peramban (`sessionStorage`), dapat dilewati dengan klik, menghormati `prefers-reduced-motion` |
-| Wireframe | [`Wireframe/index.md`](Wireframe/index.md) | Folder berisi 17 SVG **arsip sebelum konversi**; belum digambar ulang untuk domain event |
-| Screenshot | `Screenshot/` | 23 PNG **arsip tampilan sebelum konversi**; belum diperbarui untuk EventRuangCoding dan tidak dipakai sebagai bukti UI saat ini |
 
 ## Prinsip Tampilan Event
 
@@ -75,8 +73,6 @@ Arah desain dipertahankan dari tema Kraft Editorial: kontras tinggi agar kode ch
 | Error 403 | kondisi otorisasi | `errors/403.blade.php` | Semua | Kartu error paper + badge `ERROR // 403`, judul `AKSES DITOLAK`, CTA `Kembali ke Beranda` | Layout global tetap dipakai |
 | Error 404 | rute/data tidak ditemukan | `errors/404.blade.php` | Semua | Badge `ERROR // 404`, judul `TIDAK DITEMUKAN`, CTA | — |
 | Error 500 | kegagalan server | `errors/500.blade.php` | Semua | Badge `ERROR // 500`, judul `GANGGUAN SERVER`, CTA | — |
-
-Catatan: `resources/views/welcome.blade.php` adalah sisa bawaan Laravel dan tidak dirutekan; jangan dijadikan acuan desain.
 
 ## Interaksi, Timer, dan Polling
 
@@ -167,12 +163,11 @@ Keterbatasan yang diketahui:
 | Modal logout | Overlay, panel paper, `role="dialog"`, tombol `Batal`/`Ya, keluar` | ✅ |
 | Pagination | — | Belum diperlukan |
 | Komponen Blade `x-*` | — | Rekomendasi refactor |
-| Wireframe & screenshot event | — | **Belum diperbarui**; arsip lama masih tersimpan di folder masing-masing |
+| Wireframe & screenshot event | — | Belum tersedia |
 
 ## Tautan
 
 - Design system: [`DESIGN.md`](../../DESIGN.md) (perlu penyelarasan istilah terpisah)
-- Wireframe (indeks & status arsip): [`Wireframe/index.md`](Wireframe/index.md)
 - Kebutuhan: [`docs/01_Analisis_Kebutuhan/analisis-kebutuhan.md`](../01_Analisis_Kebutuhan/analisis-kebutuhan.md)
 - Rancangan: [`docs/02_Rancangan_Sistem/rancangan-sistem.md`](../02_Rancangan_Sistem/rancangan-sistem.md)
 - Implementasi: [`docs/04_Pengembangan_Aplikasi/README.md`](../04_Pengembangan_Aplikasi/README.md)

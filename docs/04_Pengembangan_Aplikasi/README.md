@@ -70,7 +70,6 @@ Perintah menanyakan password minimal 8 karakter secara interaktif (opsi `--passw
 | Rancangan sistem | [`../02_Rancangan_Sistem/rancangan-sistem.md`](../02_Rancangan_Sistem/rancangan-sistem.md) |
 | Diagram Mermaid | [`../02_Rancangan_Sistem/diagram-mermaid.md`](../02_Rancangan_Sistem/diagram-mermaid.md) |
 | Desain UI/UX | [`../03_Desain_UI_UX/README.md`](../03_Desain_UI_UX/README.md) |
-| Wireframe (indeks & status arsip) | [`../03_Desain_UI_UX/Wireframe/index.md`](../03_Desain_UI_UX/Wireframe/index.md) |
 | Design system | [`../../DESIGN.md`](../../DESIGN.md) |
 | Laporan verifikasi sistem | Dokumen laporan verifikasi pada folder tahap 05 (lihat indeks `docs/README.md`) |
 | Aplikasi final & deployment | [`../06_Aplikasi_Final/README.md`](../06_Aplikasi_Final/README.md) |
@@ -105,8 +104,8 @@ Jumlah aset aplikasi:
 | View error | 3 | `errors/403`, `errors/404`, `errors/500` |
 | Komponen Blade anonim | 0 | Folder `resources/views/components/` kosong; gaya masih utility class |
 | Test otomatis | 66 | 339 assertion, seluruhnya lulus |
-| Wireframe event | 0 | 17 SVG di folder `Wireframe/` adalah arsip sebelum konversi dan belum digambar ulang |
-| Screenshot event | 0 | 23 PNG di folder `Screenshot/` adalah arsip sebelum konversi dan belum diperbarui |
+| Wireframe event | 0 | Belum tersedia |
+| Screenshot event | 0 | Belum tersedia |
 
 ### Inventaris Halaman
 
@@ -132,7 +131,7 @@ Jumlah aset aplikasi:
 | 18 | Error 404 | rute/data tidak ditemukan | Semua | `errors/404.blade.php` |
 | 19 | Error 500 | kegagalan server | Semua | `errors/500.blade.php` |
 
-Catatan: `resources/views/welcome.blade.php` adalah sisa bawaan Laravel dan tidak dirutekan. Splash global dimuat dari `partials/splash.blade.php` di semua halaman.
+Catatan: Splash global dimuat dari `partials/splash.blade.php` di semua halaman.
 
 ### Rute per Fase
 
@@ -193,8 +192,7 @@ Test memakai SQLite in-memory dan tidak menyentuh basis data lokal. Cakupan feat
 
 ## Artefak Visual (Status Jujur)
 
-- Folder [`../03_Desain_UI_UX/Wireframe/`](../03_Desain_UI_UX/Wireframe/) berisi 17 SVG dan indeksnya; SVG tersebut adalah **arsip sebelum konversi** dan belum digambar ulang untuk domain event. Lihat keterangan dan pemetaan historis di [`Wireframe/index.md`](../03_Desain_UI_UX/Wireframe/index.md).
-- Folder [`../03_Desain_UI_UX/Screenshot/`](../03_Desain_UI_UX/Screenshot/) berisi 23 PNG **arsip sebelum konversi** dan belum diperbarui. Screenshot event baru perlu diambil ulang dari aplikasi berjalan sebelum dijadikan bukti UI.
+- Wireframe dan screenshot domain event belum tersedia. Bila diperlukan sebagai bukti UI, keduanya perlu dibuat ulang dari aplikasi berjalan.
 
 ## Batasan dan Catatan Implementasi
 

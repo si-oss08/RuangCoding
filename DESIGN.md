@@ -64,7 +64,7 @@ Kontras: `ink` di atas `kraft` ≈ 7.6:1, `ink` di atas `paper` ≈ 16.8:1, `ink
 
 ### 1.4 Aturan Mutlak Warna
 
-- **Jangan** memakai warna di luar palet di atas pada halaman aktif: tidak ada ungu, biru, hijau toska, atau gradien warna. (File `resources/views/welcome.blade.php` adalah sisa bawaan Laravel dan tidak dirutekan; jangan dijadikan acuan.)
+- **Jangan** memakai warna di luar palet di atas pada halaman aktif: tidak ada ungu, biru, hijau toska, atau gradien warna.
 - **Satu aksen per layar**: `volt` hanya untuk satu fokus utama (tombol primer / timer / kode check-in). Jangan memberi `bg-volt` pada dua tombol bersaing dalam satu panel aksi.
 - **Danger hanya untuk** aksi destruktif dan pesan error; jangan dipakai untuk dekorasi atau badge netral.
 - **Status tidak boleh bergantung pada warna saja**: selalu sertakan teks status (`HADIR`, `TERLAMBAT`, `BELUM HADIR`, `SELESAI`, `DIBUKA`, `TERKUNCI`).
@@ -232,7 +232,7 @@ Aturan: **jangan** menyembunyikan informasi penting di mobile; **jangan** memaka
 7. **Jangan** menampilkan `scores.private_note` (catatan privat juri) di halaman peserta atau export.
 8. **Jangan** menyembunyikan aksi penting hanya di balik hover atau warna.
 9. **Jangan** memakai teks Inggris di UI (label teknis seperti `NPM`, `ZIP`, `URL`, `EXPORT` yang lazim dipertahankan).
-10. **Jangan** mengubah token `kraft`, `kraftdark`, `paper`, `ink`, `volt` tanpa memperbarui dokumen ini dan wireframe.
+10. **Jangan** mengubah token `kraft`, `kraftdark`, `paper`, `ink`, `volt` tanpa memperbarui dokumen ini dan dokumentasi UI/UX.
 11. **Jangan** memakai `{!! !!}` untuk input pengguna.
 12. **Jangan** menambah sidebar; navigasi utama adalah header sticky + aksi kontekstual di halaman.
 
