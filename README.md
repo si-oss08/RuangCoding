@@ -143,7 +143,7 @@ Rincian pengujian: [`docs/05_Pengujian_Sistem/laporan-pengujian.md`](docs/05_Pen
 - Area penyelenggara dan peserta dibatasi berdasarkan peran dan kepemilikan data: `EventPolicy`, `EventRegistrationPolicy`, `SubmissionPolicy`, `ScorePolicy`. Akses lintas peran/IDOR ditolak 403.
 - Semua pengecekan waktu (batas pendaftaran, check-in, keterlambatan, batas karya, sisa waktu efektif) memakai jam server; browser hanya menampilkan timer dan melakukan polling 12 detik.
 - Catatan privat juri (`scores.private_note`) tidak pernah dikirim ke halaman peserta maupun rekap Excel. Hasil peserta terkunci sampai `events.is_result_published = true`.
-- ZIP disimpan di disk privat `local` (`storage/app/submissions/zip`) dengan nama acak 40 karakter, hanya `.zip`, maksimal 10 MB, dan diunduh melalui route ber-Policy `/peserta/zip/{submission}`.
+- ZIP disimpan di disk privat `local` (`storage/app/private/submissions/zip`) dengan nama acak 40 karakter, hanya `.zip`, maksimal 10 MB, dan diunduh melalui route ber-Policy `/peserta/zip/{submission}`.
 - Reset password peserta oleh penyelenggara event terkait menghasilkan password sementara acak dan memaksa ganti password saat login. Rate limit aktif untuk login dan kode check-in; sesi diregenerasi saat login dan diinvalidasi saat logout.
 - CSRF aktif untuk form; `SecurityHeaders` menambahkan CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, dan HSTS saat HTTPS.
 - Output Blade di-escape, tautan karya hanya `http`/`https` dan dirender dengan `rel="noopener noreferrer"`.
@@ -160,11 +160,11 @@ InfinityFree menyediakan MySQL lewat panel, tetapi biasanya tanpa SSH, Composer,
 1. Di panel hosting: buat database dan user MySQL; catat `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
 2. Pastikan PHP **8.3 atau lebih baru** (Laravel 13 tidak berjalan di PHP 8.2). Aktifkan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, dan `zip`.
 3. Di lokal: `composer install --no-dev --optimize-autoloader` dan `npm ci && npm run build`. Pastikan `public/hot` tidak ikut terunggah.
-4. Buat `.env` produksi di server: `APP_NAME=EventRuangCoding`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, `FILESYSTEM_DISK=local`, `LOG_LEVEL=error`, dan DB dari panel. Buat `APP_KEY` dengan `php artisan key:generate --show` di lokal, lalu salin ke `.env` server. Jangan menjalankan `php artisan config:cache` memakai `.env` lokal.
+4. Buat `.env` produksi di server: `APP_NAME=EventRuangCoding`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`, `SESSION_DRIVER=database`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `FILESYSTEM_DISK=local`, `LOG_LEVEL=error`, dan DB dari panel. Buat `APP_KEY` dengan `php artisan key:generate --show` di lokal, lalu salin ke `.env` server. Jangan menjalankan `php artisan config:cache` memakai `.env` lokal.
 5. Siapkan database: impor dump lewat phpMyAdmin, atau arahkan sementara `.env` lokal ke DB hosting lalu jalankan `php artisan migrate --force`; setelah itu kembalikan `.env` lokal.
 6. Buat akun penyelenggara dengan `php artisan app:make-penyelenggara email@domain "Nama Penyelenggara"` saat `.env` lokal terhubung ke DB hosting, lalu kembalikan `.env` lokal. **Jangan** jalankan `DemoLocalSeeder` di produksi.
 7. Unggah proyek ke hosting **kecuali** `node_modules`, `.git`, `tests`, isi `storage/framework/views/*`, dan `bootstrap/cache/*.php`. Folder `vendor/` wajib ikut. Arahkan document root ke `public/`; pastikan `.env`, `app/`, `bootstrap/`, `config/`, `database/`, `resources/`, `storage/`, dan `vendor/` tidak dapat diakses langsung dari web.
-8. Pastikan folder `storage/framework/{cache,sessions,views}`, `storage/logs`, dan `storage/app/submissions/zip` ada dan writable. `php artisan storage:link` tidak diperlukan karena ZIP disimpan privat dan diunduh lewat controller.
+8. Pastikan folder `storage/framework/{cache,sessions,views}`, `storage/logs`, dan `storage/app/private/submissions/zip` ada dan writable. `php artisan storage:link` tidak diperlukan karena ZIP disimpan privat dan diunduh lewat controller.
 9. Aktifkan HTTPS, lalu set `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, dan `APP_DEBUG=false`.
 10. Uji dari browser: registrasi peserta, login penyelenggara, buat event, daftar event, buka check-in, check-in peserta, kirim ZIP, nilai, publikasi hasil, export, 403/404. Periksa `storage/logs/laravel.log` bila ada error.
 
@@ -172,7 +172,7 @@ InfinityFree menyediakan MySQL lewat panel, tetapi biasanya tanpa SSH, Composer,
 
 ## Backup
 
-Jadwalkan backup database (dump harian) dan folder `storage/app/submissions/zip` dari panel/hosting. Simpan backup di luar document root dan uji proses pemulihan sebelum event nyata.
+Jadwalkan backup database (dump harian) dan folder `storage/app/private/submissions/zip` dari panel/hosting. Simpan backup di luar document root dan uji proses pemulihan sebelum event nyata.
 
 ## Dokumentasi
 

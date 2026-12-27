@@ -386,7 +386,7 @@ Selama batas waktu belum lewat, form berubah menjadi `Perbarui Karya`. Ubah data
 | Berkas lebih dari 10 MB | Ditolak: `Ukuran ZIP maksimal 10 MB.` |
 | Pendaftaran dibatalkan | Karya tidak dapat dikirim |
 
-Penyimpanan ZIP bersifat privat dengan nama acak 40 karakter di disk `local` (`storage/app/submissions/zip`). Unduhan ZIP hanya dapat dilakukan oleh pemilik karya dan penyelenggara event terkait; pengguna lain mendapat 403.
+Penyimpanan ZIP bersifat privat dengan nama acak 40 karakter di disk `local` (`storage/app/private/submissions/zip`). Unduhan ZIP hanya dapat dilakukan oleh pemilik karya dan penyelenggara event terkait; pengguna lain mendapat 403.
 
 ### 4.7 Hasil Penilaian dan Papan Peringkat
 

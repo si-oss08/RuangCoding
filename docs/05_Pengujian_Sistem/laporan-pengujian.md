@@ -275,7 +275,7 @@ Tidak ada laporan cacat terbuka yang tercatat pada verifikasi otomatis 23 Desemb
 2. Lakukan smoke test setelah redeploy versi EventRuangCoding ke hosting sesuai checklist di `docs/06_Aplikasi_Final/README.md`.
 3. Tambahkan test khusus CSRF/XSS, uji browser lintas mesin, dan uji beban ringan untuk check-in serentak.
 4. Pertahankan `DemoLocalSeeder` hanya di lokal/pengujian dan ganti seluruh kredensial demo sebelum publikasi.
-5. Siapkan backup rutin basis data dan folder `storage/app/submissions/zip`.
+5. Siapkan backup rutin basis data dan folder `storage/app/private/submissions/zip`.
 
 ## 11. Lampiran
 

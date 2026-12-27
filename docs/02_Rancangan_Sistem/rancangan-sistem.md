@@ -60,7 +60,7 @@ flowchart LR
     S --> MD
     P --> MD
     MD --> DB[("MySQL / MariaDB<br/>ruang_ngoding")]
-    MD --> FS[("Disk privat local<br/>storage/app/submissions/zip")]
+    MD --> FS[("Disk privat local<br/>storage/app/private/submissions/zip")]
     C --> V["Blade View + Vite Assets<br/>Tailwind CSS 4, Alpine.js"]
     V --> B
     C --> X["Export Excel<br/>maatwebsite/excel"]
@@ -512,7 +512,7 @@ Sesi diregenerasi setelah login/registrasi, diinvalidasi dan token CSRF diregene
 ### 7.3 Privasi Data dan Berkas
 
 - `scores.private_note` tidak dimuat di `TicketController::show`, `HasilController::index`, papan peringkat publik (`PublicEventController`), dashboard peserta, maupun `RekapEventExport`.
-- ZIP disimpan di disk `local` (`storage/app/submissions/zip`) dengan nama acak 40 karakter; tidak ada akses langsung dari `public/`; unduhan hanya via `/peserta/zip/{submission}` ber-Policy dan nama unduhan memakai `zip_original_name`.
+- ZIP disimpan di disk `local` (`storage/app/private/submissions/zip`) dengan nama acak 40 karakter; tidak ada akses langsung dari `public/`; unduhan hanya via `/peserta/zip/{submission}` ber-Policy dan nama unduhan memakai `zip_original_name`.
 - Validasi file: `mimes:zip`, maksimal `10240` KB (10 MB). Pemeriksaan batas waktu dilakukan sebelum menyimpan file.
 - URL karya hanya `http`/`https`; output Blade di-escape.
 
@@ -545,11 +545,11 @@ Checklist ringkas shared hosting (InfinityFree):
 1. Siapkan database MySQL dan kredensial dari panel hosting.
 2. Pastikan PHP 8.3+ dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `zip`.
 3. Dari lokal: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`; pastikan `public/hot` tidak ikut terunggah.
-4. Siapkan `.env` produksi (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`, `FILESYSTEM_DISK=local`, `LOG_LEVEL=error`) dan `APP_KEY` yang dibuat lokal.
+4. Siapkan `.env` produksi (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`, `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, `SESSION_DRIVER=database`, `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `FILESYSTEM_DISK=local`, `LOG_LEVEL=error`) dan `APP_KEY` yang dibuat lokal.
 5. Jalankan migrasi ke database hosting (`php artisan migrate --force` dengan `.env` terhubung), termasuk migrasi konversi domain event. Jangan menjalankan `DemoLocalSeeder` di produksi.
 6. Buat akun penyelenggara dengan perintah Artisan saat terhubung ke database hosting.
 7. Unggah proyek kecuali `node_modules`, `.git`, `storage/framework/views/*`, `bootstrap/cache/*.php`; arahkan document root ke `public/`.
-8. Pastikan folder `storage/framework/{cache,sessions,views}`, `storage/logs`, dan `storage/app/submissions/zip` writable.
+8. Pastikan folder `storage/framework/{cache,sessions,views}`, `storage/logs`, dan `storage/app/private/submissions/zip` writable.
 9. Aktifkan HTTPS dan cookie aman (`SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`).
 10. Verifikasi alur: registrasi peserta, login penyelenggara, buat/terbitkan event, daftar, buka check-in, check-in, kirim karya + ZIP, nilai, publikasi hasil, export, halaman 403/404.
 

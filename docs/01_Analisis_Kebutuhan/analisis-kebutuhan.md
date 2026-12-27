@@ -166,7 +166,7 @@ Pembatasan lintas peran:
 | ID | Kebutuhan | Aktor | Prioritas |
 | --- | --- | --- | --- |
 | F-26 | Peserta mengirim atau memperbarui satu karya per pendaftaran pada event kompetisi selama pendaftaran `confirmed`, status event `published`/`ongoing`, dan `submission_deadline` belum lewat; data: judul (maks. 150), deskripsi opsional (maks. 1000), `live_url` dan `repo_url` wajib `http://`/`https://` (maks. 500), ZIP opsional `.zip` maksimal 10 MB | Peserta | Tinggi |
-| F-27 | ZIP disimpan privat di disk `local` (`storage/app/submissions/zip`) dengan nama acak 40 karakter + `.zip`; unduhan hanya melalui route `/peserta/zip/{submission}` yang diotorisasi `SubmissionPolicy::downloadZip` bagi pemilik atau penyelenggara event terkait | Peserta, Penyelenggara | Tinggi |
+| F-27 | ZIP disimpan privat di disk `local` (`storage/app/private/submissions/zip`) dengan nama acak 40 karakter + `.zip`; unduhan hanya melalui route `/peserta/zip/{submission}` yang diotorisasi `SubmissionPolicy::downloadZip` bagi pemilik atau penyelenggara event terkait | Peserta, Penyelenggara | Tinggi |
 
 ### 3.7 Modul Penilaian, Hasil, Export, dan Audit
 
@@ -298,7 +298,7 @@ Penyelenggara memicu reset password untuk peserta yang terdaftar pada event mili
 1. Tambahkan pagination dan pencarian pada monitoring bila jumlah peserta per event membesar.
 2. Tambahkan notifikasi email opsional (misalnya tiket dan pengingat check-in) sebagai modul terpisah.
 3. Tingkatkan aksesibilitas target sentuh dan asosiasi label form.
-4. Siapkan jadwal backup basis data dan folder `storage/app/submissions/zip`.
+4. Siapkan jadwal backup basis data dan folder `storage/app/private/submissions/zip`.
 
 ## 10. Ringkasan Prioritas
 

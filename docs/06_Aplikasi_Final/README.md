@@ -34,7 +34,7 @@ EventRuangCoding adalah platform manajemen event dan kompetisi coding dengan tig
 | Registrasi | Tiket digital unik `TIX-XXXXXXXX` per event per peserta, kuota, batas pendaftaran, pembatalan sebelum event dimulai dan sebelum check-in, pendaftaran ulang setelah pembatalan |
 | Check-in | Kode acak `CHK-XXXXXX`, buka/tutup sesi, mode proyektor, rotasi kode, perpanjangan waktu, status hadir/terlambat dihitung server, polling status 12 detik |
 | Pemantauan | Daftar peserta terkonfirmasi, ubah status kehadiran, verifikasi kehadiran tanpa mengubah status, polling status, unduhan ZIP karya ber-Policy |
-| Karya kompetisi | Judul, deskripsi opsional, tautan demo dan repository `http`/`https`, ZIP `.zip` opsional maks. 10 MB disimpan privat di `storage/app/submissions/zip` dengan nama acak 40 karakter |
+| Karya kompetisi | Judul, deskripsi opsional, tautan demo dan repository `http`/`https`, ZIP `.zip` opsional maks. 10 MB disimpan privat di `storage/app/private/submissions/zip` dengan nama acak 40 karakter |
 | Penilaian | Empat komponen 0–100 dengan bobot **Inovasi 25% · Fungsionalitas 35% · Kualitas Kode 20% · Presentasi 20%**; total dihitung di server; satu pendaftaran satu skor yang dapat diperbarui; umpan balik peserta dan catatan privat juri |
 | Hasil & rekap | Hasil peserta terkunci sampai `is_result_published`; papan peringkat publik dan peserta; export `.xlsx` per event tanpa catatan privat |
 | Pendukung | Halaman error 403/404/500 berbahasa Indonesia, pesan validasi Bahasa Indonesia, header keamanan, tema Kraft Editorial, font lokal tanpa CDN, tampilan responsif 375/768/1280 px |
@@ -99,6 +99,7 @@ Perintah menanyakan password minimal 8 karakter secara interaktif (atau dapat me
 - Nama basis data lokal **tetap** `ruang_ngoding`; tidak perlu mengganti nama basis data agar sesuai branding.
 - Migrasi `2026_12_23_000001_convert_to_event_domain` mengonversi skema domain lama ke skema event: menghapus tabel domain lama, memetakan peran ke `penyelenggara`/`peserta`, lalu membuat tabel event, pendaftaran event, karya, skor, dan audit log. Instalasi baru cukup menjalankan `php artisan migrate`.
 - Pada basis data yang masih berisi data domain lama, migrasi konversi bersifat **destruktif** terhadap data lama. Jalankan hanya bila sudah siap kehilangan data lama dan sudah punya backup.
+- Paket deploy demo di `storage/app/deploy/eventruangcoding/eventruangcoding.sql` menyertakan skema + data demo resmi (3 akun demo, 4 event, 4 pendaftaran, 2 karya, 2 skor) agar hosting menampilkan data yang sama dengan lokal. Untuk produksi nyata tanpa akun demo, siapkan dump skema bersih terpisah dan jangan impor data demo.
 - **Jangan** menjalankan `php artisan migrate:fresh` pada basis data lokal tanpa kesiapan menghapus seluruh data demo. Untuk menyiapkan data demo gunakan:
 
 ```powershell
@@ -142,8 +143,8 @@ SESSION_DRIVER=database
 SESSION_SECURE_COOKIE=true
 SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=lax
-CACHE_STORE=database
-QUEUE_CONNECTION=database
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
 FILESYSTEM_DISK=local
 LOG_LEVEL=error
 ```
@@ -158,7 +159,7 @@ Pastikan folder berikut ada dan writable di server:
 - `storage/framework/sessions`
 - `storage/framework/views`
 - `storage/logs`
-- `storage/app/submissions/zip` (penyimpanan ZIP karya privat)
+- `storage/app/private/submissions/zip` (penyimpanan ZIP karya privat)
 - `bootstrap/cache`
 
 `php artisan storage:link` tidak diperlukan karena ZIP karya disimpan di disk privat `local` dan diunduh melalui route ber-Policy `/peserta/zip/{submission}`.
@@ -225,7 +226,7 @@ Untuk produksi: pastikan `APP_DEBUG=false`, `APP_ENV=production`, HTTPS aktif, f
 | Objek | Frekuensi disarankan | Catatan |
 | --- | --- | --- |
 | Basis data MySQL/MariaDB | Harian (dump) atau sebelum event besar | Simpan di luar document root |
-| Folder `storage/app/submissions/zip` | Harian atau setelah batas pengumpulan karya | Berisi ZIP karya peserta dengan nama acak |
+| Folder `storage/app/private/submissions/zip` | Harian atau setelah batas pengumpulan karya | Berisi ZIP karya peserta dengan nama acak |
 | `.env` produksi | Saat konfigurasi berubah | Simpan terenkripsi; jangan di-commit |
 | Berkas aplikasi / rilis | Setiap rilis | Simpan arsip rilis yang diketahui berjalan |
 
@@ -242,7 +243,7 @@ Uji proses pemulihan sebelum event nyata: impor dump ke basis data uji, pulihkan
 | Tabel tidak ditemukan | Migrasi belum dijalankan di basis data hosting | Jalankan `php artisan migrate --force` dengan `.env` yang terhubung ke DB hosting |
 | Parameter unable to get local issuer dsb. | Konfigurasi CA/HTTPS di hosting | Aktifkan HTTPS hosting atau arahkan opsi CA di panel bila tersedia |
 | Ikon/font tidak tampil | Aset `public/build` atau folder font lokal tidak terunggah lengkap | Unggah ulang `public/build`; font dibundel lokal tanpa CDN |
-| ZIP karya gagal diunduh | File tidak ada di `storage/app/submissions/zip` atau folder tidak writable | Periksa izin folder dan isi penyimpanan; pastikan upload tidak terpotong batas hosting |
+| ZIP karya gagal diunduh | File tidak ada di `storage/app/private/submissions/zip` atau folder tidak writable | Periksa izin folder dan isi penyimpanan; pastikan upload tidak terpotong batas hosting |
 
 ## 12. Batasan dan Catatan Jujur
 
