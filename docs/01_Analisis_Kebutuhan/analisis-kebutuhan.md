@@ -118,7 +118,7 @@ Pembatasan lintas peran:
 | F-01 | Beranda publik menampilkan branding **EVENT RuangCoding**, ringkasan statistik (jumlah event publik, peserta terkonfirmasi, event kompetisi publik), maksimal 3 event unggulan berstatus publik, dan ajakan masuk/daftar | Pengunjung Publik | Tinggi |
 | F-02 | Katalog `/events` menampilkan hanya event berstatus `published`, `ongoing`, atau `completed`, dengan filter pencarian `q` (judul/lokasi/kategori), filter kategori (`Seminar`, `Workshop`, `Hackathon`, `Kompetisi`, `Bootcamp`, `Meetup`), dan urutan `ongoing` → `published` → `completed` lalu waktu mulai | Pengunjung Publik | Tinggi |
 | F-03 | Detail event `/events/{slug}` hanya dapat diakses untuk event publik; event `draft`/`cancelled` mengembalikan 404; menampilkan data event, penyelenggara, jumlah peserta aktif, tiket/status pendaftaran peserta yang login, dan papan peringkat kompetisi hanya bila `is_result_published = true` | Pengunjung Publik, Peserta | Tinggi |
-| F-04 | Registrasi publik membuat akun peserta dengan validasi nama, email unik, NPM/ID opsional unik (6–20 digit angka), password minimal 8 karakter dan konfirmasi; kolom `role` dipaksa `peserta` di server. Akun penyelenggara hanya dibuat melalui perintah Artisan `app:make-penyelenggara` | Pengunjung Publik, Operator teknis | Tinggi |
+| F-04 | Registrasi publik membuat akun peserta dengan validasi nama, email unik, dan password minimal 8 karakter beserta konfirmasi; ID Peserta (NPM) dibuat otomatis unik oleh server dan kolom `role` dipaksa `peserta`. Akun penyelenggara hanya dibuat melalui perintah Artisan `app:make-penyelenggara` | Pengunjung Publik, Operator teknis | Tinggi |
 | F-05 | Login memakai NPM (peserta) atau email (penyelenggara), mendukung `remember`, meregenerasi sesi, menolak kredensial salah dengan pesan Bahasa Indonesia, dan logout menginvalidasi sesi serta token CSRF | Pengunjung Publik, Penyelenggara, Peserta | Tinggi |
 | F-06 | Akun dengan `must_change_password = true` wajib diarahkan ke halaman ganti password setelah login; pengguna terautentikasi dapat mengganti password dengan verifikasi password saat ini dan password baru minimal 8 karakter | Penyelenggara, Peserta | Tinggi |
 | F-07 | Halaman error 403, 404, dan 500 ditampilkan konsisten berbahasa Indonesia dengan tombol kembali ke beranda | Semua aktor | Sedang |
@@ -230,8 +230,8 @@ Tabel framework Laravel yang menyertai: `sessions`, `password_reset_tokens`, `ca
 
 ### 7.1 Registrasi, Login, dan Pengalihan
 
-1. Pengunjung membuka `/register`, mengisi nama, email, NPM opsional, dan password.
-2. Server memvalidasi keunikan email/NPM dan panjang password, membuat pengguna, memaksa `role = peserta`, lalu login otomatis dan meregenerasi sesi.
+1. Pengunjung membuka `/register`, mengisi nama, email, dan password.
+2. Server memvalidasi keunikan email dan panjang password, membuat pengguna dengan ID Peserta (NPM) otomatis yang unik, memaksa `role = peserta`, lalu login otomatis dan meregenerasi sesi.
 3. Login berikutnya memakai identifier email atau NPM. Setelah berhasil, bila `must_change_password = true`, pengguna diarahkan ke `/password/ganti`; selain itu ke `/dashboard` yang mengarahkan penyelenggara ke `/penyelenggara` dan peserta ke `/peserta`.
 
 ### 7.2 Pendaftaran Event, Tiket, dan Check-in

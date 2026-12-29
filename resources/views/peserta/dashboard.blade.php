@@ -7,6 +7,7 @@
             <div>
                 <span class="inline-block font-mono text-[11px] font-bold uppercase px-2 py-0.5 bg-volt border border-ink mb-2">// DASHBOARD_PESERTA</span>
                 <h1 class="font-display text-3xl sm:text-4xl uppercase leading-none">HALO, {{ auth()->user()->name }}</h1>
+                <p class="font-mono text-xs font-bold mt-2">ID Peserta: <span class="bg-volt border border-ink px-1.5 py-0.5">{{ auth()->user()->npm }}</span></p>
                 <p class="text-xs text-ink/70 mt-2">Lihat tiket digital, ikuti check-in saat acara, kirim karya kompetisi, dan pantau hasil dari satu tempat.</p>
             </div>
             <div class="flex flex-wrap gap-2">

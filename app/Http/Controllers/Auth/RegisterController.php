@@ -25,6 +25,6 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('status', 'Pendaftaran berhasil. Selamat datang di EventRuangCoding.');
+        return redirect()->route('dashboard')->with('status', "Pendaftaran berhasil. ID Peserta Anda: {$user->npm}. Simpan untuk masuk kembali.");
     }
 }

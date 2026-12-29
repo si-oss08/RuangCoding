@@ -19,7 +19,6 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'npm' => ['nullable', 'string', 'max:30', 'regex:/^[0-9]{6,20}$/', 'unique:users,npm'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ];
     }
@@ -27,9 +26,7 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'npm.regex' => 'NPM / ID peserta harus berupa 6–20 digit angka.',
             'email.unique' => 'Email sudah terdaftar. Silakan masuk.',
-            'npm.unique' => 'NPM / ID peserta sudah terdaftar.',
         ];
     }
 
@@ -39,11 +36,20 @@ class RegisterRequest extends FormRequest
         $user = User::create([
             'name' => $this->name,
             'email' => strtolower(trim($this->email)),
-            'npm' => $this->npm,
+            'npm' => $this->generateNpm(),
             'password' => Hash::make($this->password),
         ]);
         $user->forceFill(['role' => 'peserta', 'must_change_password' => false])->save();
 
         return $user;
+    }
+
+    private function generateNpm(): string
+    {
+        do {
+            $npm = (string) random_int(1000000000, 9999999999);
+        } while (User::where('npm', $npm)->exists());
+
+        return $npm;
     }
 }

@@ -363,7 +363,7 @@ Indeks: `auditable_type + auditable_id`.
 2. Kredensial valid → `Auth::login` + sesi diregenerasi → bila `must_change_password` diarahkan ke ganti password, selain itu ke `/dashboard`.
 3. `/dashboard` mengarahkan penyelenggara ke `/penyelenggara` dan peserta ke `/peserta`.
 4. Logout memanggil `guard('web')->logout()`, menginvalidasi sesi, dan meregenerasi token CSRF.
-5. Registrasi publik memvalidasi email/NPM unik serta password (min. 8, konfirmasi), membuat user, lalu `forceFill(['role' => 'peserta', 'must_change_password' => false])`.
+5. Registrasi publik memvalidasi email unik serta password (min. 8, konfirmasi), membuat ID Peserta (NPM) otomatis yang unik, membuat user, lalu `forceFill(['role' => 'peserta', 'must_change_password' => false])`.
 
 ### 5.2 Pendaftaran Event dan Tiket
 
@@ -462,7 +462,7 @@ Aturan: tanpa `rounded-*`, tanpa gradient/blur shadow, tanpa CDN (font via `@fon
 | 2 | Katalog event | `events/index.blade.php` | Publik | Filter `q`/kategori, kartu event, jumlah peserta |
 | 3 | Detail event | `events/show.blade.php` | Publik/Peserta | Info event, pendaftaran, papan peringkat terpublikasi |
 | 4 | Login | `auth/login.blade.php` | Guest | Identifier NPM/email + password |
-| 5 | Registrasi peserta | `auth/register.blade.php` | Guest | Nama, email, NPM opsional, password |
+| 5 | Registrasi peserta | `auth/register.blade.php` | Guest | Nama, email, password; ID Peserta dibuat otomatis |
 | 6 | Ganti password | `auth/password-change.blade.php` | Auth | Password saat ini, password baru + konfirmasi |
 | 7 | Dasbor penyelenggara | `penyelenggara/dashboard.blade.php` | Penyelenggara | Daftar event miliknya, statistik, CTA buat event |
 | 8 | Buat event | `penyelenggara/event/create.blade.php` | Penyelenggara | Form event + opsi kompetisi |

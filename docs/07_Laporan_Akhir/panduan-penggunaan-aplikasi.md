@@ -147,7 +147,7 @@ Akun peserta dapat dibuat sendiri dari halaman publik. Satu akun dapat dipakai u
 2. Pada halaman `DAFTAR PESERTA`, isi:
    - `Nama Lengkap *`
    - `Email *` — harus unik
-   - `NPM / ID Peserta (Opsional)` — 6–20 digit angka, harus unik bila diisi
+   - ID Peserta (NPM) dibuat otomatis oleh sistem, tampil di pesan setelah mendaftar dan di dashboard peserta
    - `Password * (min. 8 karakter)`
    - `Ulangi Password *`
 3. Klik `Daftar & Masuk`.
@@ -156,8 +156,7 @@ Akun peserta dapat dibuat sendiri dari halaman publik. Satu akun dapat dipakai u
 Catatan:
 
 - Peran selalu dipaksa menjadi peserta; tidak ada pilihan peran di form.
-- Email atau NPM yang sudah terdaftar akan ditolak dengan pesan validasi.
-- NPM yang bukan 6–20 digit angka akan ditolak.
+- Email yang sudah terdaftar akan ditolak dengan pesan validasi.
 
 ### 2.4 Masuk
 

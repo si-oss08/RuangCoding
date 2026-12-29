@@ -26,23 +26,35 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('dashboard'));
         $user = User::where('email', 'baru@test.id')->firstOrFail();
         $this->assertSame('peserta', $user->role);
+        $this->assertMatchesRegularExpression('/^[0-9]{10}$/', $user->npm);
+        $this->assertNotSame('24105111099', $user->npm);
         $this->assertTrue(Hash::check('password123', $user->password));
         $this->assertNotSame('password123', $user->password);
     }
 
-    public function test_email_dan_npm_harus_unik_saat_register(): void
+    public function test_email_harus_unik_dan_id_peserta_dibuat_otomatis_unik(): void
     {
         $this->makeUser('peserta', ['email' => 'lama@test.id', 'npm' => '24105111999']);
 
         $this->post('/register', [
             'name' => 'Baru',
             'email' => 'lama@test.id',
-            'npm' => '24105111999',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors(['email', 'npm']);
+        ])->assertSessionHasErrors(['email']);
 
         $this->assertSame(1, User::where('email', 'lama@test.id')->count());
+
+        $this->post('/register', [
+            'name' => 'Peserta Lain',
+            'email' => 'lain@test.id',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('dashboard'));
+
+        $npmPertama = User::where('email', 'lama@test.id')->value('npm');
+        $npmKedua = User::where('email', 'lain@test.id')->value('npm');
+        $this->assertNotSame($npmPertama, $npmKedua);
     }
 
     public function test_register_menolak_password_tidak_cocok_dan_email_tidak_valid(): void
@@ -50,12 +62,11 @@ class AuthTest extends TestCase
         $this->post('/register', [
             'name' => 'Peserta',
             'email' => 'bukan-email',
-            'npm' => '24105111097',
             'password' => 'password123',
             'password_confirmation' => 'password456',
         ])->assertSessionHasErrors(['email', 'password']);
 
-        $this->assertDatabaseMissing('users', ['npm' => '24105111097']);
+        $this->assertDatabaseMissing('users', ['email' => 'bukan-email']);
     }
 
     public function test_login_dengan_npm_dan_session_regenerasi(): void

@@ -17,11 +17,7 @@
                 <input id="email" type="email" name="email" value="{{ old('email') }}" required class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink focus:outline-none">
                 @error('email') <p class="text-xs text-rose-700 font-mono mt-1">{{ $message }}</p> @enderror
             </div>
-            <div>
-                <label for="npm" class="block text-xs font-mono font-bold uppercase mb-1">NPM / ID Peserta (Opsional)</label>
-                <input id="npm" type="text" name="npm" value="{{ old('npm') }}" inputmode="numeric" pattern="[0-9]{6,20}" placeholder="6-20 digit angka" class="w-full px-3.5 py-2 text-sm font-mono bg-white border-2 border-ink focus:outline-none">
-                @error('npm') <p class="text-xs text-rose-700 font-mono mt-1">{{ $message }}</p> @enderror
-            </div>
+            <p class="text-[11px] font-mono text-ink/75 bg-white border-2 border-ink px-3.5 py-2">ID Peserta dibuat otomatis oleh sistem dan tampil di dashboard setelah mendaftar.</p>
             <div>
                 <label for="password" class="block text-xs font-mono font-bold uppercase mb-1">Password * (min. 8 karakter)</label>
                 <input id="password" type="password" name="password" required minlength="8" class="w-full px-3.5 py-2 text-sm bg-white border-2 border-ink focus:outline-none">

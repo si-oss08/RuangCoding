@@ -33,7 +33,7 @@ Akun demo lokal: penyelenggara `penyelenggara@eventruangcoding.test` / `penyelen
 ### 1. Registrasi dan Login
 
 1. Klik **Daftar Peserta** di beranda atau halaman login.
-2. Isi nama, email, NPM, password minimal 8 karakter, dan konfirmasi password, lalu kirim.
+2. Isi nama, email, password minimal 8 karakter, dan konfirmasi password, lalu kirim. ID Peserta (NPM) dibuat otomatis dan ditampilkan setelah mendaftar.
 3. Setelah berhasil, Anda langsung masuk sebagai peserta dan diarahkan ke dashboard `/peserta`.
 4. Untuk masuk kembali, buka **Masuk**, isi **EMAIL / NPM (PESERTA)** dan password, lalu klik **Masuk ke EventRuangCoding**.
 
